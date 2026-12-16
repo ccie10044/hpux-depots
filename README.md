@@ -1,0 +1,22 @@
+# hpux-depots
+
+Current, CVE-patched open-source software for HP-UX 11i v1 (11.11) on PA-RISC, packaged as SD-UX depots.
+
+The last public 11.11 builds (HP-UX Porting and Archive Centre, Merijn's ITRC builds) stop at OpenSSH 6.4p1–7.6p1 and OpenSSL 1.0.2. This repo holds the recipes to build current releases and package them with `swpackage`.
+
+## Layout
+
+| Path | What |
+|------|------|
+| `recipes/<name>/` | Build script and `<name>.psf` product spec for one package |
+| Releases | Built `.depot` files, attached to GitLab Releases (not committed) |
+
+## Build host
+
+`ama-hpux00`: HP 9000/785 C3700, HP-UX B.11.11. Build area `/build` (`src`, `pkg`, `stage`, `depots`).
+
+## Install a release depot
+
+```sh
+swinstall -s /path/to/<name>-<version>-hppa-11.11.depot \*
+```

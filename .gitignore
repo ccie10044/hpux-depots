@@ -1,0 +1,5 @@
+*.depot
+*.depot.gz
+*.tar.gz
+*.tar.xz
+*.tar.lz
