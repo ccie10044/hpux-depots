@@ -1,0 +1,45 @@
+#!/bin/sh
+# Build zlib 1.3.1 with the 32-bit Porting Centre gcc and package an SD depot.
+# Run as root on ama-hpux00. Does not install into /opt; the depot does that.
+set -e
+trap 'echo BUILD_FAIL:$? > /var/tmp/zlib-build.status' EXIT
+VER=1.3.1
+SRC=/build/src/zlib-${VER}
+STAGE=/build/pkg/zlib-${VER}
+DEPOT=/build/depots/zlib-${VER}
+PSF=/build/src/zlib.psf
+CC=/usr/local/pa20_32/bin/gcc
+MAKE=/opt/gmake/bin/make
+GTAR=/build/tools/gtar
+
+# gas in the Porting Centre gcc records NEEDED /wrk/pa20_32-4.6.1/lib/libz.sl.
+# That directory is the build machine the depot was made on. The library
+# shipped under /usr/local/pa20_32/lib.
+if [ ! -d /wrk/pa20_32-4.6.1/lib ]; then
+  mkdir -p /wrk/pa20_32-4.6.1
+  ln -s /usr/local/pa20_32/lib /wrk/pa20_32-4.6.1/lib
+fi
+mkdir -p /build/src /build/pkg /build/depots /build/log
+rm -rf "$SRC" "$STAGE"
+"$GTAR" -C /build/src -xzf /sd/xfer/src/zlib-${VER}.tar.gz
+cd "$SRC"
+CC="$CC" CFLAGS="-O2" ./configure --prefix=/opt/zlib
+"$MAKE" -j1
+"$MAKE" test
+"$MAKE" install DESTDIR="$STAGE"
+test -f "$STAGE/opt/zlib/lib/libz.a"
+test -f "$STAGE/opt/zlib/include/zlib.h"
+grep -q '1.3.1' "$STAGE/opt/zlib/include/zlib.h"
+
+cp /sd/xfer/recipes/zlib.psf "$PSF"
+rm -rf "$DEPOT"
+/usr/sbin/swpackage -s "$PSF" @ "$DEPOT"
+/usr/sbin/swpackage -x media_type=tape -s "$DEPOT" @ /build/depots/zlib-${VER}-hppa-11.11.depot
+/usr/sbin/swlist -d -s "$DEPOT"
+mkdir -p /sd/out
+if ! /sbin/mount | grep '^/sd/out ' >/dev/null; then
+  /sbin/mount -F nfs -o vers=3,proto=tcp 10.253.253.49:/home/neil/hpux-out /sd/out
+fi
+cp /build/depots/zlib-${VER}-hppa-11.11.depot /sd/out/
+echo BUILD_OK > /var/tmp/zlib-build.status
+trap - EXIT

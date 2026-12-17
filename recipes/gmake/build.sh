@@ -104,7 +104,7 @@ rm -rf "$DEPOT"
 /usr/sbin/swpackage -x media_type=tape -s "$DEPOT" @ /build/depots/gmake-${VER}-hppa-11.11.depot
 /usr/sbin/swlist -d -s "$DEPOT"
 mkdir -p /sd/out
-if ! /sbin/mount | grep -q ' /sd/out '; then
+if ! /sbin/mount | grep '^/sd/out ' >/dev/null; then
   /sbin/mount -F nfs -o vers=3,proto=tcp 10.253.253.49:/home/neil/hpux-out /sd/out
 fi
 cp /build/depots/gmake-${VER}-hppa-11.11.depot /sd/out/

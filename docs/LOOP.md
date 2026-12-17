@@ -1,0 +1,17 @@
+# Depot loop
+
+Sequential. One package per pass. Stop on a repeated failure, or when the next package is GCC 9.5 and `swapinfo` still shows 1125 MB.
+
+Acceptance for a pass: the binary or library is built on ama-hpux00, `swpackage` succeeds, `swinstall` on this host succeeds, a version or link check passes, the recipe is on `main`, and the `.depot` is a GitHub release. HP C and the Porting Centre gcc 4.6.1 are not published.
+
+| Pass | Package | State |
+|------|---------|-------|
+| 1 | GNU make 4.4.1 | done, release `gmake-4.4.1` |
+| 2 | zlib 1.3.1 | done, release `zlib-1.3.1` |
+| 3 | xz | waiting |
+| 4 | bash | waiting |
+| 5 | perl, new enough for OpenSSL 3 | waiting |
+| 6 | OpenSSL 3 | waiting |
+| — | GCC 9.5 | blocked on RAM |
+
+Build host stays this C3700. The second C3700 is the install test when it arrives.
