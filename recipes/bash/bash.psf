@@ -1,0 +1,21 @@
+product
+tag bash
+revision 5.3.20
+title bash
+description bash 5.3 patchlevel 20 built on HP-UX 11.11 with gcc 4.6.1. The shell installs as /opt/bash/bin/bash.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/bash
+is_locatable false
+fileset
+tag RUN
+revision 5.3.20
+title bash runtime
+directory /build/pkg/bash-5.3/opt/bash = /opt/bash
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end
