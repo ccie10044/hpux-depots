@@ -9,7 +9,8 @@ The last public 11.11 builds (HP-UX Porting and Archive Centre, Merijn's ITRC bu
 | Path | What |
 |------|------|
 | `recipes/<name>/` | Build script and `<name>.psf` product spec for one package |
-| Releases | Built `.depot` files, attached to GitLab Releases (not committed) |
+| `docs/` | Notes written so they can become a blog post |
+| Releases | Built `.depot` files, attached to GitHub Releases (not committed) |
 
 ## Build host
 
