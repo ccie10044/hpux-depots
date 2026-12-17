@@ -1,0 +1,21 @@
+product
+tag perl
+revision 5.44.0
+title perl
+description Perl 5.44.0 built on HP-UX 11.11 with gcc 4.6.1. The interpreter installs as /opt/perl/bin/perl.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/perl
+is_locatable false
+fileset
+tag RUN
+revision 5.44.0
+title perl runtime
+directory /build/pkg/perl-5.44.0/opt/perl = /opt/perl
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

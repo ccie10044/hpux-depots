@@ -10,7 +10,7 @@ Acceptance for a pass: the binary or library is built on ama-hpux00, `swpackage`
 | 2 | zlib 1.3.1 | done, release `zlib-1.3.1` |
 | 3 | xz 5.8.5 | done, release `xz-5.8.5` |
 | 4 | bash 5.3.20 | done, release `bash-5.3.20` |
-| 5 | perl, new enough for OpenSSL 3 | waiting |
+| 5 | perl 5.44.0 | done, release `perl-5.44.0` |
 | 6 | OpenSSL 3 | waiting |
 | — | GCC 9.5 | blocked on RAM |
 

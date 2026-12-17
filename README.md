@@ -26,6 +26,7 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | `zlib-1.3.1` | `/opt/zlib` (libz 1.3.1, shared `libz.sl.1.3.1`) |
 | `xz-5.8.5` | `/opt/xz/bin/xz` (XZ Utils 5.8.5, `liblzma.sl.13`) |
 | `bash-5.3.20` | `/opt/bash/bin/bash` (bash 5.3.20) |
+| `perl-5.44.0` | `/opt/perl/bin/perl` (perl 5.44.0; peep.c `S_maybe_multideref` forced `-O0` for gcc 4.6.1) |
 
 ## Install a release depot
 
