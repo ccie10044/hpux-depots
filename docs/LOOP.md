@@ -8,7 +8,7 @@ Acceptance for a pass: the binary or library is built on ama-hpux00, `swpackage`
 |------|---------|-------|
 | 1 | GNU make 4.4.1 | done, release `gmake-4.4.1` |
 | 2 | zlib 1.3.1 | done, release `zlib-1.3.1` |
-| 3 | xz | waiting |
+| 3 | xz 5.8.5 | done, release `xz-5.8.5` |
 | 4 | bash | waiting |
 | 5 | perl, new enough for OpenSSL 3 | waiting |
 | 6 | OpenSSL 3 | waiting |

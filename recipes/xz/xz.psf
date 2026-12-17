@@ -1,0 +1,21 @@
+product
+tag xz
+revision 5.8.5
+title xz
+description xz 5.8.5 built on HP-UX 11.11 with gcc 4.6.1. Binaries and liblzma install under /opt/xz.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/xz
+is_locatable false
+fileset
+tag RUN
+revision 5.8.5
+title xz runtime
+directory /build/pkg/xz-5.8.5/opt/xz = /opt/xz
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end
