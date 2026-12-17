@@ -66,6 +66,7 @@ GNU make is required. HP `make` is not. A PA-RISC `gmake` binary is already in h
 
 ## Not done yet
 
-- HP ANSI C and GCC 4.6.1 are not installed.
-- GCC 9.5 has not been configured.
-- The new kernel and the 16 GB swap are staged, not booted.
+- GNU make 4.4.1 is built, packaged, and installed at `/opt/gmake/bin/make`. Release `gmake-4.4.1`. HP C needed two source fixes: a forward-declared enum parameter, and a `strtoll` that 11.11 libc does not have.
+- HP C B.11.11.14 and both gcc 4.6.1 compilers are installed. `/usr/local` points at `/build/local`.
+- The 16 GB swap is active. `swapinfo` still reports 1125 MB of RAM. GCC 9.5 waits for the rest of the DIMMs.
+- The second C3700 is the install test for these depots. It is not here yet.

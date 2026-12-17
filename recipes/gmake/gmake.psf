@@ -1,0 +1,21 @@
+product
+tag gmake
+revision 4.4.1
+title GNU make
+description GNU make 4.4.1 built on HP-UX 11.11 with HP C B.11.11.14. Binary is /opt/gmake/bin/make.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/gmake
+is_locatable false
+fileset
+tag RUN
+revision 4.4.1
+title GNU make runtime
+directory /build/pkg/gmake-4.4.1/opt/gmake = /opt/gmake
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

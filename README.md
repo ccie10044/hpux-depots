@@ -16,6 +16,14 @@ The last public 11.11 builds (HP-UX Porting and Archive Centre, Merijn's ITRC bu
 
 `ama-hpux00`: HP 9000/785 C3700, HP-UX B.11.11. Build area `/build` (`src`, `pkg`, `stage`, `depots`).
 
+Depots are cut on the build host as each package is built. HP C and the Porting Centre gcc 4.6.1 stay off GitHub. A second C3700 is the install test when it arrives. This machine stays the build host.
+
+## Published
+
+| Release | What it installs |
+|---------|------------------|
+| `gmake-4.4.1` | `/opt/gmake/bin/make` (GNU make 4.4.1) |
+
 ## Install a release depot
 
 ```sh
