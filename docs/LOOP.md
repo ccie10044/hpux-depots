@@ -13,10 +13,12 @@ Acceptance for a pass: the binary or library is built on ama-hpux00, `swpackage`
 | 5 | perl 5.44.0 | done, release `perl-5.44.0` |
 | 6 | OpenSSL 3.5.10 | done, release `openssl-3.5.10` |
 | 7 | prngd 0.9.29 | done, release `prngd-0.9.29` |
-| 8 | OpenSSL 3.5.10 rebuild | waiting (seed from egd/prngd) |
-| 9 | OpenSSH 10.6p2 | waiting (needs entropy) |
-| 10 | curl | waiting |
-| 11 | sudo | waiting |
-| — | GCC 9.5 | blocked on RAM |
+| 8 | OpenSSL 3.5.10 rebuild | in progress (seed from egd/prngd; man pages at last poll) |
+| 9 | OpenSSH 10.6p2 | recipe ready; waiting on pass 8 |
+| 10 | curl 8.24.0 | recipe staged |
+| 11 | sudo 1.9.17p2 | recipe staged |
+| — | GCC 9.5 | blocked on RAM (1125 MB) |
+| — | GCC 15 | waits on GCC 9.5 |
+| — | btop 1.4.8 | source + recipe staged; needs GCC 15 + `src/hpux` port (see `recipes/btop/NOTES.md`) |
 
 Build host stays this C3700. The second C3700 is the install test when it arrives.

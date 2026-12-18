@@ -1,0 +1,21 @@
+product
+tag openssh
+revision 10.6p2
+title openssh
+description OpenSSH 10.6p2 built on HP-UX 11.11 with gcc 4.6.1 against OpenSSL 3.5.10. Installs under /opt/openssh. Needs openssl and zlib SHLIB_PATH or the +b rpath baked in.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/openssh
+is_locatable false
+fileset
+tag RUN
+revision 10.6p2
+title openssh runtime
+directory /build/pkg/openssh-10.6p2/opt/openssh = /opt/openssh
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

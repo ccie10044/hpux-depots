@@ -26,9 +26,11 @@ cd "$SRC"
 # selected at run time. PATH puts our gcc and perl ahead of /usr/bin.
 PATH="/usr/local/pa20_32/bin:/opt/perl/bin:/opt/gmake/bin:/usr/bin:/usr/sbin:/sbin"
 export PATH
+# 11.11 has no /dev/random. Seed from EGD/prngd at /var/run/egd-pool.
 CC="$CC" "$PERL" ./Configure hpux-parisc1_1-gcc \
   --prefix=/opt/openssl \
   --openssldir=/opt/openssl/ssl \
+  --with-rand-seed=egd,os \
   shared
 "$MAKE" -j1
 "$MAKE" install DESTDIR="$STAGE"

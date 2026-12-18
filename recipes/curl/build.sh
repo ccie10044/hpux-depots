@@ -1,0 +1,67 @@
+#!/bin/sh
+# Build curl 8.24.0 against /opt/openssl and /opt/zlib.
+# Run as root on ama-hpux00. Does not install into /opt; the depot does that.
+# Needs prngd socket /var/run/egd-pool for OpenSSL RAND during configure/tests.
+set -e
+trap 'echo BUILD_FAIL:$? > /var/tmp/curl-build.status' EXIT
+VER=8.24.0
+SRC=/build/src/curl-${VER}
+STAGE=/build/pkg/curl-${VER}
+DEPOT=/build/depots/curl-${VER}
+PSF=/build/src/curl.psf
+CC=/usr/local/pa20_32/bin/gcc
+MAKE=/opt/gmake/bin/make
+GTAR=/build/tools/gtar
+SSL=/opt/openssl
+ZLIB=/opt/zlib
+SSLLIB=${SSL}/lib/pa1.1
+
+if [ ! -d /wrk/pa20_32-4.6.1/lib ]; then
+  mkdir -p /wrk/pa20_32-4.6.1
+  ln -s /usr/local/pa20_32/lib /wrk/pa20_32-4.6.1/lib
+fi
+mkdir -p /build/src /build/pkg /build/depots /build/log
+rm -rf "$SRC" "$STAGE"
+"$GTAR" -C /build/src -xzf /sd/xfer/src/curl-${VER}.tar.gz
+cd "$SRC"
+
+if [ ! -e "${SSL}/lib/libcrypto.sl" ]; then
+  ln -s pa1.1/libcrypto.sl "${SSL}/lib/libcrypto.sl"
+  ln -s pa1.1/libssl.sl "${SSL}/lib/libssl.sl"
+fi
+PATH="/usr/local/pa20_32/bin:/opt/perl/bin:/opt/gmake/bin:/usr/bin:/usr/sbin:/sbin"
+export PATH
+SHLIB_PATH="${SSLLIB}:${ZLIB}/lib${SHLIB_PATH:+:$SHLIB_PATH}"
+export SHLIB_PATH
+# RANDFILE / EGD so OpenSSL configure probes do not die without /dev/urandom.
+RANDFILE=/var/tmp/.rnd
+export RANDFILE
+CC="$CC" CFLAGS="-O2" \
+  CPPFLAGS="-I${SSL}/include -I${ZLIB}/include" \
+  LDFLAGS="-L${SSLLIB} -L${ZLIB}/lib -Wl,+b,${SSLLIB}:${ZLIB}/lib" \
+  ./configure --prefix=/opt/curl \
+    --with-openssl="$SSL" \
+    --with-zlib="$ZLIB" \
+    --without-libpsl \
+    --without-nghttp2 \
+    --without-libssh2 \
+    --disable-ldap \
+    --disable-ldaps
+"$MAKE" -j1
+"$MAKE" install DESTDIR="$STAGE"
+test -x "$STAGE/opt/curl/bin/curl"
+SHLIB_PATH="${SSLLIB}:${ZLIB}/lib" "$STAGE/opt/curl/bin/curl" --version
+
+cp /sd/xfer/recipes/curl.psf "$PSF"
+rm -rf "$DEPOT"
+/usr/sbin/swpackage -s "$PSF" @ "$DEPOT"
+/usr/sbin/swpackage -x media_type=tape -s "$DEPOT" \
+  @ /build/depots/curl-${VER}-hppa-11.11.depot
+/usr/sbin/swlist -d -s "$DEPOT"
+mkdir -p /sd/out
+if ! /sbin/mount | grep '^/sd/out ' >/dev/null; then
+  /sbin/mount -F nfs -o vers=3,proto=tcp 10.253.253.49:/home/neil/hpux-out /sd/out
+fi
+cp /build/depots/curl-${VER}-hppa-11.11.depot /sd/out/
+echo BUILD_OK > /var/tmp/curl-build.status
+trap - EXIT
