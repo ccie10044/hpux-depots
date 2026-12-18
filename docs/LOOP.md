@@ -13,9 +13,9 @@ Acceptance for a pass: the binary or library is built on ama-hpux00, `swpackage`
 | 5 | perl 5.44.0 | done, release `perl-5.44.0` |
 | 6 | OpenSSL 3.5.10 | done, release `openssl-3.5.10` |
 | 7 | prngd 0.9.29 | done, release `prngd-0.9.29` |
-| 8 | OpenSSL 3.5.10 rebuild | in progress (seed from egd/prngd; man pages at last poll) |
-| 9 | OpenSSH 10.6p2 | recipe ready; waiting on pass 8 |
-| 10 | curl 8.24.0 | recipe staged |
+| 8 | OpenSSL 3.5.10 rebuild | done (egd; release asset replaced) |
+| 9 | OpenSSH 10.6p2 | done, release `openssh-10.6p2` |
+| 10 | curl 8.24.0 | in progress |
 | 11 | sudo 1.9.17p2 | recipe staged |
 | — | GCC 9.5 | blocked on RAM (1125 MB) |
 | — | GCC 15 | waits on GCC 9.5 |

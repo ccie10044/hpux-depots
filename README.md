@@ -29,6 +29,7 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | `perl-5.44.0` | `/opt/perl/bin/perl` (perl 5.44.0; peep.c `S_maybe_multideref` forced `-O0` for gcc 4.6.1) |
 | `openssl-3.5.10` | `/opt/openssl` (OpenSSL 3.5.10 LTS; `--with-rand-seed=egd,os`; shared libs under `lib/pa1.1`, set `SHLIB_PATH`; needs prngd) |
 | `prngd-0.9.29` | `/opt/prngd` (EGD socket `/var/run/egd-pool`; no `/dev/random` on 11.11) |
+| `openssh-10.6p2` | `/opt/openssh` (OpenSSH 10.6p2; needs openssl + zlib + prngd) |
 
 ## Install a release depot
 
