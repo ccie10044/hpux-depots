@@ -1,0 +1,21 @@
+product
+tag openssl
+revision 3.5.10
+title openssl
+description OpenSSL 3.5.10 LTS built on HP-UX 11.11 with gcc 4.6.1. Installs under /opt/openssl.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/openssl
+is_locatable false
+fileset
+tag RUN
+revision 3.5.10
+title openssl runtime
+directory /build/pkg/openssl-3.5.10/opt/openssl = /opt/openssl
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

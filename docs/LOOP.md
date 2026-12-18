@@ -11,7 +11,7 @@ Acceptance for a pass: the binary or library is built on ama-hpux00, `swpackage`
 | 3 | xz 5.8.5 | done, release `xz-5.8.5` |
 | 4 | bash 5.3.20 | done, release `bash-5.3.20` |
 | 5 | perl 5.44.0 | done, release `perl-5.44.0` |
-| 6 | OpenSSL 3 | waiting |
+| 6 | OpenSSL 3.5.10 | done, release `openssl-3.5.10` |
 | — | GCC 9.5 | blocked on RAM |
 
 Build host stays this C3700. The second C3700 is the install test when it arrives.
