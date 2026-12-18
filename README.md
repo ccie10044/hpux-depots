@@ -28,6 +28,7 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | `bash-5.3.20` | `/opt/bash/bin/bash` (bash 5.3.20) |
 | `perl-5.44.0` | `/opt/perl/bin/perl` (perl 5.44.0; peep.c `S_maybe_multideref` forced `-O0` for gcc 4.6.1) |
 | `openssl-3.5.10` | `/opt/openssl` (OpenSSL 3.5.10 LTS; shared libs under `lib/pa1.1`, set `SHLIB_PATH`) |
+| `prngd-0.9.29` | `/opt/prngd` (EGD socket `/var/run/egd-pool`; no `/dev/random` on 11.11) |
 
 ## Install a release depot
 

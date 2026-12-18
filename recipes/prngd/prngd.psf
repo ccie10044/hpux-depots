@@ -1,0 +1,21 @@
+product
+tag prngd
+revision 0.9.29
+title prngd
+description Pseudo Random Number Generator Daemon 0.9.29 for HP-UX 11.11. Provides an EGD socket at /var/run/egd-pool for OpenSSL and OpenSSH. Installs under /opt/prngd.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/prngd
+is_locatable false
+fileset
+tag RUN
+revision 0.9.29
+title prngd runtime
+directory /build/pkg/prngd-0.9.29/opt/prngd = /opt/prngd
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end
