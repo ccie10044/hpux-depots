@@ -46,11 +46,20 @@ CC="$CC" CFLAGS="-O2" \
     --without-nghttp2 \
     --without-libssh2 \
     --disable-ldap \
-    --disable-ldaps
+    --disable-ldaps \
+    --disable-threaded-resolver
 "$MAKE" -j1
 "$MAKE" install DESTDIR="$STAGE"
+# libtool on HP-UX often leaves the wrapper script in DESTDIR; install the real binary.
+if head -1 "$STAGE/opt/curl/bin/curl" 2>/dev/null | grep 'temporary wrapper' >/dev/null 2>&1 || \
+   head -2 "$STAGE/opt/curl/bin/curl" 2>/dev/null | grep 'libtool' >/dev/null 2>&1; then
+  cp -p src/.libs/curl "$STAGE/opt/curl/bin/curl"
+  chmod 755 "$STAGE/opt/curl/bin/curl"
+fi
 test -x "$STAGE/opt/curl/bin/curl"
-SHLIB_PATH="${SSLLIB}:${ZLIB}/lib" "$STAGE/opt/curl/bin/curl" --version
+file "$STAGE/opt/curl/bin/curl" | grep 'PA-RISC' >/dev/null
+SHLIB_PATH="${SSLLIB}:${ZLIB}/lib:${STAGE}/opt/curl/lib" \
+  "$STAGE/opt/curl/bin/curl" --version
 
 cp /sd/xfer/recipes/curl.psf "$PSF"
 rm -rf "$DEPOT"

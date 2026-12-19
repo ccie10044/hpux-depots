@@ -15,10 +15,20 @@ Acceptance for a pass: the binary or library is built on ama-hpux00, `swpackage`
 | 7 | prngd 0.9.29 | done, release `prngd-0.9.29` |
 | 8 | OpenSSL 3.5.10 rebuild | done (egd; release asset replaced) |
 | 9 | OpenSSH 10.6p2 | done, release `openssh-10.6p2` |
-| 10 | curl 8.24.0 | in progress |
-| 11 | sudo 1.9.17p2 | recipe staged |
+| 10 | curl 8.24.0 | done, release `curl-8.24.0` |
+| 11 | sudo 1.9.17p2 | next |
+| 12 | ncurses 6.5 | recipe + source staged (for zsh/mtr) |
+| 13 | zsh 5.9 | recipe + source staged |
+| 14 | mtr 0.95 | recipe + source staged (bitwizard tarball w/ configure) |
+| 15 | Python 3.8.20 | recipe + source staged (gcc 4.6.1 ceiling) |
+| 16 | ansible-core 2.13.13 | recipe + source staged (needs python3; see NOTES) |
 | — | GCC 9.5 | blocked on RAM (1125 MB) |
 | — | GCC 15 | waits on GCC 9.5 |
-| — | btop 1.4.8 | source + recipe staged; needs GCC 15 + `src/hpux` port (see `recipes/btop/NOTES.md`) |
+| — | btop 1.4.8 | source + recipe staged; needs GCC 15 + `src/hpux` port |
 
 Build host stays this C3700. The second C3700 is the install test when it arrives.
+
+## Version notes
+
+- Current ansible-core needs Python >= 3.13. This host gets **Python 3.8.20** + **ansible-core 2.13.13**.
+- btop needs C++23 and an HP-UX collector; not started at 1125 MB RAM.

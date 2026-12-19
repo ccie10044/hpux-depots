@@ -1,0 +1,21 @@
+product
+tag python3
+revision 3.8.20
+title python3
+description Python 3.8.20 built on HP-UX 11.11 with gcc 4.6.1. Installs under /opt/python3. Chosen as the practical ceiling for this toolchain (current ansible-core needs 3.13).
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/python3
+is_locatable false
+fileset
+tag RUN
+revision 3.8.20
+title python3 runtime
+directory /build/pkg/python-3.8.20/opt/python3 = /opt/python3
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

@@ -30,6 +30,7 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | `openssl-3.5.10` | `/opt/openssl` (OpenSSL 3.5.10 LTS; `--with-rand-seed=egd,os`; shared libs under `lib/pa1.1`, set `SHLIB_PATH`; needs prngd) |
 | `prngd-0.9.29` | `/opt/prngd` (EGD socket `/var/run/egd-pool`; no `/dev/random` on 11.11) |
 | `openssh-10.6p2` | `/opt/openssh` (OpenSSH 10.6p2; needs openssl + zlib + prngd) |
+| `curl-8.24.0` | `/opt/curl` (curl 8.24.0; needs openssl + zlib + prngd) |
 
 ## Install a release depot
 
