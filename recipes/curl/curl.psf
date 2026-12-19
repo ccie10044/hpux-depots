@@ -14,6 +14,8 @@ fileset
 tag RUN
 revision 8.24.0
 title curl runtime
+configure /build/src/curl.configure
+unconfigure /build/src/curl.unconfigure
 directory /build/pkg/curl-8.24.0/opt/curl = /opt/curl
 file_permissions -u 022 -o bin -g bin
 file *

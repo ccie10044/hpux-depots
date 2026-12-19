@@ -1,0 +1,31 @@
+#!/usr/bin/sh
+# SD-UX configure script for sudo (hybrid /opt/<pkg> + /usr/local/bin standard)
+set -e
+PREFIX=/opt/sudo
+link_one() {
+  src="$1"
+  dst="$2"
+  [ -e "$src" ] || return 0
+  dstdir=$(dirname "$dst")
+  [ -d "$dstdir" ] || mkdir -p "$dstdir"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    [ "$cur" = "$src" ] && return 0
+    echo "ERROR: collision at $dst -> $cur (wanted $src)" >&2
+    return 1
+  elif [ -e "$dst" ]; then
+    echo "ERROR: collision at $dst (exists and is not a symlink)" >&2
+    return 1
+  fi
+  ln -s "$src" "$dst"
+}
+
+link_one "$PREFIX/bin/sudo" "/usr/local/bin/sudo"
+link_one "$PREFIX/bin/sudoedit" "/usr/local/bin/sudoedit"
+link_one "$PREFIX/bin/cvtsudoers" "/usr/local/bin/cvtsudoers"
+link_one "$PREFIX/bin/sudoreplay" "/usr/local/bin/sudoreplay"
+link_one "$PREFIX/sbin/visudo" "/usr/local/bin/visudo"
+link_one "$PREFIX/share/man/man1m/sudo.1m" "/usr/local/man/man1m/sudo.1m"
+link_one "$PREFIX/share/man/man1m/visudo.1m" "/usr/local/man/man1m/visudo.1m"
+link_one "$PREFIX/share/man/man4/sudoers.4" "/usr/local/man/man4/sudoers.4"
+exit 0

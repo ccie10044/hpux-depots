@@ -14,6 +14,8 @@ fileset
 tag RUN
 revision 5.9
 title zsh runtime
+configure /build/src/zsh.configure
+unconfigure /build/src/zsh.unconfigure
 directory /build/pkg/zsh-5.9/opt/zsh = /opt/zsh
 file_permissions -u 022 -o bin -g bin
 file *

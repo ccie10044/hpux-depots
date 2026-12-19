@@ -58,6 +58,11 @@ test -x "$STAGE/opt/perl/bin/perl"
 "$STAGE/opt/perl/bin/perl" -v
 
 cp /sd/xfer/recipes/perl.psf "$PSF"
+# Hybrid depot standard: SD configure/unconfigure symlink scripts beside the PSF.
+for cs in perl.configure perl.unconfigure; do
+  cp /sd/xfer/recipes/$cs /build/src/$cs
+  chmod 755 /build/src/$cs
+done
 rm -rf "$DEPOT"
 /usr/sbin/swpackage -s "$PSF" @ "$DEPOT"
 /usr/sbin/swpackage -x media_type=tape -s "$DEPOT" @ /build/depots/perl-${VER}-hppa-11.11.depot

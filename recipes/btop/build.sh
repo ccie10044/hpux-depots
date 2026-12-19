@@ -72,6 +72,11 @@ test -x "$STAGE/opt/btop/bin/btop"
 "$STAGE/opt/btop/bin/btop" --version || "$STAGE/opt/btop/bin/btop" -v
 
 cp /sd/xfer/recipes/btop.psf "$PSF"
+# Hybrid depot standard: SD configure/unconfigure symlink scripts beside the PSF.
+for cs in btop.configure btop.unconfigure; do
+  cp /sd/xfer/recipes/$cs /build/src/$cs
+  chmod 755 /build/src/$cs
+done
 rm -rf "$DEPOT"
 /usr/sbin/swpackage -s "$PSF" @ "$DEPOT"
 /usr/sbin/swpackage -x media_type=tape -s "$DEPOT" \

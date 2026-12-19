@@ -1,0 +1,23 @@
+#!/usr/bin/sh
+# SD-UX unconfigure script for ansible (removes only symlinks pointing into /opt/python3)
+set -e
+PREFIX=/opt/python3
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in
+      "$PREFIX"/*) rm -f "$dst" ;;
+    esac
+  fi
+}
+
+unlink_one "/usr/local/bin/ansible"
+unlink_one "/usr/local/bin/ansible-playbook"
+unlink_one "/usr/local/bin/ansible-inventory"
+unlink_one "/usr/local/bin/ansible-config"
+unlink_one "/usr/local/bin/ansible-doc"
+unlink_one "/usr/local/bin/ansible-galaxy"
+unlink_one "/usr/local/bin/ansible-vault"
+unlink_one "/usr/local/bin/ansible-console"
+exit 0

@@ -1,0 +1,29 @@
+#!/usr/bin/sh
+# SD-UX unconfigure script for xz (removes only symlinks pointing into /opt/xz)
+set -e
+PREFIX=/opt/xz
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in
+      "$PREFIX"/*) rm -f "$dst" ;;
+    esac
+  fi
+}
+
+unlink_one "/usr/local/bin/xz"
+unlink_one "/usr/local/bin/unxz"
+unlink_one "/usr/local/bin/xzcat"
+unlink_one "/usr/local/bin/xzdec"
+unlink_one "/usr/local/bin/lzma"
+unlink_one "/usr/local/bin/unlzma"
+unlink_one "/usr/local/bin/lzcat"
+unlink_one "/usr/local/bin/xzgrep"
+unlink_one "/usr/local/bin/xzdiff"
+unlink_one "/usr/local/bin/xzless"
+unlink_one "/usr/local/bin/xzmore"
+unlink_one "/usr/local/man/man1/xz.1"
+unlink_one "/usr/local/man/man1/unxz.1"
+unlink_one "/usr/local/man/man1/xzcat.1"
+exit 0

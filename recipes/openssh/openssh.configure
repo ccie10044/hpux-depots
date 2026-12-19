@@ -1,0 +1,36 @@
+#!/usr/bin/sh
+# SD-UX configure script for openssh (hybrid /opt/<pkg> + /usr/local/bin standard)
+set -e
+PREFIX=/opt/openssh
+link_one() {
+  src="$1"
+  dst="$2"
+  [ -e "$src" ] || return 0
+  dstdir=$(dirname "$dst")
+  [ -d "$dstdir" ] || mkdir -p "$dstdir"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    [ "$cur" = "$src" ] && return 0
+    echo "ERROR: collision at $dst -> $cur (wanted $src)" >&2
+    return 1
+  elif [ -e "$dst" ]; then
+    echo "ERROR: collision at $dst (exists and is not a symlink)" >&2
+    return 1
+  fi
+  ln -s "$src" "$dst"
+}
+
+link_one "$PREFIX/bin/ssh" "/usr/local/bin/ssh"
+link_one "$PREFIX/bin/scp" "/usr/local/bin/scp"
+link_one "$PREFIX/bin/sftp" "/usr/local/bin/sftp"
+link_one "$PREFIX/bin/ssh-add" "/usr/local/bin/ssh-add"
+link_one "$PREFIX/bin/ssh-agent" "/usr/local/bin/ssh-agent"
+link_one "$PREFIX/bin/ssh-keygen" "/usr/local/bin/ssh-keygen"
+link_one "$PREFIX/bin/ssh-keyscan" "/usr/local/bin/ssh-keyscan"
+link_one "$PREFIX/share/man/man1/ssh.1" "/usr/local/man/man1/ssh.1"
+link_one "$PREFIX/share/man/man1/scp.1" "/usr/local/man/man1/scp.1"
+link_one "$PREFIX/share/man/man1/sftp.1" "/usr/local/man/man1/sftp.1"
+link_one "$PREFIX/share/man/man1/ssh-keygen.1" "/usr/local/man/man1/ssh-keygen.1"
+link_one "$PREFIX/share/man/man5/sshd_config.5" "/usr/local/man/man5/sshd_config.5"
+link_one "$PREFIX/share/man/man8/sshd.8" "/usr/local/man/man8/sshd.8"
+exit 0

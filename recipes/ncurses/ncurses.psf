@@ -14,6 +14,8 @@ fileset
 tag RUN
 revision 6.5
 title ncurses runtime
+configure /build/src/ncurses.configure
+unconfigure /build/src/ncurses.unconfigure
 directory /build/pkg/ncurses-6.5/opt/ncurses = /opt/ncurses
 file_permissions -u 022 -o bin -g bin
 file *

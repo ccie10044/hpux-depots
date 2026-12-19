@@ -1,0 +1,16 @@
+#!/usr/bin/sh
+# SD-UX unconfigure script for ncurses (removes only symlinks pointing into /opt/ncurses)
+set -e
+PREFIX=/opt/ncurses
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in
+      "$PREFIX"/*) rm -f "$dst" ;;
+    esac
+  fi
+}
+
+unlink_one "/usr/local/bin/ncursesw6-config"
+exit 0

@@ -40,6 +40,11 @@ test -x "$STAGE/opt/bash/bin/bash"
 echo echo-ok | "$STAGE/opt/bash/bin/bash"
 
 cp /sd/xfer/recipes/bash.psf "$PSF"
+# Hybrid depot standard: SD configure/unconfigure symlink scripts beside the PSF.
+for cs in bash.configure bash.unconfigure; do
+  cp /sd/xfer/recipes/$cs /build/src/$cs
+  chmod 755 /build/src/$cs
+done
 rm -rf "$DEPOT"
 /usr/sbin/swpackage -s "$PSF" @ "$DEPOT"
 /usr/sbin/swpackage -x media_type=tape -s "$DEPOT" @ /build/depots/bash-${VER}.20-hppa-11.11.depot

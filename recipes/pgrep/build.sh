@@ -34,6 +34,11 @@ test -x "$STAGE/opt/pgrep/bin/pgrep"
 "$STAGE/opt/pgrep/bin/pgrep" -l -x sshd
 
 cp /sd/xfer/recipes/pgrep.psf "$PSF"
+# Hybrid depot standard: SD configure/unconfigure symlink scripts beside the PSF.
+for cs in pgrep.configure pgrep.unconfigure; do
+  cp /sd/xfer/recipes/$cs /build/src/$cs
+  chmod 755 /build/src/$cs
+done
 rm -rf "$DEPOT"
 /usr/sbin/swpackage -s "$PSF" @ "$DEPOT"
 /usr/sbin/swpackage -x media_type=tape -s "$DEPOT" \

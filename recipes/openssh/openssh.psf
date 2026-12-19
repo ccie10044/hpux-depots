@@ -14,6 +14,8 @@ fileset
 tag RUN
 revision 10.6p2
 title openssh runtime
+configure /build/src/openssh.configure
+unconfigure /build/src/openssh.unconfigure
 directory /build/pkg/openssh-10.6p2/opt/openssh = /opt/openssh
 file_permissions -u 022 -o bin -g bin
 file *

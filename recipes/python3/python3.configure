@@ -1,0 +1,27 @@
+#!/usr/bin/sh
+# SD-UX configure script for python3 (hybrid /opt/<pkg> + /usr/local/bin standard)
+set -e
+PREFIX=/opt/python3
+link_one() {
+  src="$1"
+  dst="$2"
+  [ -e "$src" ] || return 0
+  dstdir=$(dirname "$dst")
+  [ -d "$dstdir" ] || mkdir -p "$dstdir"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    [ "$cur" = "$src" ] && return 0
+    echo "ERROR: collision at $dst -> $cur (wanted $src)" >&2
+    return 1
+  elif [ -e "$dst" ]; then
+    echo "ERROR: collision at $dst (exists and is not a symlink)" >&2
+    return 1
+  fi
+  ln -s "$src" "$dst"
+}
+
+link_one "$PREFIX/bin/python3" "/usr/local/bin/python3"
+link_one "$PREFIX/bin/pip3" "/usr/local/bin/pip3"
+link_one "$PREFIX/bin/python3-config" "/usr/local/bin/python3-config"
+link_one "$PREFIX/share/man/man1/python3.1" "/usr/local/man/man1/python3.1"
+exit 0

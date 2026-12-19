@@ -40,6 +40,11 @@ SHLIB_PATH="$STAGE/opt/openssl/lib/pa1.1" \
   "$STAGE/opt/openssl/bin/openssl" version
 
 cp /sd/xfer/recipes/openssl.psf "$PSF"
+# Hybrid depot standard: SD configure/unconfigure symlink scripts beside the PSF.
+for cs in openssl.configure openssl.unconfigure; do
+  cp /sd/xfer/recipes/$cs /build/src/$cs
+  chmod 755 /build/src/$cs
+done
 rm -rf "$DEPOT"
 /usr/sbin/swpackage -s "$PSF" @ "$DEPOT"
 /usr/sbin/swpackage -x media_type=tape -s "$DEPOT" \

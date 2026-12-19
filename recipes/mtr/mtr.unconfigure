@@ -1,0 +1,17 @@
+#!/usr/bin/sh
+# SD-UX unconfigure script for mtr (removes only symlinks pointing into /opt/mtr)
+set -e
+PREFIX=/opt/mtr
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in
+      "$PREFIX"/*) rm -f "$dst" ;;
+    esac
+  fi
+}
+
+unlink_one "/usr/local/bin/mtr"
+unlink_one "/usr/local/man/man8/mtr.8"
+exit 0

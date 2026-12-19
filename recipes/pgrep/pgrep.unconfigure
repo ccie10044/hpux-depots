@@ -1,0 +1,17 @@
+#!/usr/bin/sh
+# SD-UX unconfigure script for pgrep (removes only symlinks pointing into /opt/pgrep)
+set -e
+PREFIX=/opt/pgrep
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in
+      "$PREFIX"/*) rm -f "$dst" ;;
+    esac
+  fi
+}
+
+unlink_one "/usr/local/bin/pgrep"
+unlink_one "/usr/local/bin/pkill"
+exit 0

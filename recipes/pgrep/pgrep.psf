@@ -14,6 +14,8 @@ fileset
 tag RUN
 revision 1.0
 title pgrep runtime
+configure /build/src/pgrep.configure
+unconfigure /build/src/pgrep.unconfigure
 directory /build/pkg/pgrep-1.0/opt/pgrep = /opt/pgrep
 file_permissions -u 022 -o bin -g bin
 file *

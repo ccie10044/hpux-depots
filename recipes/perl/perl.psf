@@ -14,6 +14,8 @@ fileset
 tag RUN
 revision 5.44.0
 title perl runtime
+configure /build/src/perl.configure
+unconfigure /build/src/perl.unconfigure
 directory /build/pkg/perl-5.44.0/opt/perl = /opt/perl
 file_permissions -u 022 -o bin -g bin
 file *

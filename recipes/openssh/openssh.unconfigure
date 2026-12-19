@@ -1,0 +1,28 @@
+#!/usr/bin/sh
+# SD-UX unconfigure script for openssh (removes only symlinks pointing into /opt/openssh)
+set -e
+PREFIX=/opt/openssh
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in
+      "$PREFIX"/*) rm -f "$dst" ;;
+    esac
+  fi
+}
+
+unlink_one "/usr/local/bin/ssh"
+unlink_one "/usr/local/bin/scp"
+unlink_one "/usr/local/bin/sftp"
+unlink_one "/usr/local/bin/ssh-add"
+unlink_one "/usr/local/bin/ssh-agent"
+unlink_one "/usr/local/bin/ssh-keygen"
+unlink_one "/usr/local/bin/ssh-keyscan"
+unlink_one "/usr/local/man/man1/ssh.1"
+unlink_one "/usr/local/man/man1/scp.1"
+unlink_one "/usr/local/man/man1/sftp.1"
+unlink_one "/usr/local/man/man1/ssh-keygen.1"
+unlink_one "/usr/local/man/man5/sshd_config.5"
+unlink_one "/usr/local/man/man8/sshd.8"
+exit 0

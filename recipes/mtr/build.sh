@@ -42,6 +42,11 @@ MTRBIN="$STAGE/opt/mtr/sbin/mtr"
 "$MTRBIN" --version
 
 cp /sd/xfer/recipes/mtr.psf "$PSF"
+# Hybrid depot standard: SD configure/unconfigure symlink scripts beside the PSF.
+for cs in mtr.configure mtr.unconfigure; do
+  cp /sd/xfer/recipes/$cs /build/src/$cs
+  chmod 755 /build/src/$cs
+done
 rm -rf "$DEPOT"
 /usr/sbin/swpackage -s "$PSF" @ "$DEPOT"
 /usr/sbin/swpackage -x media_type=tape -s "$DEPOT" \

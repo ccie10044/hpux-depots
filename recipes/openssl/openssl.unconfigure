@@ -1,0 +1,18 @@
+#!/usr/bin/sh
+# SD-UX unconfigure script for openssl (removes only symlinks pointing into /opt/openssl)
+set -e
+PREFIX=/opt/openssl
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in
+      "$PREFIX"/*) rm -f "$dst" ;;
+    esac
+  fi
+}
+
+unlink_one "/usr/local/bin/openssl"
+unlink_one "/usr/local/bin/c_rehash"
+unlink_one "/usr/local/man/man1/openssl.1ossl"
+exit 0

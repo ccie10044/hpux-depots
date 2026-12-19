@@ -1,0 +1,23 @@
+#!/usr/bin/sh
+# SD-UX unconfigure script for sudo (removes only symlinks pointing into /opt/sudo)
+set -e
+PREFIX=/opt/sudo
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in
+      "$PREFIX"/*) rm -f "$dst" ;;
+    esac
+  fi
+}
+
+unlink_one "/usr/local/bin/sudo"
+unlink_one "/usr/local/bin/sudoedit"
+unlink_one "/usr/local/bin/cvtsudoers"
+unlink_one "/usr/local/bin/sudoreplay"
+unlink_one "/usr/local/bin/visudo"
+unlink_one "/usr/local/man/man1m/sudo.1m"
+unlink_one "/usr/local/man/man1m/visudo.1m"
+unlink_one "/usr/local/man/man4/sudoers.4"
+exit 0

@@ -1,0 +1,19 @@
+#!/usr/bin/sh
+# SD-UX unconfigure script for bash (removes only symlinks pointing into /opt/bash)
+set -e
+PREFIX=/opt/bash
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in
+      "$PREFIX"/*) rm -f "$dst" ;;
+    esac
+  fi
+}
+
+unlink_one "/usr/local/bin/bash"
+unlink_one "/usr/local/bin/bashbug"
+unlink_one "/usr/local/man/man1/bash.1"
+unlink_one "/usr/local/man/man1/bashbug.1"
+exit 0

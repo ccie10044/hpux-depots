@@ -14,6 +14,8 @@ fileset
 tag RUN
 revision 3.5.10
 title openssl runtime
+configure /build/src/openssl.configure
+unconfigure /build/src/openssl.unconfigure
 directory /build/pkg/openssl-3.5.10/opt/openssl = /opt/openssl
 file_permissions -u 022 -o bin -g bin
 file *

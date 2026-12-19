@@ -77,6 +77,11 @@ SHLIB_PATH="$STAGE/opt/xz/lib${SHLIB_PATH:+:$SHLIB_PATH}" \
   "$STAGE/opt/xz/bin/xz" --version
 
 cp /sd/xfer/recipes/xz.psf "$PSF"
+# Hybrid depot standard: SD configure/unconfigure symlink scripts beside the PSF.
+for cs in xz.configure xz.unconfigure; do
+  cp /sd/xfer/recipes/$cs /build/src/$cs
+  chmod 755 /build/src/$cs
+done
 rm -rf "$DEPOT"
 /usr/sbin/swpackage -s "$PSF" @ "$DEPOT"
 /usr/sbin/swpackage -x media_type=tape -s "$DEPOT" @ /build/depots/xz-${VER}-hppa-11.11.depot

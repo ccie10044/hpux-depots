@@ -55,6 +55,11 @@ SHLIB_PATH="${STAGE}/opt/python3/lib:${SSLLIB}" \
   "$STAGE/opt/python3/bin/python3" -V
 
 cp /sd/xfer/recipes/python3.psf "$PSF"
+# Hybrid depot standard: SD configure/unconfigure symlink scripts beside the PSF.
+for cs in python3.configure python3.unconfigure; do
+  cp /sd/xfer/recipes/$cs /build/src/$cs
+  chmod 755 /build/src/$cs
+done
 rm -rf "$DEPOT"
 /usr/sbin/swpackage -s "$PSF" @ "$DEPOT"
 /usr/sbin/swpackage -x media_type=tape -s "$DEPOT" \

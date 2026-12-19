@@ -14,6 +14,8 @@ fileset
 tag RUN
 revision 4.4.1
 title GNU make runtime
+configure /build/src/gmake.configure
+unconfigure /build/src/gmake.unconfigure
 directory /build/pkg/gmake-4.4.1/opt/gmake = /opt/gmake
 file_permissions -u 022 -o bin -g bin
 file *

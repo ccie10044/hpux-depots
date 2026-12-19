@@ -1,0 +1,17 @@
+#!/usr/bin/sh
+# SD-UX unconfigure script for gmake (removes only symlinks pointing into /opt/gmake)
+set -e
+PREFIX=/opt/gmake
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in
+      "$PREFIX"/*) rm -f "$dst" ;;
+    esac
+  fi
+}
+
+unlink_one "/usr/local/bin/gmake"
+unlink_one "/usr/local/man/man1/gmake.1"
+exit 0

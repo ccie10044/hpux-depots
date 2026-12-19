@@ -1,0 +1,35 @@
+#!/usr/bin/sh
+# SD-UX unconfigure script for perl (removes only symlinks pointing into /opt/perl)
+set -e
+PREFIX=/opt/perl
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in
+      "$PREFIX"/*) rm -f "$dst" ;;
+    esac
+  fi
+}
+
+unlink_one "/usr/local/bin/perl"
+unlink_one "/usr/local/bin/perldoc"
+unlink_one "/usr/local/bin/cpan"
+unlink_one "/usr/local/bin/prove"
+unlink_one "/usr/local/bin/corelist"
+unlink_one "/usr/local/bin/pod2man"
+unlink_one "/usr/local/bin/pod2text"
+unlink_one "/usr/local/bin/perlbug"
+unlink_one "/usr/local/bin/shasum"
+unlink_one "/usr/local/bin/json_pp"
+unlink_one "/usr/local/man/man1/perl.1"
+unlink_one "/usr/local/man/man1/perldoc.1"
+unlink_one "/usr/local/man/man1/cpan.1"
+unlink_one "/usr/local/man/man1/prove.1"
+unlink_one "/usr/local/man/man1/corelist.1"
+unlink_one "/usr/local/man/man1/pod2man.1"
+unlink_one "/usr/local/man/man1/pod2text.1"
+unlink_one "/usr/local/man/man1/perlbug.1"
+unlink_one "/usr/local/man/man1/shasum.1"
+unlink_one "/usr/local/man/man1/json_pp.1"
+exit 0

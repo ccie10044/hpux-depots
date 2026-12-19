@@ -14,6 +14,8 @@ fileset
 tag RUN
 revision 1.9.17p2
 title sudo runtime
+configure /build/src/sudo.configure
+unconfigure /build/src/sudo.unconfigure
 directory /build/pkg/sudo-1.9.17p2/opt/sudo = /opt/sudo
 file_permissions -u 022 -o bin -g bin
 file *

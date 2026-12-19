@@ -1,0 +1,37 @@
+#!/usr/bin/sh
+# SD-UX configure script for xz (hybrid /opt/<pkg> + /usr/local/bin standard)
+set -e
+PREFIX=/opt/xz
+link_one() {
+  src="$1"
+  dst="$2"
+  [ -e "$src" ] || return 0
+  dstdir=$(dirname "$dst")
+  [ -d "$dstdir" ] || mkdir -p "$dstdir"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    [ "$cur" = "$src" ] && return 0
+    echo "ERROR: collision at $dst -> $cur (wanted $src)" >&2
+    return 1
+  elif [ -e "$dst" ]; then
+    echo "ERROR: collision at $dst (exists and is not a symlink)" >&2
+    return 1
+  fi
+  ln -s "$src" "$dst"
+}
+
+link_one "$PREFIX/bin/xz" "/usr/local/bin/xz"
+link_one "$PREFIX/bin/unxz" "/usr/local/bin/unxz"
+link_one "$PREFIX/bin/xzcat" "/usr/local/bin/xzcat"
+link_one "$PREFIX/bin/xzdec" "/usr/local/bin/xzdec"
+link_one "$PREFIX/bin/lzma" "/usr/local/bin/lzma"
+link_one "$PREFIX/bin/unlzma" "/usr/local/bin/unlzma"
+link_one "$PREFIX/bin/lzcat" "/usr/local/bin/lzcat"
+link_one "$PREFIX/bin/xzgrep" "/usr/local/bin/xzgrep"
+link_one "$PREFIX/bin/xzdiff" "/usr/local/bin/xzdiff"
+link_one "$PREFIX/bin/xzless" "/usr/local/bin/xzless"
+link_one "$PREFIX/bin/xzmore" "/usr/local/bin/xzmore"
+link_one "$PREFIX/share/man/man1/xz.1" "/usr/local/man/man1/xz.1"
+link_one "$PREFIX/share/man/man1/unxz.1" "/usr/local/man/man1/unxz.1"
+link_one "$PREFIX/share/man/man1/xzcat.1" "/usr/local/man/man1/xzcat.1"
+exit 0

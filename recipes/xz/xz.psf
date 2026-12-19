@@ -14,6 +14,8 @@ fileset
 tag RUN
 revision 5.8.5
 title xz runtime
+configure /build/src/xz.configure
+unconfigure /build/src/xz.unconfigure
 directory /build/pkg/xz-5.8.5/opt/xz = /opt/xz
 file_permissions -u 022 -o bin -g bin
 file *
