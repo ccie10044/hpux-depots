@@ -31,6 +31,11 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | `prngd-0.9.29` | `/opt/prngd` (EGD socket `/var/run/egd-pool`; no `/dev/random` on 11.11) |
 | `openssh-10.6p2` | `/opt/openssh` (OpenSSH 10.6p2; needs openssl + zlib + prngd) |
 | `curl-8.24.0` | `/opt/curl` (curl 8.24.0; needs openssl + zlib + prngd) |
+| `pgrep-1.0` | `/opt/pgrep/bin/pgrep` and `pkill` (HP-UX 11.11 has no stock pgrep) |
+
+## Recipe drafts on the build host
+
+`/usr/bin/recipe-agent <package>` reads `/sd/xfer/recipes/build-<package>.sh`, the matching `.psf`, and `/build/log/<package>-build.log`. It asks `brain` at `https://llm.dcloud.run/v1` and writes a draft under `/build/recipe-agent/<package>/`. It does not replace the live recipe and it does not start the build. The key stays in `/var/adm/recipe-agent/curl.conf`, mode 600.
 
 ## Install a release depot
 

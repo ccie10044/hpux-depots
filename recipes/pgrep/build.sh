@@ -1,0 +1,48 @@
+#!/bin/sh
+# Build pgrep/pkill 1.0 for HP-UX 11.11. Run as root on ama-hpux00.
+# Does not install into /opt; the depot does that.
+set -e
+trap 'echo BUILD_FAIL:$? > /var/tmp/pgrep-build.status' EXIT
+VER=1.0
+SRC=/build/src/pgrep-${VER}
+STAGE=/build/pkg/pgrep-${VER}
+DEPOT=/build/depots/pgrep-${VER}
+PSF=/build/src/pgrep.psf
+CC=/usr/local/pa20_32/bin/gcc
+GTAR=/build/tools/gtar
+# gzip/gunzip live in /usr/contrib/bin; SSH PATH does not include it.
+PATH="/usr/local/pa20_32/bin:/opt/perl/bin:/opt/gmake/bin:/usr/contrib/bin:/usr/bin:/usr/sbin:/sbin"
+export PATH
+
+if [ ! -d /wrk/pa20_32-4.6.1/lib ]; then
+  mkdir -p /wrk/pa20_32-4.6.1
+  ln -s /usr/local/pa20_32/lib /wrk/pa20_32-4.6.1/lib
+fi
+mkdir -p /build/src /build/pkg /build/depots /build/log
+rm -r "$SRC" "$STAGE" 2>/dev/null || true
+"$GTAR" -C /build/src -xzf /sd/xfer/src/pgrep-${VER}.tar.gz
+cd "$SRC"
+
+"$CC" -O2 -D_PSTAT64 -o pgrep pgrep.c
+test -x pgrep
+./pgrep -l -x sshd
+
+mkdir -p "$STAGE/opt/pgrep/bin"
+cp pgrep "$STAGE/opt/pgrep/bin/pgrep"
+ln -s pgrep "$STAGE/opt/pgrep/bin/pkill"
+test -x "$STAGE/opt/pgrep/bin/pgrep"
+"$STAGE/opt/pgrep/bin/pgrep" -l -x sshd
+
+cp /sd/xfer/recipes/pgrep.psf "$PSF"
+rm -rf "$DEPOT"
+/usr/sbin/swpackage -s "$PSF" @ "$DEPOT"
+/usr/sbin/swpackage -x media_type=tape -s "$DEPOT" \
+  @ /build/depots/pgrep-${VER}-hppa-11.11.depot
+/usr/sbin/swlist -d -s "$DEPOT"
+mkdir -p /sd/out
+if ! /sbin/mount | grep '^/sd/out ' >/dev/null; then
+  /sbin/mount -F nfs -o vers=3,proto=tcp 10.253.253.49:/home/neil/hpux-out /sd/out
+fi
+cp /build/depots/pgrep-${VER}-hppa-11.11.depot /sd/out/
+echo BUILD_OK > /var/tmp/pgrep-build.status
+trap - EXIT

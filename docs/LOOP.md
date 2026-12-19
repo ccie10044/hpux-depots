@@ -16,7 +16,8 @@ Acceptance for a pass: the binary or library is built on ama-hpux00, `swpackage`
 | 8 | OpenSSL 3.5.10 rebuild | done (egd; release asset replaced) |
 | 9 | OpenSSH 10.6p2 | done, release `openssh-10.6p2` |
 | 10 | curl 8.24.0 | done, release `curl-8.24.0` |
-| 11 | sudo 1.9.17p2 | next |
+| 11 | sudo 1.9.17p2 | next (`BUILD_FAIL:134`; `libsudo_util.sl.0` not found) |
+| — | pgrep 1.0 | done, release `pgrep-1.0` (`/opt/pgrep/bin/pgrep`) |
 | 12 | ncurses 6.5 | recipe + source staged (for zsh/mtr) |
 | 13 | zsh 5.9 | recipe + source staged |
 | 14 | mtr 0.95 | recipe + source staged (bitwizard tarball w/ configure) |

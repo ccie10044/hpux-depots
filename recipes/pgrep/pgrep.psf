@@ -1,0 +1,21 @@
+product
+tag pgrep
+revision 1.0
+title pgrep
+description pgrep and pkill 1.0 for HP-UX 11.11. Walks processes with pstat_getproc. Installs under /opt/pgrep.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/pgrep
+is_locatable false
+fileset
+tag RUN
+revision 1.0
+title pgrep runtime
+directory /build/pkg/pgrep-1.0/opt/pgrep = /opt/pgrep
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end
