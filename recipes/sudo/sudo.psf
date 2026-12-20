@@ -2,7 +2,7 @@ product
 tag sudo
 revision 1.9.17p2
 title sudo
-description sudo 1.9.17p2 built on HP-UX 11.11 with gcc 4.6.1. Installs under /opt/sudo.
+description sudo 1.9.17p2 built on HP-UX 11.11 with gcc 4.6.1 (static sudoers and libsudo_util, zlib from /opt/zlib). Installs under /opt/sudo.
 architecture HP-UX_B.11.11_32
 machine_type *
 os_name HP-UX
@@ -17,7 +17,7 @@ title sudo runtime
 configure /build/src/sudo.configure
 unconfigure /build/src/sudo.unconfigure
 directory /build/pkg/sudo-1.9.17p2/opt/sudo = /opt/sudo
-file_permissions -u 022 -o bin -g bin
+file_permissions -u 022 -o root -g root
 file *
 end
 end

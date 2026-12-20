@@ -20,7 +20,7 @@ rm -rf "$SRC" "$STAGE"
 "$GTAR" -C /build/src -xzf /sd/xfer/src/ansible-core-${VER}.tar.gz
 cd "$SRC"
 
-PATH="${PY}/bin:/opt/gmake/bin:/usr/bin:/usr/sbin:/sbin"
+PATH="${PY}/bin:/opt/gmake/bin:/usr/contrib/bin:/usr/bin:/usr/sbin:/sbin"
 export PATH
 SHLIB_PATH="${PY}/lib:${SSLLIB}:/opt/zlib/lib${SHLIB_PATH:+:$SHLIB_PATH}"
 export SHLIB_PATH

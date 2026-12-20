@@ -1,9 +1,9 @@
 #!/bin/sh
-# Build zlib 1.3.1 with the 32-bit Porting Centre gcc and package an SD depot.
+# Build zlib 1.4 with the 32-bit Porting Centre gcc and package an SD depot.
 # Run as root on ama-hpux00. Does not install into /opt; the depot does that.
 set -e
 trap 'echo BUILD_FAIL:$? > /var/tmp/zlib-build.status' EXIT
-VER=1.3.1
+VER=1.4
 SRC=/build/src/zlib-${VER}
 STAGE=/build/pkg/zlib-${VER}
 DEPOT=/build/depots/zlib-${VER}
@@ -11,6 +11,9 @@ PSF=/build/src/zlib.psf
 CC=/usr/local/pa20_32/bin/gcc
 MAKE=/opt/gmake/bin/make
 GTAR=/build/tools/gtar
+# gzip/gunzip live in /usr/contrib/bin; SSH PATH does not include it.
+PATH="/usr/local/pa20_32/bin:/opt/gmake/bin:/usr/contrib/bin:/usr/bin:/usr/sbin:/sbin"
+export PATH
 
 # gas in the Porting Centre gcc records NEEDED /wrk/pa20_32-4.6.1/lib/libz.sl.
 # That directory is the build machine the depot was made on. The library
@@ -23,13 +26,17 @@ mkdir -p /build/src /build/pkg /build/depots /build/log
 rm -rf "$SRC" "$STAGE"
 "$GTAR" -C /build/src -xzf /sd/xfer/src/zlib-${VER}.tar.gz
 cd "$SRC"
-CC="$CC" CFLAGS="-O2" ./configure --prefix=/opt/zlib
+# zlib 1.4 gzguts.h assumes no vsnprintf() unless __STDC_VERSION__ >= 199901L.
+# gcc 4.6.1 defaults to gnu89, so gzprintf() became a stub and "make test" failed.
+# HP-UX 11.11 libc has vsnprintf(); say so explicitly.
+CC="$CC" CFLAGS="-O2 -DHAVE_VSNPRINTF" ./configure --prefix=/opt/zlib
 "$MAKE" -j1
 "$MAKE" test
 "$MAKE" install DESTDIR="$STAGE"
 test -f "$STAGE/opt/zlib/lib/libz.a"
+test -f "$STAGE/opt/zlib/lib/libz.sl.${VER}"
 test -f "$STAGE/opt/zlib/include/zlib.h"
-grep -q '1.3.1' "$STAGE/opt/zlib/include/zlib.h"
+grep -q '#define ZLIB_VERSION "1.4"' "$STAGE/opt/zlib/include/zlib.h"
 
 cp /sd/xfer/recipes/zlib.psf "$PSF"
 # Hybrid depot standard: SD configure/unconfigure symlink scripts beside the PSF.

@@ -23,7 +23,7 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | Release | What it installs |
 |---------|------------------|
 | `gmake-4.4.1` | `/opt/gmake/bin/make` (GNU make 4.4.1) |
-| `zlib-1.3.1` | `/opt/zlib` (libz 1.3.1, shared `libz.sl.1.3.1`) |
+| `zlib-1.4` | `/opt/zlib` (libz 1.4, shared `libz.sl.1.4`) |
 | `xz-5.8.5` | `/opt/xz/bin/xz` (XZ Utils 5.8.5, `liblzma.sl.13`) |
 | `bash-5.3.20` | `/opt/bash/bin/bash` (bash 5.3.20) |
 | `perl-5.44.0` | `/opt/perl/bin/perl` (perl 5.44.0; peep.c `S_maybe_multideref` forced `-O0` for gcc 4.6.1) |
@@ -32,6 +32,7 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | `openssh-10.6p2` | `/opt/openssh` (OpenSSH 10.6p2; needs openssl + zlib + prngd) |
 | `curl-8.24.0` | `/opt/curl` (curl 8.24.0; needs openssl + zlib + prngd) |
 | `pgrep-1.0` | `/opt/pgrep/bin/pgrep` and `pkill` (HP-UX 11.11 has no stock pgrep) |
+| `sudo-1.9.17p2` | `/opt/sudo/bin/sudo` (sudo 1.9.17p2; static sudoers, zlib from `/opt/zlib`) |
 
 ## Recipe drafts on the build host
 

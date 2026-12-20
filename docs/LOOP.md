@@ -7,7 +7,7 @@ Acceptance for a pass: the binary or library is built on ama-hpux00, `swpackage`
 | Pass | Package | State |
 |------|---------|-------|
 | 1 | GNU make 4.4.1 | done, release `gmake-4.4.1` |
-| 2 | zlib 1.3.1 | done, release `zlib-1.3.1` |
+| 2 | zlib 1.4 | done, release `zlib-1.4` (replaces 1.3.1) |
 | 3 | xz 5.8.5 | done, release `xz-5.8.5` |
 | 4 | bash 5.3.20 | done, release `bash-5.3.20` |
 | 5 | perl 5.44.0 | done, release `perl-5.44.0` |
@@ -16,9 +16,9 @@ Acceptance for a pass: the binary or library is built on ama-hpux00, `swpackage`
 | 8 | OpenSSL 3.5.10 rebuild | done (egd; release asset replaced) |
 | 9 | OpenSSH 10.6p2 | done, release `openssh-10.6p2` |
 | 10 | curl 8.24.0 | done, release `curl-8.24.0` |
-| 11 | sudo 1.9.17p2 | next (`BUILD_FAIL:134`; `libsudo_util.sl.0` not found) |
+| 11 | sudo 1.9.17p2 | done, release `sudo-1.9.17p2` |
 | — | pgrep 1.0 | done, release `pgrep-1.0` (`/opt/pgrep/bin/pgrep`) |
-| 12 | ncurses 6.5 | recipe + source staged (for zsh/mtr) |
+| 12 | ncurses 6.5 | next |
 | 13 | zsh 5.9 | recipe + source staged |
 | 14 | mtr 0.95 | recipe + source staged (bitwizard tarball w/ configure) |
 | 15 | Python 3.8.20 | recipe + source staged (gcc 4.6.1 ceiling) |

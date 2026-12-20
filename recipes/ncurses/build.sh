@@ -10,6 +10,9 @@ PSF=/build/src/ncurses.psf
 CC=/usr/local/pa20_32/bin/gcc
 MAKE=/opt/gmake/bin/make
 GTAR=/build/tools/gtar
+# gzip/gunzip live in /usr/contrib/bin; SSH PATH does not include it.
+PATH="/usr/local/pa20_32/bin:/opt/gmake/bin:/usr/contrib/bin:/usr/bin:/usr/sbin:/sbin"
+export PATH
 
 if [ ! -d /wrk/pa20_32-4.6.1/lib ]; then
   mkdir -p /wrk/pa20_32-4.6.1
@@ -20,8 +23,6 @@ rm -rf "$SRC" "$STAGE"
 "$GTAR" -C /build/src -xzf /sd/xfer/src/ncurses-${VER}.tar.gz
 cd "$SRC"
 
-PATH="/usr/local/pa20_32/bin:/opt/gmake/bin:/usr/bin:/usr/sbin:/sbin"
-export PATH
 CC="$CC" CFLAGS="-O2" \
   ./configure --prefix=/opt/ncurses \
     --with-shared \

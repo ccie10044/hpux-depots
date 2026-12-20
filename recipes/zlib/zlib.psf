@@ -1,8 +1,8 @@
 product
 tag zlib
-revision 1.3.1
+revision 1.4
 title zlib
-description zlib 1.3.1 built on HP-UX 11.11 with gcc 4.6.1. Headers and libraries install under /opt/zlib.
+description zlib 1.4 built on HP-UX 11.11 with gcc 4.6.1. Headers and libraries install under /opt/zlib.
 architecture HP-UX_B.11.11_32
 machine_type *
 os_name HP-UX
@@ -12,11 +12,11 @@ directory /opt/zlib
 is_locatable false
 fileset
 tag RUN
-revision 1.3.1
+revision 1.4
 title zlib runtime
 configure /build/src/zlib.configure
 unconfigure /build/src/zlib.unconfigure
-directory /build/pkg/zlib-1.3.1/opt/zlib = /opt/zlib
+directory /build/pkg/zlib-1.4/opt/zlib = /opt/zlib
 file_permissions -u 022 -o bin -g bin
 file *
 end

@@ -36,7 +36,7 @@ if [ ! -e "${SSL}/lib/libcrypto.sl" ]; then
   ln -s pa1.1/libcrypto.sl "${SSL}/lib/libcrypto.sl"
   ln -s pa1.1/libssl.sl "${SSL}/lib/libssl.sl"
 fi
-PATH="/usr/local/pa20_32/bin:/opt/perl/bin:/opt/gmake/bin:/usr/bin:/usr/sbin:/sbin"
+PATH="/usr/local/pa20_32/bin:/opt/perl/bin:/opt/gmake/bin:/usr/contrib/bin:/usr/bin:/usr/sbin:/sbin"
 export PATH
 SHLIB_PATH="${SSLLIB}:${ZLIB}/lib:${XZ}/lib${SHLIB_PATH:+:$SHLIB_PATH}"
 export SHLIB_PATH
