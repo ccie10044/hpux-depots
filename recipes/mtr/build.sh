@@ -26,6 +26,11 @@ rm -rf "$SRC" "$STAGE"
 "$GTAR" -C /build/src -xzf /sd/xfer/src/mtr-${VER}.tar.gz
 cd "$SRC"
 test -f ./configure
+# HP-UX 11.11 snprintf does not support the C99 %z length modifier.
+# mtr builds the host column with %-zus, so the report prints "zus"
+# and the loss columns never appear.
+sed 's/%zus/%ds/g' ui/report.c > ui/report.c.hpux
+mv ui/report.c.hpux ui/report.c
 # HP-UX 11.11 has neither GNU error() nor BSD verr(). mtr's
 # portability/error.c needs err.h, and configure aborts when verr is
 # missing. Provide a fprintf error() and let configure keep going.
@@ -192,6 +197,8 @@ MTRBIN="$STAGE/opt/mtr/sbin/mtr"
 chown root:sys "$MTRBIN"
 chmod 4755 "$MTRBIN"
 "$MTRBIN" --version
+# Report mode must print the hop address. A bad %z format prints "zus" instead.
+"$MTRBIN" -n -r -c 1 127.0.0.1 | grep "127.0.0.1" >/dev/null
 
 cp /sd/xfer/recipes/mtr.psf "$PSF"
 # Hybrid depot standard: SD configure/unconfigure symlink scripts beside the PSF.
