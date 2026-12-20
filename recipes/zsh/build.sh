@@ -32,7 +32,8 @@ CC="$CC" CFLAGS="-O2" \
   ./configure --prefix=/opt/zsh \
     --enable-multibyte \
     --with-term-lib="ncursesw ncurses" \
-    --disable-gdbm
+    --disable-gdbm \
+    --with-tcsetpgrp
 "$MAKE" -j1
 "$MAKE" install DESTDIR="$STAGE"
 test -x "$STAGE/opt/zsh/bin/zsh"

@@ -34,6 +34,7 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | `pgrep-1.0` | `/opt/pgrep/bin/pgrep` and `pkill` (HP-UX 11.11 has no stock pgrep) |
 | `sudo-1.9.17p2` | `/opt/sudo/bin/sudo` (sudo 1.9.17p2; static sudoers, zlib from `/opt/zlib`) |
 | `ncurses-6.5` | `/opt/ncurses` (ncurses 6.5 widec, `libncursesw.sl`) |
+| `zsh-5.9` | `/opt/zsh/bin/zsh` (zsh 5.9; needs `/opt/ncurses`) |
 
 ## Recipe drafts on the build host
 
