@@ -35,6 +35,7 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | `sudo-1.9.17p2` | `/opt/sudo/bin/sudo` (sudo 1.9.17p2; static sudoers, zlib from `/opt/zlib`) |
 | `ncurses-6.5` | `/opt/ncurses` (ncurses 6.5 widec, `libncursesw.sl`) |
 | `zsh-5.9` | `/opt/zsh/bin/zsh` (zsh 5.9; needs `/opt/ncurses`) |
+| `mtr-0.95` | `/opt/mtr/sbin/mtr` (mtr 0.95; needs `/opt/ncurses`) |
 
 ## Recipe drafts on the build host
 

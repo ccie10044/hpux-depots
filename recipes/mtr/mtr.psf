@@ -17,7 +17,7 @@ title mtr runtime
 configure /build/src/mtr.configure
 unconfigure /build/src/mtr.unconfigure
 directory /build/pkg/mtr-0.95/opt/mtr = /opt/mtr
-file_permissions -u 022 -o bin -g bin
+file_permissions -u 022 -o root -g sys
 file *
 end
 end
