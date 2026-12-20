@@ -30,7 +30,32 @@ cd "$SRC"
 # gcc 4.6.1 defaults to gnu89, so gzprintf() became a stub and "make test" failed.
 # HP-UX 11.11 libc has vsnprintf(); say so explicitly.
 CC="$CC" CFLAGS="-O2 -DHAVE_VSNPRINTF" ./configure --prefix=/opt/zlib
-"$MAKE" -j1
+# gcc 4.6.1 puts static unwind in libz.sl. With Python's stub libgcc loaded
+# first, that unwind aborts at exit. Link the same stub archive Python uses.
+LIBGCC=`"$CC" -print-libgcc-file-name`
+NOUNWIND="${SRC}/nosharedunwind"
+mkdir -p "$NOUNWIND" "${SRC}/nosharedunwind-objs"
+(
+  cd "${SRC}/nosharedunwind-objs"
+  ar x "$LIBGCC"
+  rm -f unwind-dw2.o unwind-dw2-fde.o unwind-sjlj.o unwind-c.o unwind-compat.o
+  cat > frame_stubs.c << 'EOF'
+void __register_frame(void *begin) { (void)begin; }
+void __deregister_frame(void *begin) { (void)begin; }
+void __register_frame_info(void *begin, void *ob) { (void)begin; (void)ob; }
+void *__deregister_frame_info(void *begin) { (void)begin; return 0; }
+void __register_frame_info_bases(void *begin, void *ob, void *tbase, void *dbase)
+{ (void)begin; (void)ob; (void)tbase; (void)dbase; }
+void *__deregister_frame_info_bases(void *begin) { (void)begin; return 0; }
+void __register_frame_info_table(void *begin, void *ob) { (void)begin; (void)ob; }
+void __register_frame_info_table_bases(void *begin, void *ob, void *tbase, void *dbase)
+{ (void)begin; (void)ob; (void)tbase; (void)dbase; }
+void __register_frame_table(void *begin) { (void)begin; }
+EOF
+  "$CC" -O2 -fPIC -c frame_stubs.c -o frame_stubs.o
+  ar rc "${NOUNWIND}/libgcc.a" *.o
+)
+"$MAKE" -j1 LDFLAGS="-L${NOUNWIND}"
 "$MAKE" test
 "$MAKE" install DESTDIR="$STAGE"
 test -f "$STAGE/opt/zlib/lib/libz.a"

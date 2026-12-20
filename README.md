@@ -36,6 +36,7 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | `ncurses-6.5` | `/opt/ncurses` (ncurses 6.5 widec, `libncursesw.sl`) |
 | `zsh-5.9` | `/opt/zsh/bin/zsh` (zsh 5.9; needs `/opt/ncurses`) |
 | `mtr-0.95` | `/opt/mtr/sbin/mtr` (mtr 0.95; needs `/opt/ncurses`) |
+| `python3-3.8.20` | `/opt/python3/bin/python3` (Python 3.8.20; needs `/opt/openssl`, `/opt/zlib`, and prngd) |
 
 ## Recipe drafts on the build host
 

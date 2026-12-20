@@ -21,7 +21,7 @@ Acceptance for a pass: the binary or library is built on ama-hpux00, `swpackage`
 | 12 | ncurses 6.5 | done, release `ncurses-6.5` |
 | 13 | zsh 5.9 | done, release `zsh-5.9` |
 | 14 | mtr 0.95 | done, release `mtr-0.95` |
-| 15 | Python 3.8.20 | next (gcc 4.6.1 ceiling) |
+| 15 | Python 3.8.20 | done, release `python3-3.8.20` |
 | 16 | ansible-core 2.13.13 | recipe + source staged (needs python3; see NOTES) |
 | — | GCC 9.5 | blocked on RAM (1125 MB) |
 | — | GCC 15 | waits on GCC 9.5 |
