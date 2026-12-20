@@ -18,8 +18,8 @@ Acceptance for a pass: the binary or library is built on ama-hpux00, `swpackage`
 | 10 | curl 8.24.0 | done, release `curl-8.24.0` |
 | 11 | sudo 1.9.17p2 | done, release `sudo-1.9.17p2` |
 | — | pgrep 1.0 | done, release `pgrep-1.0` (`/opt/pgrep/bin/pgrep`) |
-| 12 | ncurses 6.5 | next |
-| 13 | zsh 5.9 | recipe + source staged |
+| 12 | ncurses 6.5 | done, release `ncurses-6.5` |
+| 13 | zsh 5.9 | next |
 | 14 | mtr 0.95 | recipe + source staged (bitwizard tarball w/ configure) |
 | 15 | Python 3.8.20 | recipe + source staged (gcc 4.6.1 ceiling) |
 | 16 | ansible-core 2.13.13 | recipe + source staged (needs python3; see NOTES) |

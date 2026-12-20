@@ -33,6 +33,7 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | `curl-8.24.0` | `/opt/curl` (curl 8.24.0; needs openssl + zlib + prngd) |
 | `pgrep-1.0` | `/opt/pgrep/bin/pgrep` and `pkill` (HP-UX 11.11 has no stock pgrep) |
 | `sudo-1.9.17p2` | `/opt/sudo/bin/sudo` (sudo 1.9.17p2; static sudoers, zlib from `/opt/zlib`) |
+| `ncurses-6.5` | `/opt/ncurses` (ncurses 6.5 widec, `libncursesw.sl`) |
 
 ## Recipe drafts on the build host
 
