@@ -1,0 +1,18 @@
+#!/usr/bin/sh
+# SD-UX unconfigure script for tmux (removes only symlinks pointing into /opt/tmux)
+set -e
+PREFIX=/opt/tmux
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in
+      "$PREFIX"/*) rm -f "$dst" ;;
+    esac
+  fi
+}
+
+unlink_one "/usr/local/bin/tmux"
+unlink_one "/usr/local/man/man1/tmux.1"
+unlink_one "/usr/share/lib/terminfo/t/tmux-256color"
+exit 0

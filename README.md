@@ -37,6 +37,7 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | `zsh-5.9` | `/opt/zsh/bin/zsh` (zsh 5.9; needs `/opt/ncurses`) |
 | `mtr-0.95` | `/opt/mtr/sbin/mtr` (mtr 0.95; needs `/opt/ncurses`) |
 | `python3-3.8.20` | `/opt/python3/bin/python3` (Python 3.8.20; needs `/opt/openssl`, `/opt/zlib`, and prngd) |
+| `tmux-3.8a` | `/opt/tmux/bin/tmux` (tmux 3.8a; libevent 2.1.13 linked in; needs `/opt/ncurses`; adds a `tmux-256color` entry to the HP-UX terminfo database) |
 
 ## Recipe drafts on the build host
 

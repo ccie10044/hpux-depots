@@ -24,6 +24,7 @@ Acceptance for a pass: the binary or library is built on ama-hpux00, `swpackage`
 | 15 | Python 3.8.20 | done, release `python3-3.8.20` |
 | 16 | ansible-core 2.13.13 | recipe + source staged (needs python3; see NOTES) |
 | — | GCC 9.5 | blocked on RAM (1125 MB) |
+| 18 | tmux 3.8a | done, release `tmux-3.8a` |
 | — | GCC 15 | waits on GCC 9.5 |
 | — | btop 1.4.8 | source + recipe staged; needs GCC 15 + `src/hpux` port |
 
