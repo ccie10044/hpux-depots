@@ -25,7 +25,7 @@ Acceptance for a pass: the binary or library is built on ama-hpux00, `swpackage`
 | 16 | ansible-core 2.13.13 | recipe + source staged (needs python3; see NOTES) |
 | — | GCC 9.5 | blocked on RAM (1125 MB) |
 | 18 | tmux 3.8a | done, release `tmux-3.8a` |
-| — | GCC 15 | waits on GCC 9.5 |
+| — | GCC 15.3.0 | building in tmux window `gcc15-resume2` since 2026-12-22 21:09 (`recipes/gcc15/resume.sh`); compiler built, target libraries not yet |
 | — | btop 1.4.8 | source + recipe staged; needs GCC 15 + `src/hpux` port |
 
 Build host stays this C3700. The second C3700 is the install test when it arrives.

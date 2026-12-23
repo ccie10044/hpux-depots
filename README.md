@@ -9,6 +9,7 @@ The last public 11.11 builds (HP-UX Porting and Archive Centre, Merijn's ITRC bu
 | Path | What |
 |------|------|
 | `recipes/<name>/` | Build script and `<name>.psf` product spec for one package |
+| `tools/tmux-build.sh` | Runs a build in a tmux session on the build host |
 | `docs/` | Notes written so they can become a blog post |
 | Releases | Built `.depot` files, attached to GitHub Releases (not committed) |
 
@@ -38,6 +39,18 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | `mtr-0.95` | `/opt/mtr/sbin/mtr` (mtr 0.95; needs `/opt/ncurses`) |
 | `python3-3.8.20` | `/opt/python3/bin/python3` (Python 3.8.20; needs `/opt/openssl`, `/opt/zlib`, and prngd) |
 | `tmux-3.8a` | `/opt/tmux/bin/tmux` (tmux 3.8a; libevent 2.1.13 linked in; needs `/opt/ncurses`; adds a `tmux-256color` entry to the HP-UX terminfo database) |
+
+## Run a build
+
+Builds run in the tmux session `build` on the build host, one at a time, so they outlive the ssh connection. `tools/tmux-build.sh` is staged as `/sd/xfer/tools/tmux-build.sh`.
+
+```sh
+sh /sd/xfer/tools/tmux-build.sh start <name> /sd/xfer/recipes/build-<name>.sh
+sh /sd/xfer/tools/tmux-build.sh status
+tmux attach -t build        # watch it; detach with C-b d
+```
+
+Output goes to the window and to `/build/log/<name>-build.log`. The last line of the log is the exit status. The recipe still writes `/var/tmp/<name>-build.status`.
 
 ## Recipe drafts on the build host
 
