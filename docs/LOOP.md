@@ -23,9 +23,10 @@ Acceptance for a pass: the binary or library is built on ama-hpux00, `swpackage`
 | 14 | mtr 0.95 | done, release `mtr-0.95` |
 | 15 | Python 3.8.20 | done, release `python3-3.8.20` |
 | 16 | ansible-core 2.13.13 | recipe + source staged (needs python3; see NOTES) |
-| — | GCC 9.5 | blocked on RAM (1125 MB) |
+| — | GCC 9.5.0 | built and swinstalled as `gcc95` (`/opt/gcc95` links to `/build/opt/gcc95`); no release yet |
+| 17 | ntp 4.2.8p18 | built and swinstalled (`/opt/ntp/bin/ntpd`); no release yet |
 | 18 | tmux 3.8a | done, release `tmux-3.8a` |
-| — | GCC 15.3.0 | building in tmux window `gcc15-resume2` since 2026-12-22 21:09 (`recipes/gcc15/resume.sh`); compiler built, target libraries not yet |
+| — | GCC 15.3.0 | compiler and libgcc build (`recipes/gcc15/resume.sh`); the libstdc++ link fails in HP `ld` with `Invalid symbol type for plabel` on `__gxx_personality_v0` |
 | — | btop 1.4.8 | source + recipe staged; needs GCC 15 + `src/hpux` port |
 
 Build host stays this C3700. The second C3700 is the install test when it arrives.

@@ -1,0 +1,23 @@
+product
+tag ntp
+revision 4.2.8p18
+title ntp
+description ntp 4.2.8p18 built on HP-UX 11.11. Replaces stock xntpd 3.5f. Installs under /opt/ntp. Needs OpenSSL SHLIB_PATH or the +b rpath baked in.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/ntp
+is_locatable false
+fileset
+tag RUN
+revision 4.2.8p18
+title ntp runtime
+configure /build/src/ntp.configure
+unconfigure /build/src/ntp.unconfigure
+directory /build/pkg/ntp-4.2.8p18/opt/ntp = /opt/ntp
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

@@ -1,0 +1,11 @@
+#!/usr/bin/sh
+set -e
+unlink_one() {
+  dst="$1"
+  [ -L "$dst" ] || return 0
+  rm -f "$dst"
+}
+unlink_one "/usr/local/bin/ntpd"
+unlink_one "/usr/local/bin/ntpq"
+unlink_one "/usr/local/bin/ntpdate"
+exit 0
