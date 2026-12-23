@@ -1,0 +1,25 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/gcc15
+link_one() {
+  src="$1"
+  dst="$2"
+  [ -e "$src" ] || return 0
+  dstdir=$(dirname "$dst")
+  [ -d "$dstdir" ] || mkdir -p "$dstdir"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    [ "$cur" = "$src" ] && return 0
+    echo "ERROR: collision at $dst -> $cur (wanted $src)" >&2
+    return 1
+  elif [ -e "$dst" ]; then
+    echo "ERROR: collision at $dst (exists and is not a symlink)" >&2
+    return 1
+  fi
+  ln -s "$src" "$dst"
+}
+
+# Versioned names only. Plain gcc and g++ stay whatever PATH already finds.
+link_one "$PREFIX/bin/gcc" "/usr/local/bin/gcc-15"
+link_one "$PREFIX/bin/g++" "/usr/local/bin/g++-15"
+exit 0

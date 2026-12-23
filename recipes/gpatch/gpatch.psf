@@ -1,0 +1,23 @@
+product
+tag gpatch
+revision 2.8.1
+title gpatch
+description GNU patch 2.8.1 built on HP-UX 11.11 with gcc 4.6.1. Reads unified diffs, which /usr/bin/patch cannot. Installs under /opt/gpatch.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/gpatch
+is_locatable false
+fileset
+tag RUN
+revision 2.8.1
+title gpatch runtime
+configure /build/src/gpatch.configure
+unconfigure /build/src/gpatch.unconfigure
+directory /build/pkg/gpatch-2.8.1/opt/gpatch = /opt/gpatch
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

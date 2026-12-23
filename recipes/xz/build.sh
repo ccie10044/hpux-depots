@@ -16,8 +16,11 @@ if [ ! -d /wrk/pa20_32-4.6.1/lib ]; then
   mkdir -p /wrk/pa20_32-4.6.1
   ln -s /usr/local/pa20_32/lib /wrk/pa20_32-4.6.1/lib
 fi
-mkdir -p /build/src /build/pkg /build/depots /build/log
-rm -rf "$SRC" "$STAGE"
+mkdir -p /build/src /build/pkg /build/depots /build/log /build/tmp
+# A rerun keeps the previous trees instead of deleting them.
+for d in "$SRC" "$STAGE" "$DEPOT"; do
+  [ ! -d "$d" ] || mv "$d" "$d.old.$$"
+done
 "$GTAR" -C /build/src -xzf /sd/xfer/src/xz-${VER}.tar.gz
 # 11.11 <sys/resource.h> has RLIM_INFINITY and not RLIM_SAVED_CUR or
 # RLIM_SAVED_MAX. Those mean the saved limit does not fit in rlim_t.
@@ -62,19 +65,31 @@ cd "$SRC"
 CC="$CC" CFLAGS="-O2" \
   ./configure --prefix=/opt/xz --build=hppa2.0w-hp-hpux11.11 --disable-nls
 "$MAKE" -j1
+# Link the four programs again with liblzma inside them, so xz runs before
+# /opt/xz/lib is on any library path. liblzma.sl is still built and packaged.
+for pd in xz/xz xzdec/xzdec xzdec/lzmadec lzmainfo/lzmainfo; do
+  rm -f "src/$pd" "src/$(dirname $pd)/.libs/$(basename $pd)"
+done
+for d in xz xzdec lzmainfo; do
+  (cd src/$d && "$MAKE" -j1 LDFLAGS=-static-libtool-libs)
+done
 "$MAKE" check
 "$MAKE" install DESTDIR="$STAGE"
-# libtool 2.6.2 --mode=install leaves its wrapper script in bindir.
-# The linked binary is the .libs copy.
-cp "$SRC/src/xz/.libs/xz" "$STAGE/opt/xz/bin/xz"
-cp "$SRC/src/xzdec/.libs/xzdec" "$STAGE/opt/xz/bin/xzdec"
-cp "$SRC/src/xzdec/.libs/lzmadec" "$STAGE/opt/xz/bin/lzmadec"
-cp "$SRC/src/lzmainfo/.libs/lzmainfo" "$STAGE/opt/xz/bin/lzmainfo"
-chmod 755 "$STAGE/opt/xz/bin/xz" "$STAGE/opt/xz/bin/xzdec" \
-  "$STAGE/opt/xz/bin/lzmadec" "$STAGE/opt/xz/bin/lzmainfo"
+# The programs may load nothing outside /usr/lib.
+for p in xz xzdec lzmadec lzmainfo; do
+  file "$STAGE/opt/xz/bin/$p" | grep 'PA-RISC' > /dev/null
+  /usr/ccs/bin/odump -sllibloadlist "$STAGE/opt/xz/bin/$p" > /build/tmp/xz-loadlist.txt
+  cat /build/tmp/xz-loadlist.txt
+  # Entry 0 is the program itself.
+  if awk '$1 ~ /^[0-9]+$/ && $1 > 0 && $NF !~ /^\/usr\/lib\// { bad = 1 } END { exit !bad }' /build/tmp/xz-loadlist.txt; then
+    echo "$p still loads a library outside /usr/lib" >&2
+    exit 1
+  fi
+done
 test -x "$STAGE/opt/xz/bin/xz"
-SHLIB_PATH="$STAGE/opt/xz/lib${SHLIB_PATH:+:$SHLIB_PATH}" \
-  "$STAGE/opt/xz/bin/xz" --version
+SHLIB_PATH= "$STAGE/opt/xz/bin/xz" --version
+# A round trip through the staged program.
+SHLIB_PATH= "$STAGE/opt/xz/bin/xz" -c "$SRC/COPYING" | SHLIB_PATH= "$STAGE/opt/xz/bin/xz" -dc | cmp - "$SRC/COPYING"
 
 cp /sd/xfer/recipes/xz.psf "$PSF"
 # Hybrid depot standard: SD configure/unconfigure symlink scripts beside the PSF.
@@ -82,7 +97,6 @@ for cs in xz.configure xz.unconfigure; do
   cp /sd/xfer/recipes/$cs /build/src/$cs
   chmod 755 /build/src/$cs
 done
-rm -rf "$DEPOT"
 /usr/sbin/swpackage -s "$PSF" @ "$DEPOT"
 /usr/sbin/swpackage -x media_type=tape -s "$DEPOT" @ /build/depots/xz-${VER}-hppa-11.11.depot
 /usr/sbin/swlist -d -s "$DEPOT"

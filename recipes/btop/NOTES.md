@@ -1,26 +1,45 @@
 # btop 1.4.8 on HP-UX 11.11
 
-Upstream btop supports Linux, macOS, FreeBSD, NetBSD, OpenBSD only.
-`uname -s` on this host is `HP-UX`; the Makefile errors with
-`Unsupported platform` and there is no `src/hpux/`.
+Upstream btop supports Linux, macOS, FreeBSD, NetBSD and OpenBSD. It has no HP-UX collector, and its Makefile stops with `Unsupported platform` on `uname -s` = `HP-UX`. This recipe adds the collector and compiles the sources directly.
 
-## Gates (all required before a depot)
+## What the recipe needs
 
-1. **RAM** — do not start the compile while `swapinfo` memory is 1125 MB.
-2. **Compiler** — C++23 (`-std=c++23`). Needs GCC 15 (after GCC 9.5).
-   gcc 4.6.1 cannot build this.
-3. **Platform port** — add `src/hpux/btop_collect.cpp` (and wire
-   `PLATFORM_DIR := hpux` in the Makefile). Closest models are NetBSD /
-   FreeBSD collectors (~1.3–1.4k lines). HP-UX uses `pstat_*`,
-   `getmntent` / `mntctl`, and no `kvm` the same way.
+- **GCC 15** from this repo, with the atomic functions in libgcc (`recipes/gcc15/resume.sh`). `build.sh` takes `/opt/gcc15` when its `libgcc.a` defines `__sync_fetch_and_add_4`, else the staged compiler in `/build/pkg/gcc15-15.3.0`, else it refuses.
+- **tmux** from this repo, for the smoke test only: btop runs in a detached pane, the screen is captured to `/build/log/btop-screen.txt`, and `q` has to end it with status 0, an empty stderr and a written `btop.conf`.
+- Source `src/btop-1.4.8.tar.gz`.
 
-## Staged
+## The port (`hpux/`)
 
-- Source: `src/btop-1.4.8.tar.gz` (sha256 `67e07c21…`)
-- Recipe: `build.sh` refuses to compile until the gates above pass
-- Prefix target: `/opt/btop`
+| File | What it is |
+|---|---|
+| `btop_collect.cpp` | The HP-UX collector: `pstat_*`, `/etc/mnttab` + `statvfs`, `libnm` for interfaces |
+| `hpux_compat.hpp` | Included in front of every source file. Supplies what 11.11 lacks: `setenv`, `seteuid`, `pselect`, `quick_exit`, `pthread_timedjoin_np`, `setlinebuf`, `O_CLOEXEC`, `HOST_NAME_MAX`, `CLOCK_MONOTONIC`, `std::round` |
+| `compat/ifaddrs.h`, `compat/sys/select.h` | Headers 11.11 does not have |
+| `btop-main.awk` | Two additions to `src/btop.cpp`: look for themes in `/opt/btop/share/btop/themes`, and try the locales `C.utf8` and `univ.utf8` when the environment names none |
 
-## Out of scope for the current RAM pass
+## Where the numbers come from
 
-Do not extract or compile on ama-hpux00 until GCC 15 is installed and
-memory is above the 1125 MB stop. Source and recipe stay on NFS/git only.
+| Box | Source |
+|---|---|
+| CPU | `pstat_getprocessor()`. Nine states: user, nice, system (SYS + SSYS), idle (IDLE + BLOCK + SWAIT), iowait (WAIT), irq (INTR) |
+| CPU name | `confstr(_CS_MACHINE_MODEL)` gives `9000/785/C3700`; HP's table `/usr/sam/lib/mo/sched.models` maps `C3700` to `PA8700`. The title is `PA8700 C3700`, or the model string when the table has no entry |
+| CPU speed | `psp_iticksperclktick` × `sysconf(_SC_CLK_TCK)` |
+| Memory | `pstat_getstatic()`, `pstat_getdynamic()`. Used = total − free. 11.11 does not report the buffer cache size, so "cached" is 0 |
+| Swap | `pstat_getswap()` |
+| Disks | `/etc/mnttab` and `statvfs()`. I/O per logical volume from `pstat_getlv()`, which counts in KB |
+| Network | MIB-II interface table through `libnm` (`get_physical_stat()`). The byte counters are 32-bit; the collector extends them to 64 |
+| Processes | `pstat_getproc()`, and `pstat(PSTAT_GETCOMMANDLINE)` for the full command line |
+
+## Build facts
+
+- Flags: `-std=c++23 -O2 -pthread -DFMT_HEADER_ONLY -D_FILE_OFFSET_BITS=64 -D_PSTAT64`. `_PSTAT64` is needed for a 32-bit program to read a 64-bit kernel's tables.
+- Linked with `-static-libstdc++ -static-libgcc -Wl,+b,/usr/lib -lnm`. The program loads only `/usr/lib` libraries, so the depot needs no other depot.
+- `cc1plus` peaks at about 420 MB resident on `btop_draw.cpp` (sampled with `pstat_getproc()`). Nearly all of it is `mmap`; its data segment stays under 40 MB, so the 256 MB `maxdsiz` is not in the way. `ps -o vsz` adds up text, data and stack only and shows about 72 MB for the same process.
+- The twelve files take about 23 minutes on the one 750 MHz CPU. One compile at a time.
+- A new thread gets a 64 KB stack on 11.11. The collector calls `pthread_default_stacksize_np(8 MB)` before btop starts its worker.
+
+## Not done
+
+- No battery, GPU or temperature sensors.
+- Process memory is the resident set (`pst_rssize`) only.
+- `psl_rcount`/`psl_wcount` cover LVM logical volumes only. A filesystem on a whole disk shows no I/O.

@@ -1,0 +1,23 @@
+product
+tag less
+revision 710
+title less
+description less 710 built on HP-UX 11.11 with gcc 4.6.1 against the system curses. Installs under /opt/less.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/less
+is_locatable false
+fileset
+tag RUN
+revision 710
+title less runtime
+configure /build/src/less.configure
+unconfigure /build/src/less.unconfigure
+directory /build/pkg/less-710/opt/less = /opt/less
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

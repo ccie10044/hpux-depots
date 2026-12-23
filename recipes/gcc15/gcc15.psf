@@ -1,0 +1,23 @@
+product
+tag gcc15
+revision 15.3.0
+title GCC 15.3.0
+description GCC 15.3.0 (C, C++23) built on HP-UX 11.11 PA-RISC with GCC 9.5.0. Restores the 32-bit HP-UX target GCC 13 removed. -g is accepted and emits no debug information. Installs under /opt/gcc15.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/gcc15
+is_locatable false
+fileset
+tag RUN
+revision 15.3.0
+title GCC 15.3.0 compiler and runtime
+configure /build/src/gcc15.configure
+unconfigure /build/src/gcc15.unconfigure
+directory /build/pkg/gcc15-15.3.0/opt/gcc15 = /opt/gcc15
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

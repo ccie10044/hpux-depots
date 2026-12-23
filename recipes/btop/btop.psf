@@ -2,7 +2,7 @@ product
 tag btop
 revision 1.4.8
 title btop
-description btop 1.4.8 built on HP-UX 11.11 with GCC 15 (C++23) and a local src/hpux collector. Installs under /opt/btop.
+description btop 1.4.8 built on HP-UX 11.11 with GCC 15 (C++23) and the HP-UX collector in recipes/btop/hpux. libstdc++ and libgcc are linked statically. Installs under /opt/btop.
 architecture HP-UX_B.11.11_32
 machine_type *
 os_name HP-UX

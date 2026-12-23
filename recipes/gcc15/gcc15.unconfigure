@@ -1,0 +1,16 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/gcc15
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in
+      "$PREFIX"/*) rm -f "$dst" ;;
+    esac
+  fi
+}
+
+unlink_one "/usr/local/bin/gcc-15"
+unlink_one "/usr/local/bin/g++-15"
+exit 0

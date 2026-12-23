@@ -10,6 +10,8 @@ The last public 11.11 builds (HP-UX Porting and Archive Centre, Merijn's ITRC bu
 |------|------|
 | `recipes/<name>/` | Build script and `<name>.psf` product spec for one package |
 | `tools/tmux-build.sh` | Runs a build in a tmux session on the build host |
+| `tools/depot-deps.sh` | Lists what a depot's programs load from outside `/usr/lib`; exit 1 when a program depends on the build tree |
+| `tools/pstat-sz.c` | Prints a process's real sizes from `pstat_getproc()`; `ps -o vsz` leaves out `mmap` and under-reports the compiler |
 | `docs/` | Notes written so they can become a blog post |
 | Releases | Built `.depot` files, attached to GitHub Releases (not committed) |
 

@@ -1,0 +1,23 @@
+product
+tag rsync
+revision 3.5.2
+title rsync
+description rsync 3.5.2 built on HP-UX 11.11 with gcc 4.6.1, with the bundled zlib and popt. Installs under /opt/rsync.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/rsync
+is_locatable false
+fileset
+tag RUN
+revision 3.5.2
+title rsync runtime
+configure /build/src/rsync.configure
+unconfigure /build/src/rsync.unconfigure
+directory /build/pkg/rsync-3.5.2/opt/rsync = /opt/rsync
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

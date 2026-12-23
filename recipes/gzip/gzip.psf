@@ -1,0 +1,23 @@
+product
+tag gzip
+revision 1.15
+title gzip
+description gzip 1.15 built on HP-UX 11.11 with gcc 4.6.1. Newer than the 1.3.5 in /usr/contrib/bin. Installs under /opt/gzip.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/gzip
+is_locatable false
+fileset
+tag RUN
+revision 1.15
+title gzip runtime
+configure /build/src/gzip.configure
+unconfigure /build/src/gzip.unconfigure
+directory /build/pkg/gzip-1.15/opt/gzip = /opt/gzip
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

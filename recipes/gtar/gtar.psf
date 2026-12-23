@@ -1,0 +1,23 @@
+product
+tag gtar
+revision 1.35
+title gtar
+description GNU tar 1.35 built on HP-UX 11.11 with gcc 4.6.1. Installs under /opt/gtar.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/gtar
+is_locatable false
+fileset
+tag RUN
+revision 1.35
+title gtar runtime
+configure /build/src/gtar.configure
+unconfigure /build/src/gtar.unconfigure
+directory /build/pkg/gtar-1.35/opt/gtar = /opt/gtar
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

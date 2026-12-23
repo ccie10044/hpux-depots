@@ -1,0 +1,23 @@
+product
+tag bzip2
+revision 1.0.8
+title bzip2
+description bzip2 1.0.8 built on HP-UX 11.11 with gcc 4.6.1. Installs under /opt/bzip2.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/bzip2
+is_locatable false
+fileset
+tag RUN
+revision 1.0.8
+title bzip2 runtime
+configure /build/src/bzip2.configure
+unconfigure /build/src/bzip2.unconfigure
+directory /build/pkg/bzip2-1.0.8/opt/bzip2 = /opt/bzip2
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

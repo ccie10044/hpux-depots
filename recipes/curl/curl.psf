@@ -2,7 +2,7 @@ product
 tag curl
 revision 8.24.0
 title curl
-description curl 8.24.0 built on HP-UX 11.11 with gcc 4.6.1 against OpenSSL 3.5.10. Installs under /opt/curl. Needs openssl and zlib SHLIB_PATH or the +b rpath baked in.
+description curl 8.24.0 built on HP-UX 11.11 with gcc 4.6.1 against OpenSSL 3.5.10. Installs under /opt/curl. The curl program has libcurl, OpenSSL and zlib linked in and needs neither depot. libcurl.sl needs openssl and zlib.
 architecture HP-UX_B.11.11_32
 machine_type *
 os_name HP-UX

@@ -2,7 +2,7 @@ product
 tag xz
 revision 5.8.5
 title xz
-description xz 5.8.5 built on HP-UX 11.11 with gcc 4.6.1. Binaries and liblzma install under /opt/xz.
+description xz 5.8.5 built on HP-UX 11.11 with gcc 4.6.1. Binaries and liblzma install under /opt/xz. The programs have liblzma linked in.
 architecture HP-UX_B.11.11_32
 machine_type *
 os_name HP-UX

@@ -26,12 +26,14 @@ Acceptance for a pass: the binary or library is built on ama-hpux00, `swpackage`
 | — | GCC 9.5.0 | built and swinstalled as `gcc95` (`/opt/gcc95` links to `/build/opt/gcc95`); no release yet |
 | 17 | ntp 4.2.8p18 | built and swinstalled (`/opt/ntp/bin/ntpd`); no release yet |
 | 18 | tmux 3.8a | done, release `tmux-3.8a` |
-| — | GCC 15.3.0 | compiler and libgcc build (`recipes/gcc15/resume.sh`); the libstdc++ link fails in HP `ld` with `Invalid symbol type for plabel` on `__gxx_personality_v0` |
-| — | btop 1.4.8 | source + recipe staged; needs GCC 15 + `src/hpux` port |
+| — | GCC 15.3.0 | built and swinstalled as `gcc15` (`/opt/gcc15` links to `/build/opt/gcc15`). Rebuilt on 2026-12-22 with the atomic functions in libgcc (`recipes/gcc15/resume.sh`) and swinstalled again on 2026-12-23; the installed compiler links a threaded C++ program, shared and static. No release yet |
+| — | btop 1.4.8 | built with GCC 15 and the collector in `recipes/btop/hpux`; swinstalled 2026-12-23 (`/opt/btop/bin/btop`); no release yet |
+| — | bzip2 1.0.8, less 710, gzip 1.15, GNU tar 1.35 (`gtar`), GNU patch 2.8.1 (`gpatch`), rsync 3.5.2 | built 2026-12-22, each smoke-tested from its staged tree; swinstalled 2026-12-23; no release yet |
+| — | curl 8.24.0, xz 5.8.5 static relink | the programs are linked with their libraries inside (`tools/depot-deps.sh` showed the published curl loading libcurl from the build tree); swinstalled 2026-12-23 over the same revisions; release assets not replaced |
 
 Build host stays this C3700. The second C3700 is the install test when it arrives.
 
 ## Version notes
 
 - Current ansible-core needs Python >= 3.13. This host gets **Python 3.8.20** + **ansible-core 2.13.13**.
-- btop needs C++23 and an HP-UX collector; not started at 1125 MB RAM.
+- btop needs C++23 and an HP-UX collector. Both are in the repo: `recipes/gcc15` and `recipes/btop/hpux`.
