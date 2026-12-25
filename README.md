@@ -110,6 +110,46 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | `less-710` | `/opt/less/bin/less` (less 710) |
 | `rsync-3.5.2` | `/opt/rsync/bin/rsync` (rsync 3.5.2, protocol 33; bundled zlib and popt; no openat() on 11.11, so its symlink-race protection is not in effect) |
 | `btop-1.4.8` | `/opt/btop/bin/btop` (btop 1.4.8 with an HP-UX collector written for this repo; built with GCC 15.3.0, libstdc++ linked in) |
+| `unzip-6.0` | `/opt/unzip/bin/unzip`, `zipinfo`, `funzip`, `unzipsfx`, `zipgrep` (Info-ZIP UnZip 6.0 with the security fixes of Debian 6.0-32) |
+| `zip-3.0` | `/opt/zip/bin/zip`, `zipnote`, `zipsplit`, `zipcloak` (Info-ZIP Zip 3.0 with the source fixes of Debian 3.0-16) |
+| `lz4-1.11.1` | `/opt/lz4/bin/lz4` with `liblz4.a` and the headers (lz4 1.11.1) |
+| `zstd-1.6.0` | `/opt/zstd/bin/zstd`, `zstdgrep`, `zstdless` with `libzstd.a` and the headers (Zstandard 1.6.0) |
+| `tree-2.3.2` | `/opt/tree/bin/tree` (tree 2.3.2) |
+| `gm4-1.4.21` | `/opt/gm4/bin/m4`, linked as `gm4` (GNU m4 1.4.21; `/usr/bin/m4` stays HP's) |
+| `bison-3.8.2` | `/opt/bison/bin/bison` (GNU Bison 3.8.2; runs its own GNU m4, `/opt/bison/libexec/gm4`) |
+| `flex-2.6.4` | `/opt/flex/bin/flex`, `flex++` (flex 2.6.4; runs its own GNU m4, `/opt/flex/libexec/gm4`) |
+| `sqlite-3.55.0` | `/opt/sqlite/bin/sqlite3` (the SQLite 3.55.0 command-line program; GNU readline 8.3 linked in) |
+| `nano-9.4` | `/opt/nano/bin/nano` (GNU nano 9.4; ncurses linked in, reads its terminal database from `/opt/ncurses/share/terminfo`) |
+| `vim-9.2.1584` | `/opt/vim/bin/vim`, `vimdiff`, `vimtutor`, `xxd` (Vim 9.2.1584 for the console, huge features; ncurses linked in, reads its terminal database from `/opt/ncurses/share/terminfo`) |
+| `ncdu-1.22` | `/opt/ncdu/bin/ncdu` (ncdu 1.22; ncurses linked in, reads its terminal database from `/opt/ncurses/share/terminfo`) |
+| `iperf3-3.22.2` | `/opt/iperf3/bin/iperf3` (iperf 3.22.2) |
+| `socat-1.8.1.3` | `/opt/socat/bin/socat`, `filan`, `procan` (socat 1.8.1.3; built without OpenSSL, IPv6, libwrap and readline) |
+| `libiconv-1.19.1` | `/opt/libiconv/bin/iconv`, linked as `giconv`, with `libiconv.a` and `iconv.h` (GNU libiconv 1.19.1; `/usr/bin/iconv` stays HP's) |
+| `pv-1.12.7` | `/opt/pv/bin/pv` (pv 1.12.7) |
+| `gbc-1.08.2` | `/opt/gbc/bin/bc` and `dc`, linked as `gbc` and `gdc` (GNU bc 1.08.2 and dc 1.5.2; GNU readline 8.3 linked in) |
+| `dos2unix-7.5.8` | `/opt/dos2unix/bin/dos2unix`, `unix2dos`, `mac2unix`, `unix2mac` (dos2unix 7.5.8) |
+| `lua-5.5.1` | `/opt/lua/bin/lua`, `luac` with `liblua.a` and the headers (Lua 5.5.1) |
+| `gfile-5.48` | `/opt/gfile/bin/file`, linked as `gfile` (file 5.48 with its magic database; `/usr/bin/file` stays HP's) |
+| `mandoc-1.14.6` | `/opt/mandoc/bin/mandoc`, `demandoc`, `mman`, `mapropos`, `mwhatis`, `msoelim`, `mandocdb` (mandoc 1.14.6, a formatter for mdoc and man manuals) |
+| `mksh-R59c` | `/opt/mksh/bin/mksh` (mksh R59c, the MirBSD Korn shell) |
+| `pkgconf-3.0.11` | `/opt/pkgconf/bin/pkgconf`, `pkg-config`, `bomtool`, `spdxtool`, `pccritic` (pkgconf 3.0.11; 11.11 has no pkg-config) |
+| `jq-1.8.2` | `/opt/jq/bin/jq` (jq 1.8.2 with its bundled Oniguruma) |
+| `readline-8.3` | `/opt/readline/lib/libreadline.a`, `libhistory.a` and the headers (GNU readline 8.3 with patches 1 to 6; no program) |
+| `rlwrap-0.48` | `/opt/rlwrap/bin/rlwrap` (rlwrap 0.48; GNU readline 8.3 linked in) |
+| `gwhich-2.26` | `/opt/gwhich/bin/which`, linked as `gwhich` (GNU which 2.26) |
+| `gtime-1.10` | `/opt/gtime/bin/time`, linked as `gtime` (GNU time 1.10) |
+| `gcpio-2.15` | `/opt/gcpio/bin/cpio`, linked as `gcpio` (GNU cpio 2.15) |
+| `gawk-5.4.2` | `/opt/gawk/bin/gawk` (GNU awk 5.4.2) |
+| `gsed-4.10` | `/opt/gsed/bin/sed`, linked as `gsed` (GNU sed 4.10) |
+| `ggrep-3.12` | `/opt/ggrep/bin/grep`, linked as `ggrep` (GNU grep 3.12) |
+| `findutils-4.11.0` | `/opt/findutils/bin/find` and `xargs`, linked as `gfind` and `gxargs` (GNU findutils 4.11.0) |
+| `diffutils-3.12` | `/opt/diffutils/bin/diff`, `diff3`, `sdiff`, `cmp`, linked as `gdiff`, `gdiff3`, `gsdiff`, `gcmp` (GNU diffutils 3.12) |
+| `git-2.98.0` | `/opt/git/bin/git`, `scalar`, `git-shell`, `git-upload-pack`, `git-receive-pack`, `git-upload-archive` (git 2.98.0; curl, OpenSSL and zlib linked in; a 63 MB depot) |
+| `xxhash-0.8.4` | `/opt/xxhash/bin/xxhsum` and its links `xxh32sum`, `xxh64sum`, `xxh128sum`, `xxh3sum`, with `libxxhash.a` (xxHash 0.8.4) |
+| `sipcalc-1.1.6` | `/opt/sipcalc/bin/sipcalc` (sipcalc 1.1.6, an IPv4 and IPv6 subnet calculator) |
+| `ldns-1.9.2` | `/opt/ldns/bin/drill`, `ldns-read-zone`, `ldns-compare-zones`, `ldns-keygen`, `ldns-signzone`, `ldns-verify-zone`, `ldns-key2ds`, `ldns-nsec3-hash` (ldns 1.9.2; OpenSSL linked in; a 52 MB depot) |
+| `autossh-1.4g` | `/opt/autossh/bin/autossh` (autossh 1.4g) |
+| `llmc-1.0` | `/opt/llmc/bin/llmc` (llmc 1.0, a perl script that asks an OpenAI-compatible LLM gateway; needs `/opt/perl/bin/perl` and a curl, `/opt/curl/bin/curl` or one on `PATH`) |
 
 ## Run a build
 
