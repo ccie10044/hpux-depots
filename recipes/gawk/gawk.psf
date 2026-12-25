@@ -1,0 +1,23 @@
+product
+tag gawk
+revision 5.4.2
+title gawk
+description GNU awk 5.4.2 built on HP-UX 11.11 with GCC 9.5.0. Installs under /opt/gawk.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/gawk
+is_locatable false
+fileset
+tag RUN
+revision 5.4.2
+title gawk runtime
+configure /build/src/gawk.configure
+unconfigure /build/src/gawk.unconfigure
+directory /build/pkg/gawk-5.4.2/opt/gawk = /opt/gawk
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

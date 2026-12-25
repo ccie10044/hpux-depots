@@ -1,0 +1,23 @@
+product
+tag zstd
+revision 1.6.0
+title zstd
+description Zstandard 1.6.0 built on HP-UX 11.11 with GCC 9.5.0. The programs, libzstd.a and the headers install under /opt/zstd. The program has libzstd linked in.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/zstd
+is_locatable false
+fileset
+tag RUN
+revision 1.6.0
+title zstd runtime
+configure /build/src/zstd.configure
+unconfigure /build/src/zstd.unconfigure
+directory /build/pkg/zstd-1.6.0/opt/zstd = /opt/zstd
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

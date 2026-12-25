@@ -1,0 +1,38 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/pkgconf
+link_one() {
+  src="$1"
+  dst="$2"
+  [ -e "$src" ] || return 0
+  dstdir=$(dirname "$dst")
+  [ -d "$dstdir" ] || mkdir -p "$dstdir"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    [ "$cur" = "$src" ] && return 0
+    echo "ERROR: collision at $dst -> $cur (wanted $src)" >&2
+    return 1
+  elif [ -e "$dst" ]; then
+    echo "ERROR: collision at $dst (exists and is not a symlink)" >&2
+    return 1
+  fi
+  ln -s "$src" "$dst"
+}
+
+# pkg-config is the name configure scripts ask for; it is a link to pkgconf.
+# Nothing on 11.11 has either name. The .pc files of the depots are under
+# /opt/<name>/lib/pkgconfig: pkgconf finds one when PKG_CONFIG_PATH names its
+# directory, and /usr/local/lib/pkgconfig is searched without that.
+link_one "$PREFIX/bin/pkgconf" "/usr/local/bin/pkgconf"
+link_one "$PREFIX/bin/pkg-config" "/usr/local/bin/pkg-config"
+link_one "$PREFIX/bin/bomtool" "/usr/local/bin/bomtool"
+link_one "$PREFIX/bin/spdxtool" "/usr/local/bin/spdxtool"
+link_one "$PREFIX/bin/pccritic" "/usr/local/bin/pccritic"
+link_one "$PREFIX/share/man/man1/pkgconf.1" "/usr/local/man/man1/pkgconf.1"
+link_one "$PREFIX/share/man/man1/bomtool.1" "/usr/local/man/man1/bomtool.1"
+link_one "$PREFIX/share/man/man1/spdxtool.1" "/usr/local/man/man1/spdxtool.1"
+link_one "$PREFIX/share/man/man1/pccritic.1" "/usr/local/man/man1/pccritic.1"
+link_one "$PREFIX/share/man/man5/pc.5" "/usr/local/man/man5/pc.5"
+link_one "$PREFIX/share/man/man5/pkgconf-personality.5" "/usr/local/man/man5/pkgconf-personality.5"
+link_one "$PREFIX/share/man/man7/pkg.m4.7" "/usr/local/man/man7/pkg.m4.7"
+exit 0

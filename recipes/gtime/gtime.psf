@@ -1,0 +1,23 @@
+product
+tag gtime
+revision 1.10
+title gtime
+description GNU time 1.10 built on HP-UX 11.11 with GCC 9.5.0. Installs under /opt/gtime.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/gtime
+is_locatable false
+fileset
+tag RUN
+revision 1.10
+title gtime runtime
+configure /build/src/gtime.configure
+unconfigure /build/src/gtime.unconfigure
+directory /build/pkg/gtime-1.10/opt/gtime = /opt/gtime
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

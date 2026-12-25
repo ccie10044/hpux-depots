@@ -1,0 +1,22 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/vim
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in
+      "$PREFIX"/*) rm -f "$dst" ;;
+    esac
+  fi
+}
+
+unlink_one "/usr/local/bin/vim"
+unlink_one "/usr/local/bin/vimdiff"
+unlink_one "/usr/local/bin/vimtutor"
+unlink_one "/usr/local/bin/xxd"
+unlink_one "/usr/local/man/man1/vim.1"
+unlink_one "/usr/local/man/man1/vimdiff.1"
+unlink_one "/usr/local/man/man1/vimtutor.1"
+unlink_one "/usr/local/man/man1/xxd.1"
+exit 0

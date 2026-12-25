@@ -1,0 +1,15 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/gtime
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in
+      "$PREFIX"/*) rm -f "$dst" ;;
+    esac
+  fi
+}
+
+unlink_one "/usr/local/bin/gtime"
+exit 0

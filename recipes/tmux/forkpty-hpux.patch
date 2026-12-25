@@ -1,0 +1,67 @@
+*** compat/forkpty-hpux.c.orig
+--- compat/forkpty-hpux.c
+***************
+*** 33,38 ****
+--- 33,42 ----
+  	int	slave = -1;
+  	char   *path;
+  	pid_t	pid;
++ #ifndef TIOCSCTTY
++ 	int	fd;
++ #endif
++ 	struct termios	now;
+  
+  	if ((*master = open("/dev/ptmx", O_RDWR|O_NOCTTY)) == -1)
+  		return (-1);
+***************
+*** 58,63 ****
+--- 62,81 ----
+  #ifdef TIOCSCTTY
+  		if (ioctl(slave, TIOCSCTTY, NULL) == -1)
+  			fatal("ioctl failed");
++ #else
++ 		/*
++ 		 * HP-UX 11.11 has no TIOCSCTTY. The pty becomes the
++ 		 * controlling terminal of the new session when the terminal
++ 		 * modules are pushed onto a slave that was opened without
++ 		 * O_NOCTTY, so it is opened once more here. With the
++ 		 * descriptor from above the pane has no controlling
++ 		 * terminal: no /dev/tty, no job control, and control-C does
++ 		 * not reach the command in it.
++ 		 */
++ 		if ((fd = open(path, O_RDWR)) == -1)
++ 			fatal("open failed");
++ 		close(slave);
++ 		slave = fd;
+  #endif
+  
+  		if (ioctl(slave, I_PUSH, "ptem") == -1)
+***************
+*** 67,72 ****
+--- 85,110 ----
+  
+  		if (tio != NULL && tcsetattr(slave, TCSAFLUSH, tio) == -1)
+  			fatal("tcsetattr failed");
++ 		if (tio == NULL) {
++ 			/*
++ 			 * A new pty on HP-UX has the settings of a terminal
++ 			 * that nothing has set up yet: the eighth bit of
++ 			 * every input byte is cleared, '@' erases the line,
++ 			 * the interrupt key is DEL and there is no suspend
++ 			 * key.
++ 			 */
++ 			if (tcgetattr(slave, &now) == -1)
++ 				fatal("tcgetattr failed");
++ 			now.c_iflag &= ~ISTRIP;
++ 			now.c_cc[VINTR] = '\003';
++ 			now.c_cc[VERASE] = '\177';
++ 			now.c_cc[VKILL] = '\025';
++ #ifdef VSUSP
++ 			now.c_cc[VSUSP] = '\032';
++ #endif
++ 			if (tcsetattr(slave, TCSANOW, &now) == -1)
++ 				fatal("tcsetattr failed");
++ 		}
+  		if (ioctl(slave, TIOCSWINSZ, ws) == -1)
+  			fatal("ioctl failed");
+  

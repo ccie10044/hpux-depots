@@ -1,0 +1,184 @@
+== 
+end ind=1 rest=(none)
+== -u
+r=u arg=(null) ind=2 idx=-1 flag=0
+end ind=2 rest=(none)
+== -p 5201
+r=p arg=5201 ind=3 idx=-1 flag=0
+end ind=3 rest=(none)
+== -p5201
+r=p arg=5201 ind=2 idx=-1 flag=0
+end ind=2 rest=(none)
+== -uD1 -p 80
+r=u arg=(null) ind=1 idx=-1 flag=0
+r=D arg=(null) ind=1 idx=-1 flag=0
+r=1 arg=(null) ind=2 idx=-1 flag=0
+r=p arg=80 ind=4 idx=-1 flag=0
+end ind=4 rest=(none)
+== -ub 10M
+r=u arg=(null) ind=1 idx=-1 flag=0
+r=b arg=10M ind=3 idx=-1 flag=0
+end ind=3 rest=(none)
+== -ub10M
+r=u arg=(null) ind=1 idx=-1 flag=0
+r=b arg=10M ind=2 idx=-1 flag=0
+end ind=2 rest=(none)
+== --port 5201
+r=p arg=5201 ind=3 idx=0 flag=0
+end ind=3 rest=(none)
+== --port=5201
+r=p arg=5201 ind=2 idx=0 flag=0
+end ind=2 rest=(none)
+== --port=
+r=p arg= ind=2 idx=0 flag=0
+end ind=2 rest=(none)
+== --udp --bidir
+r=u arg=(null) ind=2 idx=6 flag=0
+r=301 arg=(null) ind=3 idx=11 flag=0
+end ind=3 rest=(none)
+== --bidir=x
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=301
+end ind=2 rest=(none)
+== --udp=1
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=u
+end ind=2 rest=(none)
+== --port
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=p
+end ind=2 rest=(none)
+== -p
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=p
+end ind=2 rest=(none)
+== --nosuch
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=0
+end ind=2 rest=(none)
+== --nosuch=1
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=0
+end ind=2 rest=(none)
+== -x
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=x
+end ind=2 rest=(none)
+== -ux -p 1
+r=u arg=(null) ind=1 idx=-1 flag=0
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=x
+r=p arg=1 ind=4 idx=-1 flag=0
+end ind=4 rest=(none)
+== -:
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=:
+end ind=2 rest=(none)
+== --debug
+r=d arg=(null) ind=2 idx=8 flag=0
+end ind=2 rest=(none)
+== --debug=3
+r=d arg=3 ind=2 idx=8 flag=0
+end ind=2 rest=(none)
+== --debug 3
+r=d arg=(null) ind=2 idx=8 flag=0
+end ind=2 rest=3
+== -d
+r=d arg=(null) ind=2 idx=-1 flag=0
+end ind=2 rest=(none)
+== -d3
+r=d arg=3 ind=2 idx=-1 flag=0
+end ind=2 rest=(none)
+== -d 3
+r=d arg=(null) ind=2 idx=-1 flag=0
+end ind=2 rest=3
+== -ud3
+r=u arg=(null) ind=1 idx=-1 flag=0
+r=d arg=3 ind=2 idx=-1 flag=0
+end ind=2 rest=(none)
+== --timestamps
+r=300 arg=(null) ind=2 idx=10 flag=0
+end ind=2 rest=(none)
+== --timestamps=%H:%M
+r=300 arg=%H:%M ind=2 idx=10 flag=0
+end ind=2 rest=(none)
+== --pre
+r=303 arg=(null) ind=2 idx=14 flag=0
+end ind=2 rest=(none)
+== --pref
+r=304 arg=(null) ind=2 idx=15 flag=0
+end ind=2 rest=(none)
+== --pr
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=0
+end ind=2 rest=(none)
+== --po 80
+r=p arg=80 ind=3 idx=0 flag=0
+end ind=3 rest=(none)
+== --po=80
+r=p arg=80 ind=2 idx=0 flag=0
+end ind=2 rest=(none)
+== --b
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=0
+end ind=2 rest=(none)
+== --bi
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=0
+end ind=2 rest=(none)
+== --same
+r=305 arg=(null) ind=2 idx=16 flag=0
+end ind=2 rest=(none)
+== --flagopt
+r=0 arg=(null) ind=2 idx=13 flag=7
+end ind=2 rest=(none)
+== --flagopt --udp
+r=0 arg=(null) ind=2 idx=13 flag=7
+r=u arg=(null) ind=3 idx=6 flag=7
+end ind=3 rest=(none)
+== -- -u
+end ind=2 rest=-u
+== -u -- -p
+r=u arg=(null) ind=2 idx=-1 flag=0
+end ind=3 rest=-p
+== -u file -p 1
+r=u arg=(null) ind=2 idx=-1 flag=0
+end ind=2 rest=file
+== file -u
+end ind=1 rest=file
+== -
+end ind=1 rest=-
+== -u - -p 1
+r=u arg=(null) ind=2 idx=-1 flag=0
+end ind=2 rest=-
+== --bind-dev eth0 -c host
+r=302 arg=eth0 ind=3 idx=12 flag=0
+r=c arg=host ind=5 idx=-1 flag=0
+end ind=5 rest=(none)
+== -c host --bind-dev=eth0 -V
+r=c arg=host ind=3 idx=-1 flag=0
+r=302 arg=eth0 ind=4 idx=12 flag=0
+r=V arg=(null) ind=5 idx=-1 flag=0
+end ind=5 rest=(none)
+== -1V
+r=1 arg=(null) ind=1 idx=-1 flag=0
+r=V arg=(null) ind=2 idx=-1 flag=0
+end ind=2 rest=(none)
+== --help -h
+r=h arg=(null) ind=2 idx=9 flag=0
+r=h arg=(null) ind=3 idx=-1 flag=0
+end ind=3 rest=(none)
+== -h --help extra
+r=h arg=(null) ind=2 idx=-1 flag=0
+r=h arg=(null) ind=3 idx=9 flag=0
+end ind=3 rest=extra
+== -uu -V -V
+r=u arg=(null) ind=1 idx=-1 flag=0
+r=u arg=(null) ind=2 idx=-1 flag=0
+r=V arg=(null) ind=3 idx=-1 flag=0
+r=V arg=(null) ind=4 idx=-1 flag=0
+end ind=4 rest=(none)
+== -f k -fm --format=g --fo m
+r=f arg=k ind=3 idx=-1 flag=0
+r=f arg=m ind=4 idx=-1 flag=0
+r=f arg=g ind=5 idx=1 flag=0
+r=f arg=m ind=7 idx=1 flag=0
+end ind=7 rest=(none)
+== --client
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=c
+end ind=2 rest=(none)
+== -pb
+r=p arg=b ind=2 idx=-1 flag=0
+end ind=2 rest=(none)
+== -up
+r=u arg=(null) ind=1 idx=-1 flag=0
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=p
+end ind=2 rest=(none)

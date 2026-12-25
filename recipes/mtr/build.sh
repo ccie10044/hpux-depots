@@ -1,10 +1,10 @@
 #!/bin/sh
-# Build mtr 0.95 against /opt/ncurses. Run as root on ama-hpux00.
+# Build mtr 0.97 against /opt/ncurses. Run as root on ama-hpux00.
 # Use the bitwizard release tarball (ships configure). GitHub tags need
 # autoconf, which this host does not have yet.
 set -e
 trap 'echo BUILD_FAIL:$? > /var/tmp/mtr-build.status' EXIT
-VER=0.95
+VER=0.97
 SRC=/build/src/mtr-${VER}
 STAGE=/build/pkg/mtr-${VER}
 DEPOT=/build/depots/mtr-${VER}
@@ -22,7 +22,10 @@ if [ ! -d /wrk/pa20_32-4.6.1/lib ]; then
   ln -s /usr/local/pa20_32/lib /wrk/pa20_32-4.6.1/lib
 fi
 mkdir -p /build/src /build/pkg /build/depots /build/log
-rm -rf "$SRC" "$STAGE"
+# A rerun starts from a clean tree. The old one is kept beside it.
+for d in "$SRC" "$STAGE" "$DEPOT"; do
+  [ ! -d "$d" ] || mv "$d" "$d.old.$$"
+done
 "$GTAR" -C /build/src -xzf /sd/xfer/src/mtr-${VER}.tar.gz
 cd "$SRC"
 test -f ./configure
@@ -60,9 +63,14 @@ sed 's/as_fn_error $? "cannot find working error printing function" "$LINENO" 5/
 mv configure.hpux configure
 chmod 755 configure
 # HP-UX 11.11 has select() in sys/time.h, not sys/select.h.
-for f in ui/net.h ui/net.c ui/select.c packet/wait_unix.c packet/wait_cygwin.c; do
-  test -f "$f" && sed 's|<sys/select.h>|<sys/time.h>|' "$f" > "$f.hpux" && mv "$f.hpux" "$f"
+# 0.97 includes it from two more files than 0.95 did, so take every file
+# that names it.
+for f in `grep -l '<sys/select.h>' ui/*.c ui/*.h packet/*.c packet/*.h`; do
+  sed 's|<sys/select.h>|<sys/time.h>|' "$f" > "$f.hpux" && mv "$f.hpux" "$f"
 done
+if grep -l '<sys/select.h>' ui/*.c ui/*.h packet/*.c packet/*.h; then
+  exit 1
+fi
 # HP-UX 11.11 has no ifaddrs.h. mtr uses getifaddrs only to resolve -I.
 mkdir -p hpux
 cat > hpux/ifaddrs.h << 'EOF'
@@ -176,8 +184,13 @@ EOF
 
 SHLIB_PATH="${NC}/lib${SHLIB_PATH:+:$SHLIB_PATH}"
 export SHLIB_PATH
+# gcc 4.6.1 above -O0 turns a memcpy() from a byte pointer into a word load,
+# which is a bus error on PA-RISC when the pointer is odd. -fno-tree-sra
+# stops it. The check compiles that copy with this compiler and these flags.
+OPT="-O2 -fno-tree-sra"
+sh /sd/xfer/tools/cc-unaligned.sh "$CC" $OPT
 # HP-UX 11.11 headers have no IPV6_TCLASS; IPv6 packet code still compiles.
-CC="$CC" CFLAGS="-O2 -DIPV6_TCLASS=67 -DIPV6_UNICAST_HOPS=16" \
+CC="$CC" CFLAGS="$OPT -DIPV6_TCLASS=67 -DIPV6_UNICAST_HOPS=16" \
   CPPFLAGS="-I${NC}/include -I${SRC}/hpux" \
   LDFLAGS="-L${NC}/lib -Wl,+b,${NC}/lib" \
   ./configure --prefix=/opt/mtr \
@@ -185,7 +198,8 @@ CC="$CC" CFLAGS="-O2 -DIPV6_TCLASS=67 -DIPV6_UNICAST_HOPS=16" \
     --with-ncurses \
     --disable-ipv6 \
     LIBS="-lncursesw"
-"$CC" -O2 -I"${SRC}/hpux" -c hpux/ifaddrs.c -o hpux/ifaddrs.o
+grep '^S\["CFLAGS"\]=.*-fno-tree-sra' config.status > /dev/null
+"$CC" $OPT -I"${SRC}/hpux" -c hpux/ifaddrs.c -o hpux/ifaddrs.o
 # Link the HP-UX getifaddrs shim into mtr.
 sed 's/^LIBS = /LIBS = hpux\/ifaddrs.o /' Makefile > Makefile.hpux
 mv Makefile.hpux Makefile
@@ -194,11 +208,32 @@ mv Makefile.hpux Makefile
 test -x "$STAGE/opt/mtr/sbin/mtr" -o -x "$STAGE/opt/mtr/bin/mtr"
 MTRBIN="$STAGE/opt/mtr/sbin/mtr"
 [ -x "$MTRBIN" ] || MTRBIN="$STAGE/opt/mtr/bin/mtr"
-chown root:sys "$MTRBIN"
-chmod 4755 "$MTRBIN"
+PKT=`dirname "$MTRBIN"`/mtr-packet
+# mtr ends with "mtr should not run suid" when it is setuid and the user is
+# not root. Only the helper opens the raw sockets, and make install as root
+# has made that one setuid root.
+test ! -u "$MTRBIN"
+test -u "$PKT"
 "$MTRBIN" --version
 # Report mode must print the hop address. A bad %z format prints "zus" instead.
-"$MTRBIN" -n -r -c 1 127.0.0.1 | grep "127.0.0.1" >/dev/null
+# The report is taken first, so that mtr's exit status is read.
+out=$("$MTRBIN" -n -r -c 1 127.0.0.1)
+printf '%s\n' "$out" | grep "127.0.0.1" >/dev/null
+# The depot's configure script links both programs into /usr/local/bin. With
+# the same two links in a scratch directory, a user who is not root starts
+# mtr through its link, by full name and by PATH, and mtr has to find the
+# helper through the other link.
+T=/build/tmp/mtr-check.$$
+mkdir -p "$T"
+chmod 755 "$T"
+ln -s "$MTRBIN" "$T/mtr"
+ln -s "$PKT" "$T/mtr-packet"
+out=$(su bin -c "PATH=/usr/bin; export PATH; '$T/mtr' -n -r -c 1 127.0.0.1" < /dev/null)
+printf '%s\n' "$out" | grep "127.0.0.1" > /dev/null
+out=$(su bin -c "PATH=/usr/bin:$T; export PATH; mtr -n -r -c 1 127.0.0.1" < /dev/null)
+printf '%s\n' "$out" | grep "127.0.0.1" > /dev/null
+rm -f "$T/mtr" "$T/mtr-packet"
+rmdir "$T"
 
 cp /sd/xfer/recipes/mtr.psf "$PSF"
 # Hybrid depot standard: SD configure/unconfigure symlink scripts beside the PSF.
@@ -206,7 +241,6 @@ for cs in mtr.configure mtr.unconfigure; do
   cp /sd/xfer/recipes/$cs /build/src/$cs
   chmod 755 /build/src/$cs
 done
-rm -rf "$DEPOT"
 /usr/sbin/swpackage -s "$PSF" @ "$DEPOT"
 /usr/sbin/swpackage -x media_type=tape -s "$DEPOT" \
   @ /build/depots/mtr-${VER}-hppa-11.11.depot

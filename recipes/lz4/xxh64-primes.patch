@@ -1,0 +1,28 @@
+*** lib/xxhash.c.orig
+--- lib/xxhash.c
+***************
+*** 663,673 ****
+--- 663,685 ----
+  
+  /*======   xxh64   ======*/
+  
++ #if defined(__hppa) && !defined(__LP64__)
++ /* volatile, so that the compiler multiplies by a value it does not know.
++  * GCC 9.5 for 32-bit PA-RISC takes about a minute to turn one 64-bit
++  * multiplication by one of these constants into shifts and additions, and
++  * after inlining this file has dozens of them. */
++ static volatile U64 PRIME64_1 = 11400714785074694791ULL;
++ static volatile U64 PRIME64_2 = 14029467366897019727ULL;
++ static volatile U64 PRIME64_3 =  1609587929392839161ULL;
++ static volatile U64 PRIME64_4 =  9650029242287828579ULL;
++ static volatile U64 PRIME64_5 =  2870177450012600261ULL;
++ #else
+  static const U64 PRIME64_1 = 11400714785074694791ULL;
+  static const U64 PRIME64_2 = 14029467366897019727ULL;
+  static const U64 PRIME64_3 =  1609587929392839161ULL;
+  static const U64 PRIME64_4 =  9650029242287828579ULL;
+  static const U64 PRIME64_5 =  2870177450012600261ULL;
++ #endif
+  
+  static U64 XXH64_round(U64 acc, U64 input)
+  {

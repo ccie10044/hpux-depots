@@ -1,0 +1,58 @@
+*** utils.c.orig
+--- utils.c
+***************
+*** 7014,7020 ****
+  		t += count;
+  # else
+  #  if defined(HAVE_NL_LANGINFO) && defined(CODESET)
+! 		if (!strcmp(nl_langinfo(CODESET), "UTF-8")) {
+  		    count = ucs4toutf8(t, wval);
+  		    t += count;
+  		    if ((how & GETKEY_UPDATE_OFFSET) && s - sstart < *misc)
+--- 7014,7025 ----
+  		t += count;
+  # else
+  #  if defined(HAVE_NL_LANGINFO) && defined(CODESET)
+! 		if (!strcmp(nl_langinfo(CODESET), "UTF-8")
+! #ifdef __hpux
+! 		    /* The UTF-8 locales of HP-UX call their codeset utf8. */
+! 		    || !strcmp(nl_langinfo(CODESET), "utf8")
+! #endif
+! 		    ) {
+  		    count = ucs4toutf8(t, wval);
+  		    t += count;
+  		    if ((how & GETKEY_UPDATE_OFFSET) && s - sstart < *misc)
+***************
+*** 7023,7028 ****
+--- 7028,7042 ----
+  #   ifdef HAVE_ICONV
+  		    ICONV_CONST char *inptr = inbuf;
+  		    const char *codesetstr = nl_langinfo(CODESET);
++ #ifdef __hpux
++ 		    /*
++ 		     * The iconv of HP-UX 11.11 has no converter from
++ 		     * UCS-4BE. It has one from UTF-8 to the codeset of
++ 		     * each of its locales, so it is given UTF-8.
++ 		     */
++ 		    char u8buf[6];
++ 		    size_t u8len = ucs4toutf8(u8buf, wval);
++ #endif
+      	    	    inbytes = 4;
+  		    outbytes = 6;
+  		    /* store value in big endian form */
+***************
+*** 7054,7060 ****
+--- 7068,7080 ----
+  		    if (!codesetstr || !*codesetstr)
+  			codesetstr = "US-ASCII";
+  #endif
++ #ifdef __hpux
++ 		    inptr = u8buf;
++ 		    inbytes = u8len;
++ 		    cd = iconv_open(codesetstr, "UTF-8");
++ #else
+      	    	    cd = iconv_open(codesetstr, "UCS-4BE");
++ #endif
+  #ifdef ICONV_FROM_LIBICONV
+  		    if (cd == (iconv_t)-1 &&  !strcmp(codesetstr, "646")) {
+  			codesetstr = "US-ASCII";

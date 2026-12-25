@@ -1,0 +1,17 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/whois
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in
+      "$PREFIX"/*) rm -f "$dst" ;;
+    esac
+  fi
+}
+
+unlink_one "/usr/local/bin/mwhois"
+unlink_one "/usr/local/man/man1/mwhois.1"
+unlink_one "/usr/local/man/man5/whois.conf.5"
+exit 0

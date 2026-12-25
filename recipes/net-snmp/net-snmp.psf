@@ -1,0 +1,23 @@
+product
+tag net-snmp
+revision 5.9.5.2
+title net-snmp tools
+description The net-snmp 5.9.5.2 command line tools and snmptrapd, built on HP-UX 11.11 with GCC 9.5.0 and linked statically with OpenSSL; no agent. Installs under /opt/net-snmp.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/net-snmp
+is_locatable false
+fileset
+tag RUN
+revision 5.9.5.2
+title net-snmp tools runtime
+configure /build/src/net-snmp.configure
+unconfigure /build/src/net-snmp.unconfigure
+directory /build/pkg/net-snmp-5.9.5.2/opt/net-snmp = /opt/net-snmp
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

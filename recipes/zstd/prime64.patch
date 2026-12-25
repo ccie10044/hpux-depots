@@ -1,0 +1,99 @@
+*** lib/common/xxhash.h.orig
+--- lib/common/xxhash.h
+***************
+*** 3358,3368 ****
+--- 3358,3384 ----
+   * @{
+   */
+  /* #define rather that static const, to be used as initializers */
++ #if defined(__hppa) && !defined(__LP64__)
++ /* Variables the compiler has to load, not constants: GCC 9.5 for 32-bit
++  * PA-RISC takes about a minute to turn one 64-bit multiplication by one of
++  * these into shifts and additions, and XXH64 has dozens after inlining. */
++ static volatile xxh_u64 XXH_prime64_1 = 0x9E3779B185EBCA87ULL;
++ static volatile xxh_u64 XXH_prime64_2 = 0xC2B2AE3D27D4EB4FULL;
++ static volatile xxh_u64 XXH_prime64_3 = 0x165667B19E3779F9ULL;
++ static volatile xxh_u64 XXH_prime64_4 = 0x85EBCA77C2B2AE63ULL;
++ static volatile xxh_u64 XXH_prime64_5 = 0x27D4EB2F165667C5ULL;
++ #define XXH_PRIME64_1  XXH_prime64_1
++ #define XXH_PRIME64_2  XXH_prime64_2
++ #define XXH_PRIME64_3  XXH_prime64_3
++ #define XXH_PRIME64_4  XXH_prime64_4
++ #define XXH_PRIME64_5  XXH_prime64_5
++ #else
+  #define XXH_PRIME64_1  0x9E3779B185EBCA87ULL  /*!< 0b1001111000110111011110011011000110000101111010111100101010000111 */
+  #define XXH_PRIME64_2  0xC2B2AE3D27D4EB4FULL  /*!< 0b1100001010110010101011100011110100100111110101001110101101001111 */
+  #define XXH_PRIME64_3  0x165667B19E3779F9ULL  /*!< 0b0001011001010110011001111011000110011110001101110111100111111001 */
+  #define XXH_PRIME64_4  0x85EBCA77C2B2AE63ULL  /*!< 0b1000010111101011110010100111011111000010101100101010111001100011 */
+  #define XXH_PRIME64_5  0x27D4EB2F165667C5ULL  /*!< 0b0010011111010100111010110010111100010110010101100110011111000101 */
++ #endif
+  
+  #ifdef XXH_OLD_NAMES
+  #  define PRIME64_1 XXH_PRIME64_1
+*** lib/compress/zstd_compress_internal.h.orig
+--- lib/compress/zstd_compress_internal.h
+***************
+*** 924,929 ****
+--- 924,938 ----
+  /*-*************************************
+   *  Hashes
+   ***************************************/
++ /* The 64-bit primes are variables the compiler has to load on 32-bit
++  * PA-RISC: GCC 9.5 takes about a minute there to turn one 64-bit
++  * multiplication by such a constant into shifts and additions, and these
++  * hashes are inlined into every match finder. */
++ #if defined(__hppa) && !defined(__LP64__)
++ #  define ZSTD_PRIME64 volatile U64
++ #else
++ #  define ZSTD_PRIME64 const U64
++ #endif
+  static const U32 prime3bytes = 506832829U;
+  static U32    ZSTD_hash3(U32 u, U32 h, U32 s) { assert(h <= 32); return (((u << (32-24)) * prime3bytes) ^ s)  >> (32-h) ; }
+  MEM_STATIC size_t ZSTD_hash3Ptr(const void* ptr, U32 h) { return ZSTD_hash3(MEM_readLE32(ptr), h, 0); } /* only in zstd_opt.h */
+***************
+*** 934,955 ****
+  static size_t ZSTD_hash4Ptr(const void* ptr, U32 h) { return ZSTD_hash4(MEM_readLE32(ptr), h, 0); }
+  static size_t ZSTD_hash4PtrS(const void* ptr, U32 h, U32 s) { return ZSTD_hash4(MEM_readLE32(ptr), h, s); }
+  
+! static const U64 prime5bytes = 889523592379ULL;
+  static size_t ZSTD_hash5(U64 u, U32 h, U64 s) { assert(h <= 64); return (size_t)((((u  << (64-40)) * prime5bytes) ^ s) >> (64-h)) ; }
+  static size_t ZSTD_hash5Ptr(const void* p, U32 h) { return ZSTD_hash5(MEM_readLE64(p), h, 0); }
+  static size_t ZSTD_hash5PtrS(const void* p, U32 h, U64 s) { return ZSTD_hash5(MEM_readLE64(p), h, s); }
+  
+! static const U64 prime6bytes = 227718039650203ULL;
+  static size_t ZSTD_hash6(U64 u, U32 h, U64 s) { assert(h <= 64); return (size_t)((((u  << (64-48)) * prime6bytes) ^ s) >> (64-h)) ; }
+  static size_t ZSTD_hash6Ptr(const void* p, U32 h) { return ZSTD_hash6(MEM_readLE64(p), h, 0); }
+  static size_t ZSTD_hash6PtrS(const void* p, U32 h, U64 s) { return ZSTD_hash6(MEM_readLE64(p), h, s); }
+  
+! static const U64 prime7bytes = 58295818150454627ULL;
+  static size_t ZSTD_hash7(U64 u, U32 h, U64 s) { assert(h <= 64); return (size_t)((((u  << (64-56)) * prime7bytes) ^ s) >> (64-h)) ; }
+  static size_t ZSTD_hash7Ptr(const void* p, U32 h) { return ZSTD_hash7(MEM_readLE64(p), h, 0); }
+  static size_t ZSTD_hash7PtrS(const void* p, U32 h, U64 s) { return ZSTD_hash7(MEM_readLE64(p), h, s); }
+  
+! static const U64 prime8bytes = 0xCF1BBCDCB7A56463ULL;
+  static size_t ZSTD_hash8(U64 u, U32 h, U64 s) { assert(h <= 64); return (size_t)((((u) * prime8bytes)  ^ s) >> (64-h)) ; }
+  static size_t ZSTD_hash8Ptr(const void* p, U32 h) { return ZSTD_hash8(MEM_readLE64(p), h, 0); }
+  static size_t ZSTD_hash8PtrS(const void* p, U32 h, U64 s) { return ZSTD_hash8(MEM_readLE64(p), h, s); }
+--- 943,964 ----
+  static size_t ZSTD_hash4Ptr(const void* ptr, U32 h) { return ZSTD_hash4(MEM_readLE32(ptr), h, 0); }
+  static size_t ZSTD_hash4PtrS(const void* ptr, U32 h, U32 s) { return ZSTD_hash4(MEM_readLE32(ptr), h, s); }
+  
+! static ZSTD_PRIME64 prime5bytes = 889523592379ULL;
+  static size_t ZSTD_hash5(U64 u, U32 h, U64 s) { assert(h <= 64); return (size_t)((((u  << (64-40)) * prime5bytes) ^ s) >> (64-h)) ; }
+  static size_t ZSTD_hash5Ptr(const void* p, U32 h) { return ZSTD_hash5(MEM_readLE64(p), h, 0); }
+  static size_t ZSTD_hash5PtrS(const void* p, U32 h, U64 s) { return ZSTD_hash5(MEM_readLE64(p), h, s); }
+  
+! static ZSTD_PRIME64 prime6bytes = 227718039650203ULL;
+  static size_t ZSTD_hash6(U64 u, U32 h, U64 s) { assert(h <= 64); return (size_t)((((u  << (64-48)) * prime6bytes) ^ s) >> (64-h)) ; }
+  static size_t ZSTD_hash6Ptr(const void* p, U32 h) { return ZSTD_hash6(MEM_readLE64(p), h, 0); }
+  static size_t ZSTD_hash6PtrS(const void* p, U32 h, U64 s) { return ZSTD_hash6(MEM_readLE64(p), h, s); }
+  
+! static ZSTD_PRIME64 prime7bytes = 58295818150454627ULL;
+  static size_t ZSTD_hash7(U64 u, U32 h, U64 s) { assert(h <= 64); return (size_t)((((u  << (64-56)) * prime7bytes) ^ s) >> (64-h)) ; }
+  static size_t ZSTD_hash7Ptr(const void* p, U32 h) { return ZSTD_hash7(MEM_readLE64(p), h, 0); }
+  static size_t ZSTD_hash7PtrS(const void* p, U32 h, U64 s) { return ZSTD_hash7(MEM_readLE64(p), h, s); }
+  
+! static ZSTD_PRIME64 prime8bytes = 0xCF1BBCDCB7A56463ULL;
+  static size_t ZSTD_hash8(U64 u, U32 h, U64 s) { assert(h <= 64); return (size_t)((((u) * prime8bytes)  ^ s) >> (64-h)) ; }
+  static size_t ZSTD_hash8Ptr(const void* p, U32 h) { return ZSTD_hash8(MEM_readLE64(p), h, 0); }
+  static size_t ZSTD_hash8PtrS(const void* p, U32 h, U64 s) { return ZSTD_hash8(MEM_readLE64(p), h, s); }

@@ -1,0 +1,23 @@
+product
+tag bison
+revision 3.8.2
+title bison
+description GNU Bison 3.8.2 built on HP-UX 11.11 with GCC 9.5.0. Carries the GNU m4 1.4.21 it runs. Installs under /opt/bison.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/bison
+is_locatable false
+fileset
+tag RUN
+revision 3.8.2
+title bison runtime
+configure /build/src/bison.configure
+unconfigure /build/src/bison.unconfigure
+directory /build/pkg/bison-3.8.2/opt/bison = /opt/bison
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

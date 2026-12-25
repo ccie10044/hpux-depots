@@ -1,0 +1,23 @@
+product
+tag unzip
+revision 6.0
+title unzip
+description Info-ZIP UnZip 6.0 with the security fixes of Debian 6.0-32, built on HP-UX 11.11 with GCC 9.5.0. Installs under /opt/unzip.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/unzip
+is_locatable false
+fileset
+tag RUN
+revision 6.0
+title unzip runtime
+configure /build/src/unzip.configure
+unconfigure /build/src/unzip.unconfigure
+directory /build/pkg/unzip-6.0/opt/unzip = /opt/unzip
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

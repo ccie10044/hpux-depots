@@ -1,0 +1,39 @@
+*** bzdiff.orig
+--- bzdiff
+***************
+*** 49,62 ****
+                  case "$2" in
+  	        *.bz2)
+  			F=`echo "$2" | sed 's|.*/||;s|.bz2$||'`
+! 			tmp=`mktemp "${TMPDIR:-/tmp}"/bzdiff.XXXXXXXXXX` || {
+  			      echo 'cannot create a temporary file' >&2
+  			      exit 1
+  			}
+                          bzip2 -cdfq "$2" > "$tmp"
+                          bzip2 -cdfq "$1" | $comp $OPTIONS - "$tmp"
+                          STAT="$?"
+! 			/bin/rm -f "$tmp";;
+  
+                  *)      bzip2 -cdfq "$1" | $comp $OPTIONS - "$2"
+                          STAT="$?";;
+--- 49,68 ----
+                  case "$2" in
+  	        *.bz2)
+  			F=`echo "$2" | sed 's|.*/||;s|.bz2$||'`
+! 			# HP-UX 11.11: /usr/bin/mktemp ignores the template, prints
+! 			# /tmp/<login>a<pid> and creates nothing. A directory that
+! 			# mkdir makes is new, and only its owner can write in it.
+! 			tmpd="${TMPDIR:-/tmp}/bzdiff.$$"
+! 			(umask 077; mkdir "$tmpd") || {
+  			      echo 'cannot create a temporary file' >&2
+  			      exit 1
+  			}
++ 			tmp="$tmpd/f"
+                          bzip2 -cdfq "$2" > "$tmp"
+                          bzip2 -cdfq "$1" | $comp $OPTIONS - "$tmp"
+                          STAT="$?"
+! 			/bin/rm -f "$tmp"
+! 			rmdir "$tmpd";;
+  
+                  *)      bzip2 -cdfq "$1" | $comp $OPTIONS - "$2"
+                          STAT="$?";;

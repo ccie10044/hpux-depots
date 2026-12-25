@@ -1,0 +1,23 @@
+product
+tag ldns
+revision 1.9.2
+title ldns
+description ldns 1.9.2 built on HP-UX 11.11 with GCC 9.5.0: drill and seven tools for zone files and DNSSEC. Installs under /opt/ldns.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/ldns
+is_locatable false
+fileset
+tag RUN
+revision 1.9.2
+title ldns runtime
+configure /build/src/ldns.configure
+unconfigure /build/src/ldns.unconfigure
+directory /build/pkg/ldns-1.9.2/opt/ldns = /opt/ldns
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

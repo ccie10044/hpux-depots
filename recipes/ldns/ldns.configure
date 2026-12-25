@@ -1,0 +1,38 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/ldns
+link_one() {
+  src="$1"
+  dst="$2"
+  [ -e "$src" ] || return 0
+  dstdir=$(dirname "$dst")
+  [ -d "$dstdir" ] || mkdir -p "$dstdir"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    [ "$cur" = "$src" ] && return 0
+    echo "ERROR: collision at $dst -> $cur (wanted $src)" >&2
+    return 1
+  elif [ -e "$dst" ]; then
+    echo "ERROR: collision at $dst (exists and is not a symlink)" >&2
+    return 1
+  fi
+  ln -s "$src" "$dst"
+}
+
+link_one "$PREFIX/bin/drill" "/usr/local/bin/drill"
+link_one "$PREFIX/bin/ldns-read-zone" "/usr/local/bin/ldns-read-zone"
+link_one "$PREFIX/bin/ldns-compare-zones" "/usr/local/bin/ldns-compare-zones"
+link_one "$PREFIX/bin/ldns-keygen" "/usr/local/bin/ldns-keygen"
+link_one "$PREFIX/bin/ldns-signzone" "/usr/local/bin/ldns-signzone"
+link_one "$PREFIX/bin/ldns-verify-zone" "/usr/local/bin/ldns-verify-zone"
+link_one "$PREFIX/bin/ldns-key2ds" "/usr/local/bin/ldns-key2ds"
+link_one "$PREFIX/bin/ldns-nsec3-hash" "/usr/local/bin/ldns-nsec3-hash"
+link_one "$PREFIX/share/man/man1/drill.1" "/usr/local/man/man1/drill.1"
+link_one "$PREFIX/share/man/man1/ldns-read-zone.1" "/usr/local/man/man1/ldns-read-zone.1"
+link_one "$PREFIX/share/man/man1/ldns-compare-zones.1" "/usr/local/man/man1/ldns-compare-zones.1"
+link_one "$PREFIX/share/man/man1/ldns-keygen.1" "/usr/local/man/man1/ldns-keygen.1"
+link_one "$PREFIX/share/man/man1/ldns-signzone.1" "/usr/local/man/man1/ldns-signzone.1"
+link_one "$PREFIX/share/man/man1/ldns-verify-zone.1" "/usr/local/man/man1/ldns-verify-zone.1"
+link_one "$PREFIX/share/man/man1/ldns-key2ds.1" "/usr/local/man/man1/ldns-key2ds.1"
+link_one "$PREFIX/share/man/man1/ldns-nsec3-hash.1" "/usr/local/man/man1/ldns-nsec3-hash.1"
+exit 0

@@ -18,6 +18,14 @@ CC=/usr/local/pa20_32/bin/gcc
 MAKE=/opt/gmake/bin/make
 GTAR=/build/tools/gtar
 NC=/opt/ncurses
+# The manual is converted with mandoc (recipes/mandoc): from the stage until
+# that depot is installed.
+MANDOC=/build/pkg/mandoc-1.14.6/opt/mandoc/bin/mandoc
+[ -x "$MANDOC" ] || MANDOC=/opt/mandoc/bin/mandoc
+if [ ! -x "$MANDOC" ]; then
+  echo "REFUSE: no mandoc. Build the mandoc recipe first."
+  exit 1
+fi
 # gzip/gunzip live in /usr/contrib/bin; SSH PATH does not include it.
 PATH="/usr/local/pa20_32/bin:/opt/gmake/bin:/usr/contrib/bin:/usr/bin:/usr/sbin:/sbin"
 export PATH
@@ -28,8 +36,12 @@ if [ ! -d /wrk/pa20_32-4.6.1/lib ]; then
 fi
 mkdir -p /build/src /build/pkg /build/stage /build/depots /build/log
 
+# A rerun starts from clean trees. The old ones are kept beside them.
+for d in "$SHIM" "$LESRC" "$LEPFX" "$SRC" "$STAGE" "$DEPOT"; do
+  [ ! -d "$d" ] || mv "$d" "$d.old.$$"
+done
+
 # --- HP-UX 11.11 libc shim (static) ---
-rm -rf "$SHIM"
 mkdir -p "$SHIM"
 cd "$SHIM"
 cat > hpuxc99.c << 'EOF'
@@ -177,14 +189,18 @@ strsignal(int sig)
 	return (buf);
 }
 EOF
-"$CC" -std=gnu99 -O2 -c hpuxc99.c
+# gcc 4.6.1 above -O0 turns a memcpy() from a byte pointer into a word load,
+# which is a bus error on PA-RISC when the pointer is odd. -fno-tree-sra
+# stops it. The check compiles that copy with this compiler and these flags.
+OPT="-O2 -fno-tree-sra"
+sh /sd/xfer/tools/cc-unaligned.sh "$CC" $OPT
+"$CC" -std=gnu99 $OPT -c hpuxc99.c
 ar rc libhpuxc99.a hpuxc99.o
 # Every vsnprintf and snprintf call in libevent and tmux goes to the shim.
 # The stdio.h prototypes are renamed with them, so the calls stay typed.
 C99="-Dvsnprintf=hpux_vsnprintf -Dsnprintf=hpux_snprintf"
 
 # --- libevent (static) ---
-rm -rf "$LESRC" "$LEPFX"
 "$GTAR" -C /build/src -xzf /sd/xfer/src/libevent-${LEVER}.tar.gz
 cd "$LESRC"
 # HP-UX 11.11 without the IPv6 product has no if_nametoindex(). libevent
@@ -192,7 +208,7 @@ cd "$LESRC"
 sed 's/if_index = if_nametoindex(scope + 1);/if_index = 0;/' evutil.c > evutil.c.hpux
 mv evutil.c.hpux evutil.c
 grep 'if_index = 0;' evutil.c >/dev/null
-CC="$CC" CFLAGS="-O2" \
+CC="$CC" CFLAGS="$OPT" \
   CPPFLAGS="$C99" \
   LDFLAGS="-L${SHIM}" \
   LIBS="-lhpuxc99" \
@@ -202,12 +218,12 @@ CC="$CC" CFLAGS="-O2" \
     --disable-samples \
     --disable-libevent-regress \
     --disable-thread-support
+grep '^S\["CFLAGS"\]=.*-fno-tree-sra' config.status > /dev/null
 "$MAKE" -j1
 "$MAKE" install
 test -f "$LEPFX/lib/libevent_core.a"
 
 # --- tmux ---
-rm -rf "$SRC" "$STAGE"
 "$GTAR" -C /build/src -xzf /sd/xfer/src/tmux-${VER}.tar.gz
 cd "$SRC"
 test -f ./configure
@@ -233,6 +249,30 @@ grep 'i = strtoul(s + 1, NULL, 16);' colour.c >/dev/null
 sed 's/^#define CLOCK_REALTIME 0$/#define CLOCK_REALTIME CLOCK_REALTIME/' compat.h > compat.h.hpux
 mv compat.h.hpux compat.h
 grep '^#define CLOCK_REALTIME CLOCK_REALTIME$' compat.h >/dev/null
+# HP-UX 11.11 has no TIOCSCTTY, and tmux opens the slave of a pane's pty
+# with O_NOCTTY, so the command in a pane had no controlling terminal:
+# no /dev/tty, no job control, control-C and control-Z did nothing, and
+# kill-session left the command running. A new pty also has the settings
+# of a terminal that nothing has set up: the eighth bit of every input
+# byte is cleared, '@' erases the line, the interrupt key is DEL and there
+# is no suspend key. The patch opens the slave once more without the flag
+# and sets those keys.
+/usr/bin/patch -p0 compat/forkpty-hpux.c < /sd/xfer/recipes/tmux-forkpty-hpux.patch
+grep 'open(path, O_RDWR)) == -1' compat/forkpty-hpux.c > /dev/null
+grep 'c_iflag &= ~ISTRIP' compat/forkpty-hpux.c > /dev/null
+[ ! -f compat/forkpty-hpux.c.rej ]
+# HP's sh puts COLUMNS and LINES in the environment, set from the size of the
+# terminal it starts on, and a shell keeps the values it is started with. The
+# server took them from the shell that started it and gave them to every
+# pane: a pane of another size than that terminal, or one below a status
+# line, had a wrong COLUMNS and LINES, and curses takes those two before it
+# asks the terminal. nano in an 80 by 24 pane of a server started on a 132
+# by 40 terminal drew for 132 by 40. The patch leaves the two out of the
+# server's environment; the shell in a pane then sets them from the pane.
+/usr/bin/patch -p0 tmux.c < /sd/xfer/recipes/tmux-environ-size-hpux.patch
+grep '^	environ_unset(global_environ, "COLUMNS");$' tmux.c > /dev/null
+grep '^	environ_unset(global_environ, "LINES");$' tmux.c > /dev/null
+[ ! -f tmux.c.rej ]
 # The shim defines these. Without a prototype gcc assumes they return
 # int, and compat/strtonum.c would then read the wrong half of every
 # long long on PA-RISC.
@@ -251,19 +291,41 @@ export SHLIB_PATH
 # -D_LARGEFILE_SOURCE declares fseeko and ftello.
 # There is no pkg-config here, so LIBNCURSESW_* name the library directly.
 # Without them configure adds -lncurses, which /opt/ncurses does not have.
-CC="$CC" CFLAGS="-O2" \
+CC="$CC" CFLAGS="$OPT" \
   CPPFLAGS="$C99 -D_REENTRANT -D_LARGEFILE_SOURCE -I${LEPFX}/include" \
   LDFLAGS="-L${LEPFX}/lib -L${SHIM} -Wl,+b,${NC}/lib" \
   LIBS="-lhpuxc99" \
   LIBNCURSESW_CFLAGS="-I${NC}/include" \
   LIBNCURSESW_LIBS="-L${NC}/lib -lncursesw" \
   ./configure --prefix=/opt/tmux
+grep '^S\["CFLAGS"\]=.*-fno-tree-sra' config.status > /dev/null
 "$MAKE" -j1
 "$MAKE" install DESTDIR="$STAGE"
 # HP-UX nroff has no mdoc macros. Install the man(7) form instead.
 # tmux reads its system configuration from /etc/tmux.conf.
-sed -e 's|@SYSCONFDIR@|/etc|g' tmux.1 | awk -f mdoc2man.awk \
-  > "$STAGE/opt/tmux/share/man/man1/tmux.1"
+# mandoc writes the man(7) form, and tools/man-hpux.pl fits it to HP's nroff
+# and tbl. Until 2026-12-24 the mdoc2man.awk of tmux's archive did this. HP's
+# nroff showed that page with "[ti]" for the ~ of ~/.tmux.conf and "[aq]" for
+# an apostrophe, and the tables of format variables came out as lines like
+# "session_alerts" Ta "" Ta "List of window indexes with alerts".
+M1="$STAGE/opt/tmux/share/man/man1/tmux.1"
+sed -e 's|@SYSCONFDIR@|/etc|g' tmux.1 > tmux.hpux.1
+"$MANDOC" -Tman tmux.hpux.1 | /opt/perl/bin/perl /sd/xfer/tools/man-hpux.pl -s > "$M1"
+# The page as HP's man shows it: through tbl, neqn, nroff and col.
+tbl -TX "$M1" 2> man.err | neqn 2>> man.err | nroff -man 2>> man.err | col -bx > man.txt
+if [ -s man.err ]; then
+  echo "tmux.1: tbl, neqn or nroff complained:"
+  cat man.err
+  exit 1
+fi
+grep '~/\.tmux\.conf' man.txt > /dev/null
+grep 'session_alerts.*List of window indexes with alerts' man.txt > /dev/null
+grep 'host_short.*#h.*Hostname of local host' man.txt > /dev/null
+if grep -E '\[(aq|ti)\]|" Ta "' man.txt; then
+  echo "tmux.1: a special character or a table row came out unconverted"
+  exit 1
+fi
+echo "tmux.1: `wc -l < man.txt | tr -d ' '` lines through HP's man pipeline"
 # tmux sets TERM=tmux-256color in every pane. HP-UX curses programs (vi,
 # more, tput) read /usr/share/lib/terminfo, which has no such entry, and
 # refuse to start. Compile one with the HP tic from the ncurses source,
@@ -288,7 +350,6 @@ for cs in tmux.configure tmux.unconfigure; do
   cp /sd/xfer/recipes/$cs /build/src/$cs
   chmod 755 /build/src/$cs
 done
-rm -rf "$DEPOT"
 /usr/sbin/swpackage -s "$PSF" @ "$DEPOT"
 /usr/sbin/swpackage -x media_type=tape -s "$DEPOT" \
   @ /build/depots/tmux-${VER}-hppa-11.11.depot

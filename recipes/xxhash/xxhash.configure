@@ -1,0 +1,32 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/xxhash
+link_one() {
+  src="$1"
+  dst="$2"
+  [ -e "$src" ] || return 0
+  dstdir=$(dirname "$dst")
+  [ -d "$dstdir" ] || mkdir -p "$dstdir"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    [ "$cur" = "$src" ] && return 0
+    echo "ERROR: collision at $dst -> $cur (wanted $src)" >&2
+    return 1
+  elif [ -e "$dst" ]; then
+    echo "ERROR: collision at $dst (exists and is not a symlink)" >&2
+    return 1
+  fi
+  ln -s "$src" "$dst"
+}
+
+link_one "$PREFIX/bin/xxhsum" "/usr/local/bin/xxhsum"
+link_one "$PREFIX/bin/xxh32sum" "/usr/local/bin/xxh32sum"
+link_one "$PREFIX/bin/xxh64sum" "/usr/local/bin/xxh64sum"
+link_one "$PREFIX/bin/xxh128sum" "/usr/local/bin/xxh128sum"
+link_one "$PREFIX/bin/xxh3sum" "/usr/local/bin/xxh3sum"
+link_one "$PREFIX/share/man/man1/xxhsum.1" "/usr/local/man/man1/xxhsum.1"
+link_one "$PREFIX/share/man/man1/xxh32sum.1" "/usr/local/man/man1/xxh32sum.1"
+link_one "$PREFIX/share/man/man1/xxh64sum.1" "/usr/local/man/man1/xxh64sum.1"
+link_one "$PREFIX/share/man/man1/xxh128sum.1" "/usr/local/man/man1/xxh128sum.1"
+link_one "$PREFIX/share/man/man1/xxh3sum.1" "/usr/local/man/man1/xxh3sum.1"
+exit 0

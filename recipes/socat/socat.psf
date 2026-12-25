@@ -1,0 +1,23 @@
+product
+tag socat
+revision 1.8.1.3
+title socat
+description socat 1.8.1.3 built on HP-UX 11.11 with GCC 9.5.0. Installs under /opt/socat.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/socat
+is_locatable false
+fileset
+tag RUN
+revision 1.8.1.3
+title socat runtime
+configure /build/src/socat.configure
+unconfigure /build/src/socat.unconfigure
+directory /build/pkg/socat-1.8.1.3/opt/socat = /opt/socat
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

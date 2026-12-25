@@ -13,5 +13,6 @@ unlink_one() {
 }
 
 unlink_one "/usr/local/bin/mtr"
+unlink_one "/usr/local/bin/mtr-packet"
 unlink_one "/usr/local/man/man8/mtr.8"
 exit 0

@@ -1,0 +1,23 @@
+product
+tag ggrep
+revision 3.12
+title ggrep
+description GNU grep 3.12 built on HP-UX 11.11 with GCC 9.5.0. Installs under /opt/ggrep.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/ggrep
+is_locatable false
+fileset
+tag RUN
+revision 3.12
+title ggrep runtime
+configure /build/src/ggrep.configure
+unconfigure /build/src/ggrep.unconfigure
+directory /build/pkg/ggrep-3.12/opt/ggrep = /opt/ggrep
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

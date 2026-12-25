@@ -1,0 +1,23 @@
+*** src/copy.c.orig	2026-12-23 23:37:47.812296574 -0600
+--- src/copy.c	2026-12-23 23:38:06.396223005 -0600
+***************
+*** 2666,2672 ****
+        timespec[1] = get_stat_mtime (&src_sb);
+  
+        int utimensat_flags = dest_is_symlink ? AT_SYMLINK_NOFOLLOW : 0;
+!       if (utimensat (dst_dirfd, drelname, timespec, utimensat_flags) != 0)
+          {
+            error (0, errno, _("preserving times for %s"), quoteaf (dst_name));
+            if (x->require_preserve)
+--- 2666,2676 ----
+        timespec[1] = get_stat_mtime (&src_sb);
+  
+        int utimensat_flags = dest_is_symlink ? AT_SYMLINK_NOFOLLOW : 0;
+!       /* HP-UX 11.11 has no lutimes and no utimensat, so the times of a
+!          symbolic link cannot be set and gnulib answers ENOSYS.  That is
+!          not an error of the copy.  */
+!       if (utimensat (dst_dirfd, drelname, timespec, utimensat_flags) != 0
+!           && ! (dest_is_symlink && errno == ENOSYS))
+          {
+            error (0, errno, _("preserving times for %s"), quoteaf (dst_name));
+            if (x->require_preserve)

@@ -2,7 +2,7 @@ product
 tag gtar
 revision 1.35
 title gtar
-description GNU tar 1.35 built on HP-UX 11.11 with gcc 4.6.1. Installs under /opt/gtar.
+description GNU tar 1.35 built on HP-UX 11.11 with GCC 9.5.0. Installs under /opt/gtar.
 architecture HP-UX_B.11.11_32
 machine_type *
 os_name HP-UX

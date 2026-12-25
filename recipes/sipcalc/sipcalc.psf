@@ -1,0 +1,23 @@
+product
+tag sipcalc
+revision 1.1.6
+title sipcalc
+description sipcalc 1.1.6, an IPv4 and IPv6 subnet calculator, built on HP-UX 11.11 with GCC 9.5.0. Installs under /opt/sipcalc.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/sipcalc
+is_locatable false
+fileset
+tag RUN
+revision 1.1.6
+title sipcalc runtime
+configure /build/src/sipcalc.configure
+unconfigure /build/src/sipcalc.unconfigure
+directory /build/pkg/sipcalc-1.1.6/opt/sipcalc = /opt/sipcalc
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

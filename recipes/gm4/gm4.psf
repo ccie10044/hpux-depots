@@ -1,0 +1,23 @@
+product
+tag gm4
+revision 1.4.21
+title gm4
+description GNU m4 1.4.21 built on HP-UX 11.11 with GCC 9.5.0. Installs under /opt/gm4.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/gm4
+is_locatable false
+fileset
+tag RUN
+revision 1.4.21
+title gm4 runtime
+configure /build/src/gm4.configure
+unconfigure /build/src/gm4.unconfigure
+directory /build/pkg/gm4-1.4.21/opt/gm4 = /opt/gm4
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

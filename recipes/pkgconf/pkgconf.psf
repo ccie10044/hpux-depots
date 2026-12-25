@@ -1,0 +1,23 @@
+product
+tag pkgconf
+revision 3.0.11
+title pkgconf
+description pkgconf 3.0.11, a pkg-config, with bomtool, spdxtool and pccritic, built on HP-UX 11.11 with GCC 9.5.0. Installs under /opt/pkgconf.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/pkgconf
+is_locatable false
+fileset
+tag RUN
+revision 3.0.11
+title pkgconf runtime
+configure /build/src/pkgconf.configure
+unconfigure /build/src/pkgconf.unconfigure
+directory /build/pkg/pkgconf-3.0.11/opt/pkgconf = /opt/pkgconf
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

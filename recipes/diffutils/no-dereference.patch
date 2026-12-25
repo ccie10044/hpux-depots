@@ -1,0 +1,31 @@
+*** src/diff.c.orig	2025-02-23 21:16:10.000000000 -0600
+--- src/diff.c	2026-12-23 12:02:42.292724301 -0600
+***************
+*** 1483,1489 ****
+  	  int accmode = ((O_PATH_DEFINED && !toplevel && detype[f] == DE_LNK
+  			  && no_dereference_symlinks)
+  			 ? O_PATHSEARCH : O_RDONLY);
+! 	  fd = openat (parentdesc, nm, accmode | oflags);
+  	  if (fd < 0)
+  	    {
+  	      err = get_errno ();
+--- 1483,1501 ----
+  	  int accmode = ((O_PATH_DEFINED && !toplevel && detype[f] == DE_LNK
+  			  && no_dereference_symlinks)
+  			 ? O_PATHSEARCH : O_RDONLY);
+! 	  /* HP-UX 11.11 has no O_NOFOLLOW, so the open below would follow a
+! 	     symbolic link that --no-dereference must not follow.  Look first,
+! 	     and answer as openat with O_NOFOLLOW would.  */
+! 	  struct stat lst;
+! 	  if (!O_NOFOLLOW && no_dereference_symlinks
+! 	      && fstatat (parentdesc, nm, &lst, AT_SYMLINK_NOFOLLOW) == 0
+! 	      && S_ISLNK (lst.st_mode))
+! 	    {
+! 	      fd = -1;
+! 	      errno = ELOOP;
+! 	    }
+! 	  else
+! 	    fd = openat (parentdesc, nm, accmode | oflags);
+  	  if (fd < 0)
+  	    {
+  	      err = get_errno ();

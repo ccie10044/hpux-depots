@@ -29,12 +29,20 @@ done
 "$GTAR" -C /build/src -xzf /sd/xfer/src/less-${VER}.tar.gz
 cd "$SRC"
 
-CC="$CC" CFLAGS="-O2" ./configure --prefix=/opt/less
+# gcc 4.6.1 above -O0 turns a memcpy() from a byte pointer into a word load,
+# which is a bus error on PA-RISC when the pointer is odd. -fno-tree-sra
+# stops it. The check compiles that copy with this compiler and these flags.
+OPT="-O2 -fno-tree-sra"
+sh /sd/xfer/tools/cc-unaligned.sh "$CC" $OPT
+CC="$CC" CFLAGS="$OPT" ./configure --prefix=/opt/less
+grep '^S\["CFLAGS"\]=.*-fno-tree-sra' config.status > /dev/null
 "$MAKE" -j1
 "$MAKE" install DESTDIR="$STAGE"
 
 # Smoke test from the staged tree. Off a terminal, less copies its input through.
 X="$P/bin/less"
+# The one line that reads the exit status of less: the two after it do not.
+"$X" --version > /dev/null
 "$X" --version | head -1
 test "$(printf 'alpha\nbeta\n' | "$X")" = "alpha
 beta"

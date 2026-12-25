@@ -1,0 +1,23 @@
+product
+tag nano
+revision 9.4
+title nano
+description GNU nano 9.4 built on HP-UX 11.11 with GCC 9.5.0, ncurses linked in. Installs under /opt/nano.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/nano
+is_locatable false
+fileset
+tag RUN
+revision 9.4
+title nano runtime
+configure /build/src/nano.configure
+unconfigure /build/src/nano.unconfigure
+directory /build/pkg/nano-9.4/opt/nano = /opt/nano
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

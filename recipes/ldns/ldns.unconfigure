@@ -1,0 +1,30 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/ldns
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in
+      "$PREFIX"/*) rm -f "$dst" ;;
+    esac
+  fi
+}
+
+unlink_one "/usr/local/bin/drill"
+unlink_one "/usr/local/bin/ldns-read-zone"
+unlink_one "/usr/local/bin/ldns-compare-zones"
+unlink_one "/usr/local/bin/ldns-keygen"
+unlink_one "/usr/local/bin/ldns-signzone"
+unlink_one "/usr/local/bin/ldns-verify-zone"
+unlink_one "/usr/local/bin/ldns-key2ds"
+unlink_one "/usr/local/bin/ldns-nsec3-hash"
+unlink_one "/usr/local/man/man1/drill.1"
+unlink_one "/usr/local/man/man1/ldns-read-zone.1"
+unlink_one "/usr/local/man/man1/ldns-compare-zones.1"
+unlink_one "/usr/local/man/man1/ldns-keygen.1"
+unlink_one "/usr/local/man/man1/ldns-signzone.1"
+unlink_one "/usr/local/man/man1/ldns-verify-zone.1"
+unlink_one "/usr/local/man/man1/ldns-key2ds.1"
+unlink_one "/usr/local/man/man1/ldns-nsec3-hash.1"
+exit 0

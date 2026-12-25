@@ -1,0 +1,17 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/flex
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in
+      "$PREFIX"/*) rm -f "$dst" ;;
+    esac
+  fi
+}
+
+unlink_one "/usr/local/bin/flex"
+unlink_one "/usr/local/bin/flex++"
+unlink_one "/usr/local/man/man1/flex.1"
+exit 0

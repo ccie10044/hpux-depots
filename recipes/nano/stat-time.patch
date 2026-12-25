@@ -1,0 +1,91 @@
+*** src/files.c.orig
+--- src/files.c
+***************
+*** 20,25 ****
+--- 20,26 ----
+   **************************************************************************/
+  
+  #include "prototypes.h"
++ #include "stat-time.h"
+  
+  #include <errno.h>
+  #include <fcntl.h>
+***************
+*** 1639,1646 ****
+  
+  	/* Set the backup's timestamps to those of the original file.
+  	 * Failure is unimportant: saving the file apparently worked. */
+! 	filetimes[0] = fileinfo.st_atim;
+! 	filetimes[1] = fileinfo.st_mtim;
+  	IGNORE_CALL_RESULT(futimens(descriptor, filetimes));
+  
+  	if (fclose(backup_file) == 0) {
+--- 1640,1649 ----
+  
+  	/* Set the backup's timestamps to those of the original file.
+  	 * Failure is unimportant: saving the file apparently worked. */
+! 	/* Through gnulib's stat-time: the struct stat of HP-UX 11.11 has
+! 	 * st_atime and st_mtime in whole seconds and no st_atim or st_mtim. */
+! 	filetimes[0] = get_stat_atime(&fileinfo);
+! 	filetimes[1] = get_stat_mtime(&fileinfo);
+  	IGNORE_CALL_RESULT(futimens(descriptor, filetimes));
+  
+  	if (fclose(backup_file) == 0) {
+*** src/text.c.orig
+--- src/text.c
+***************
+*** 24,29 ****
+--- 24,30 ----
+   **************************************************************************/
+  
+  #include "prototypes.h"
++ #include "stat-time.h"
+  
+  #include <errno.h>
+  #include <fcntl.h>
+***************
+*** 2135,2142 ****
+  			return;
+  		}
+  
+! 		timestamp_sec = (long)fileinfo.st_mtim.tv_sec;
+! 		timestamp_nsec = (long)fileinfo.st_mtim.tv_nsec;
+  	}
+  
+  	/* The spell checker needs the screen, so exit from curses mode. */
+--- 2136,2143 ----
+  			return;
+  		}
+  
+! 		timestamp_sec = (long)get_stat_mtime(&fileinfo).tv_sec;
+! 		timestamp_nsec = get_stat_mtime_ns(&fileinfo);
+  	}
+  
+  	/* The spell checker needs the screen, so exit from curses mode. */
+***************
+*** 2188,2197 ****
+  
+  	free(arguments[0]);
+  
+! 	/* When the temporary file wasn't touched, say so and leave. */
+! 	if (timestamp_sec > 0 && stat(tempfile_name, &fileinfo) == 0 &&
+! 					(long)fileinfo.st_mtim.tv_sec == timestamp_sec &&
+! 					(long)fileinfo.st_mtim.tv_nsec == timestamp_nsec) {
+  		statusline(REMARK, _("Nothing changed"));
+  		return;
+  	}
+--- 2189,2202 ----
+  
+  	free(arguments[0]);
+  
+! 	/* When the temporary file wasn't touched, say so and leave.
+! 	 * Where a file's time is in whole seconds (the nanoseconds are then 0),
+! 	 * an unchanged time does not show that: a program that rewrote the file
+! 	 * within the same second leaves the same time. The file is read then. */
+! 	if (timestamp_sec > 0 && timestamp_nsec != 0 &&
+! 					stat(tempfile_name, &fileinfo) == 0 &&
+! 					(long)get_stat_mtime(&fileinfo).tv_sec == timestamp_sec &&
+! 					get_stat_mtime_ns(&fileinfo) == timestamp_nsec) {
+  		statusline(REMARK, _("Nothing changed"));
+  		return;
+  	}

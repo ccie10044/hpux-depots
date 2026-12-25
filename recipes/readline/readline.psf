@@ -1,0 +1,23 @@
+product
+tag readline
+revision 8.3
+title GNU readline
+description GNU readline 8.3 with patches 1 to 6, libreadline.a and libhistory.a with their headers, built on HP-UX 11.11 with GCC 9.5.0. Installs under /opt/readline.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/readline
+is_locatable false
+fileset
+tag RUN
+revision 8.3
+title GNU readline library
+configure /build/src/readline.configure
+unconfigure /build/src/readline.unconfigure
+directory /build/pkg/readline-8.3/opt/readline = /opt/readline
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

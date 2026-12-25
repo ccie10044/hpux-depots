@@ -1,0 +1,13 @@
+*** src/builtin.c.orig
+--- src/builtin.c
+***************
+*** 38,43 ****
+--- 38,45 ----
+  #include "jv_dtoa_tsd.h"
+  #include "jv_private.h"
+  #include "util.h"
++ /* HP-UX 11.11: timegm() and strptime(); see the file. */
++ #include "hpux-time.c"
+  
+  
+  #define BINOP(name) \

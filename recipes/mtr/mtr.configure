@@ -21,5 +21,7 @@ link_one() {
 }
 
 link_one "$PREFIX/sbin/mtr" "/usr/local/bin/mtr"
+# mtr looks for its helper in PATH and beside the name it was started by.
+link_one "$PREFIX/sbin/mtr-packet" "/usr/local/bin/mtr-packet"
 link_one "$PREFIX/share/man/man8/mtr.8" "/usr/local/man/man8/mtr.8"
 exit 0

@@ -1,0 +1,23 @@
+product
+tag iperf3
+revision 3.22.2
+title iperf3
+description iperf 3.22.2 built on HP-UX 11.11 with GCC 9.5.0. Installs under /opt/iperf3.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/iperf3
+is_locatable false
+fileset
+tag RUN
+revision 3.22.2
+title iperf3 runtime
+configure /build/src/iperf3.configure
+unconfigure /build/src/iperf3.unconfigure
+directory /build/pkg/iperf3-3.22.2/opt/iperf3 = /opt/iperf3
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

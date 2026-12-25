@@ -1,0 +1,24 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/unzip
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in
+      "$PREFIX"/*) rm -f "$dst" ;;
+    esac
+  fi
+}
+
+unlink_one "/usr/local/bin/unzip"
+unlink_one "/usr/local/bin/zipinfo"
+unlink_one "/usr/local/bin/funzip"
+unlink_one "/usr/local/bin/unzipsfx"
+unlink_one "/usr/local/bin/zipgrep"
+unlink_one "/usr/local/man/man1/unzip.1"
+unlink_one "/usr/local/man/man1/zipinfo.1"
+unlink_one "/usr/local/man/man1/funzip.1"
+unlink_one "/usr/local/man/man1/unzipsfx.1"
+unlink_one "/usr/local/man/man1/zipgrep.1"
+exit 0

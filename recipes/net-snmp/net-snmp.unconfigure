@@ -1,0 +1,39 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/net-snmp
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in
+      "$PREFIX"/*) rm -f "$dst" ;;
+    esac
+  fi
+}
+
+unlink_one "/usr/local/bin/snmpget"
+unlink_one "/usr/local/bin/snmpgetnext"
+unlink_one "/usr/local/bin/snmpwalk"
+unlink_one "/usr/local/bin/snmpbulkwalk"
+unlink_one "/usr/local/bin/snmpset"
+unlink_one "/usr/local/bin/snmptable"
+unlink_one "/usr/local/bin/snmptranslate"
+unlink_one "/usr/local/bin/snmptrap"
+unlink_one "/usr/local/bin/snmpinform"
+unlink_one "/usr/local/bin/snmptrapd"
+unlink_one "/usr/local/man/man1/snmpget.1"
+unlink_one "/usr/local/man/man1/snmpgetnext.1"
+unlink_one "/usr/local/man/man1/snmpwalk.1"
+unlink_one "/usr/local/man/man1/snmpbulkwalk.1"
+unlink_one "/usr/local/man/man1/snmpset.1"
+unlink_one "/usr/local/man/man1/snmptable.1"
+unlink_one "/usr/local/man/man1/snmptranslate.1"
+unlink_one "/usr/local/man/man1/snmptrap.1"
+unlink_one "/usr/local/man/man1/snmpinform.1"
+unlink_one "/usr/local/man/man1/snmpcmd.1"
+unlink_one "/usr/local/man/man5/snmp.conf.5"
+unlink_one "/usr/local/man/man5/snmp_config.5"
+unlink_one "/usr/local/man/man5/snmptrapd.conf.5"
+unlink_one "/usr/local/man/man5/variables.5"
+unlink_one "/usr/local/man/man8/snmptrapd.8"
+exit 0

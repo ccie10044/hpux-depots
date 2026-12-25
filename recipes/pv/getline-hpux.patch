@@ -1,0 +1,52 @@
+*** src/main/options.c.orig
+--- src/main/options.c
+***************
+*** 39,44 ****
+--- 39,85 ----
+  #include <math.h>
+  #endif
+  
++ #if defined(__hpux)
++ /*
++  * getline() for HP-UX 11.11, whose libc has none: read one line, with its
++  * newline, into a buffer that grows.  Returns the number of characters, or
++  * -1 at the end of the input and on an error.
++  */
++ static ssize_t getline(char **lineptr, size_t *n, FILE *fptr)
++ {
++ 	size_t len = 0;
++ 	int c;
++ 
++ 	if (NULL == lineptr || NULL == n || NULL == fptr) {
++ 		errno = EINVAL;
++ 		return -1;
++ 	}
++ 	if (NULL == *lineptr || 0 == *n) {
++ 		char *first = realloc(*lineptr, 128);
++ 		if (NULL == first)
++ 			return -1;
++ 		*lineptr = first;
++ 		*n = 128;
++ 	}
++ 	while (EOF != (c = getc(fptr))) {
++ 		if (len + 2 > *n) {
++ 			char *bigger = realloc(*lineptr, 2 * *n);
++ 			if (NULL == bigger)
++ 				return -1;
++ 			*lineptr = bigger;
++ 			*n = 2 * *n;
++ 		}
++ 		(*lineptr)[len++] = (char) c;
++ 		if ('\n' == c)
++ 			break;
++ 	}
++ 	if (0 == len)
++ 		return -1;
++ 	(*lineptr)[len] = '\0';
++ 	return (ssize_t) len;
++ }
++ #endif
++ 
+  
+  void display_help(void);
+  void display_version(void);

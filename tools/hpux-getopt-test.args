@@ -1,0 +1,55 @@
+
+-u
+-p 5201
+-p5201
+-uD1 -p 80
+-ub 10M
+-ub10M
+--port 5201
+--port=5201
+--port=
+--udp --bidir
+--bidir=x
+--udp=1
+--port
+-p
+--nosuch
+--nosuch=1
+-x
+-ux -p 1
+-:
+--debug
+--debug=3
+--debug 3
+-d
+-d3
+-d 3
+-ud3
+--timestamps
+--timestamps=%H:%M
+--pre
+--pref
+--pr
+--po 80
+--po=80
+--b
+--bi
+--same
+--flagopt
+--flagopt --udp
+-- -u
+-u -- -p
+-u file -p 1
+file -u
+-
+-u - -p 1
+--bind-dev eth0 -c host
+-c host --bind-dev=eth0 -V
+-1V
+--help -h
+-h --help extra
+-uu -V -V
+-f k -fm --format=g --fo m
+--client
+-pb
+-up

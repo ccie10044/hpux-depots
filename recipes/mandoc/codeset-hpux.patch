@@ -1,0 +1,20 @@
+*** term_ascii.c.orig
+--- term_ascii.c
+***************
+*** 109,115 ****
+  		 */
+  
+  		if (v != NULL &&
+! 		    strcmp(nl_langinfo(CODESET), "UTF-8") != 0)
+  			v = setlocale(LC_CTYPE, "C");
+  
+  		if (v != NULL && MB_CUR_MAX > 1) {
+--- 109,116 ----
+  		 */
+  
+  		if (v != NULL &&
+! 		    strcmp(nl_langinfo(CODESET), "UTF-8") != 0 &&
+! 		    strcmp(nl_langinfo(CODESET), "utf8") != 0)
+  			v = setlocale(LC_CTYPE, "C");
+  
+  		if (v != NULL && MB_CUR_MAX > 1) {

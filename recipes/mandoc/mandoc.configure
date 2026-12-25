@@ -1,0 +1,46 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/mandoc
+link_one() {
+  src="$1"
+  dst="$2"
+  [ -e "$src" ] || return 0
+  dstdir=$(dirname "$dst")
+  [ -d "$dstdir" ] || mkdir -p "$dstdir"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    [ "$cur" = "$src" ] && return 0
+    echo "ERROR: collision at $dst -> $cur (wanted $src)" >&2
+    return 1
+  elif [ -e "$dst" ]; then
+    echo "ERROR: collision at $dst (exists and is not a symlink)" >&2
+    return 1
+  fi
+  ln -s "$src" "$dst"
+}
+
+# HP's man, apropos, whatis, catman and soelim stay HP's. The programs of this
+# depot are mman, mapropos, mwhatis, mandocdb and msoelim.
+link_one "$PREFIX/bin/mandoc" "/usr/local/bin/mandoc"
+link_one "$PREFIX/bin/demandoc" "/usr/local/bin/demandoc"
+link_one "$PREFIX/bin/mman" "/usr/local/bin/mman"
+link_one "$PREFIX/bin/mapropos" "/usr/local/bin/mapropos"
+link_one "$PREFIX/bin/mwhatis" "/usr/local/bin/mwhatis"
+link_one "$PREFIX/bin/mandocdb" "/usr/local/bin/mandocdb"
+link_one "$PREFIX/bin/msoelim" "/usr/local/bin/msoelim"
+link_one "$PREFIX/share/man/man1/mandoc.1" "/usr/local/man/man1/mandoc.1"
+link_one "$PREFIX/share/man/man1/demandoc.1" "/usr/local/man/man1/demandoc.1"
+link_one "$PREFIX/share/man/man1/mman.1" "/usr/local/man/man1/mman.1"
+link_one "$PREFIX/share/man/man1/mapropos.1" "/usr/local/man/man1/mapropos.1"
+link_one "$PREFIX/share/man/man1/mwhatis.1" "/usr/local/man/man1/mwhatis.1"
+link_one "$PREFIX/share/man/man1/msoelim.1" "/usr/local/man/man1/msoelim.1"
+link_one "$PREFIX/share/man/man5/mandoc.conf.5" "/usr/local/man/man5/mandoc.conf.5"
+link_one "$PREFIX/share/man/man5/mandoc.db.5" "/usr/local/man/man5/mandoc.db.5"
+link_one "$PREFIX/share/man/man7/mandoc_char.7" "/usr/local/man/man7/mandoc_char.7"
+link_one "$PREFIX/share/man/man7/mandoc_eqn.7" "/usr/local/man/man7/mandoc_eqn.7"
+link_one "$PREFIX/share/man/man7/mandoc_man.7" "/usr/local/man/man7/mandoc_man.7"
+link_one "$PREFIX/share/man/man7/mandoc_mdoc.7" "/usr/local/man/man7/mandoc_mdoc.7"
+link_one "$PREFIX/share/man/man7/mandoc_roff.7" "/usr/local/man/man7/mandoc_roff.7"
+link_one "$PREFIX/share/man/man7/mandoc_tbl.7" "/usr/local/man/man7/mandoc_tbl.7"
+link_one "$PREFIX/share/man/man8/mandocdb.8" "/usr/local/man/man8/mandocdb.8"
+exit 0

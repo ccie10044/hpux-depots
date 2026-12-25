@@ -1,0 +1,26 @@
+*** extract.c.debian
+--- extract.c
+***************
+*** 519,526 ****
+            LoadFarString(NotEnoughMemCover)));
+          return PK_MEM;
+      }
+      if ((G.extra_bytes != 0 &&
+!          cover_add((cover_t *)G.cover, 0, G.extra_bytes) != 0) ||
+          (G.ecrec.have_ecr64 &&
+           cover_add((cover_t *)G.cover, G.ecrec.ec64_start,
+                     G.ecrec.ec64_end) != 0) ||
+--- 519,531 ----
+            LoadFarString(NotEnoughMemCover)));
+          return PK_MEM;
+      }
++     /* (bound_t)0, not 0: cover_add() has an old-style definition and so no
++        prototype, and a plain 0 is passed as an int. Where int is 32 bits and
++        bound_t is 64, cover_add() then reads a begin that is not 0, and every
++        archive with bytes in front of it, a self-extractor for one, is
++        refused as overlapped. */
+      if ((G.extra_bytes != 0 &&
+!          cover_add((cover_t *)G.cover, (bound_t)0, G.extra_bytes) != 0) ||
+          (G.ecrec.have_ecr64 &&
+           cover_add((cover_t *)G.cover, G.ecrec.ec64_start,
+                     G.ecrec.ec64_end) != 0) ||

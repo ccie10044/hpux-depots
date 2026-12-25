@@ -1,0 +1,23 @@
+product
+tag findutils
+revision 4.11.0
+title findutils
+description GNU findutils 4.11.0 built on HP-UX 11.11 with GCC 9.5.0. Installs under /opt/findutils.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/findutils
+is_locatable false
+fileset
+tag RUN
+revision 4.11.0
+title findutils runtime
+configure /build/src/findutils.configure
+unconfigure /build/src/findutils.unconfigure
+directory /build/pkg/findutils-4.11.0/opt/findutils = /opt/findutils
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

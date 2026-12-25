@@ -1,0 +1,32 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/vim
+link_one() {
+  src="$1"
+  dst="$2"
+  [ -e "$src" ] || return 0
+  dstdir=$(dirname "$dst")
+  [ -d "$dstdir" ] || mkdir -p "$dstdir"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    [ "$cur" = "$src" ] && return 0
+    echo "ERROR: collision at $dst -> $cur (wanted $src)" >&2
+    return 1
+  elif [ -e "$dst" ]; then
+    echo "ERROR: collision at $dst (exists and is not a symlink)" >&2
+    return 1
+  fi
+  ln -s "$src" "$dst"
+}
+
+# vi, ex and view stay HP's: no link is made for them. /opt/vim/bin holds ex,
+# view, rvim and rview for whoever puts that directory on PATH.
+link_one "$PREFIX/bin/vim" "/usr/local/bin/vim"
+link_one "$PREFIX/bin/vimdiff" "/usr/local/bin/vimdiff"
+link_one "$PREFIX/bin/vimtutor" "/usr/local/bin/vimtutor"
+link_one "$PREFIX/bin/xxd" "/usr/local/bin/xxd"
+link_one "$PREFIX/share/man/man1/vim.1" "/usr/local/man/man1/vim.1"
+link_one "$PREFIX/share/man/man1/vimdiff.1" "/usr/local/man/man1/vimdiff.1"
+link_one "$PREFIX/share/man/man1/vimtutor.1" "/usr/local/man/man1/vimtutor.1"
+link_one "$PREFIX/share/man/man1/xxd.1" "/usr/local/man/man1/xxd.1"
+exit 0

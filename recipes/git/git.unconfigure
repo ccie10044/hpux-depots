@@ -1,0 +1,23 @@
+#!/usr/bin/sh
+# SD-UX unconfigure script for git
+set -e
+PREFIX=/opt/git
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in
+      "$PREFIX"/*) rm -f "$dst" ;;
+    esac
+  fi
+}
+
+unlink_one "/usr/local/bin/git"
+unlink_one "/usr/local/bin/scalar"
+unlink_one "/usr/local/bin/git-upload-pack"
+unlink_one "/usr/local/bin/git-receive-pack"
+unlink_one "/usr/local/bin/git-upload-archive"
+unlink_one "/usr/local/bin/git-shell"
+unlink_one "/usr/local/man/man1/git.1"
+unlink_one "/usr/local/man/man1/scalar.1"
+exit 0

@@ -1,0 +1,820 @@
+#!/opt/perl/bin/perl
+# llmc: ask an OpenAI-compatible LLM gateway from HP-UX 11.11, and have it read
+# a long log so that only a short digest comes back.
+#
+#   llmc ask [-m MODEL] [-s SYSTEM] [-t TOKENS] [-v] WORDS...
+#        Without WORDS the question is read from standard input. With WORDS
+#        standard input is not read: under ssh it may never end. To ask about
+#        a file or about the output of a command, use digest -q.
+#   llmc digest [-q QUESTION] [-n LINES] [-m MODEL] [-t TOKENS] [-v] [FILE...]
+#        Reads the files, or standard input. Without -q the question is what
+#        failed, and the answer has at most 15 lines; -n sets another number.
+#        -v reports the model, the requests, and the size in and out. An input
+#        longer than the model's
+#        context is cut into parts on line ends; each part is read for the
+#        question, and the notes are merged into one answer. A line of the
+#        answer that the input holds is printed from the input, whole, with
+#        "| " in front. The other lines are the model's own words: their names
+#        and numbers are looked for in the input, and the last line names each
+#        one that is not there. A log line without "| " was not in the log.
+#   llmc models
+#        The models the gateway serves now, and the one a call would use.
+#
+# Configuration is "key = value" lines in $LLMC_CONF or /opt/llmc/etc/llmc.conf:
+#   base_url      https://gateway.example/v1 (required)
+#   model         the model to ask; without one, the gateway's chat model
+#   api_key       sent as a bearer token; leave out for a gateway without keys
+#   key_file      a curl config file that holds the key, in place of api_key:
+#                 one line, header = "Authorization: Bearer ..."; mode 600
+#   context       the model's context in tokens, when the gateway does not say
+#                 and it is not 32768
+#   cacert        CA file for curl; /opt/openssl/ssl/cert.pem when it is there
+#   curl          path of curl; /opt/curl/bin/curl when it is there
+#   max_tokens    longest answer, 700
+#   timeout       seconds for one request, 300
+#   max_input_kb  largest input for digest, 4096
+# LLMC_BASE_URL, LLMC_MODEL, LLMC_API_KEY, LLMC_KEY_FILE and LLMC_CACERT
+# override the file. A second gateway or key is a second file, named in LLMC_CONF.
+#
+# curl makes the HTTPS calls. perl needs only its core modules.
+# Requests go out one at a time. A 429 is waited out as its Retry-After header
+# says, or 60 s without one, up to 300 s and 6 times; those waits do not count
+# against the 3 tries that a 5xx answer or a network error gets.
+# A model that the gateway no longer lists is replaced by another chat model
+# of the same size or the next larger one, and the change is reported.
+use strict;
+use warnings;
+use Digest::MD5 ();
+use Encode ();
+use File::Temp ();
+use Getopt::Long ();
+use JSON::PP ();
+use POSIX ();
+use Time::HiRes ();
+use Time::Local ();
+
+my $VERSION = '1.0';
+my $ME      = 'llmc';
+my %C       = (
+    base_url => '', model => '', api_key => '', key_file => '', cacert => '', curl => '',
+    max_tokens => 700, timeout => 300, max_input_kb => 4096, context => 0,
+);
+my $VERBOSE = 0;
+my $JSON    = JSON::PP->new->utf8;
+my $TMP;         # private directory for request and response files
+my %INFO;        # model id => { kind, params, ctx, ready } from the pool page
+my $IDS;         # the model ids of this run, once fetched
+my $MODEL;       # the model in use, once chosen
+my %STAT = (calls => 0, prompt => 0, completion => 0);
+
+# Waits and tries. The environment can shorten them for a test.
+my $MAX_429  = envnum('LLMC_429_RETRIES', 6);
+my $MAX_ERR  = envnum('LLMC_ERR_RETRIES', 3);
+my $WAIT_429 = envnum('LLMC_429_WAIT',    60);
+my $CAP_429  = envnum('LLMC_429_CAP',     300);
+my $TTL      = 120;    # seconds a model list is kept
+
+$SIG{INT} = $SIG{TERM} = $SIG{HUP} = $SIG{PIPE} = sub { exit 130 };
+
+# The directory holds five files at most, and they are removed by name.
+my $PID = $$;
+END {
+    if (defined $TMP && $$ == $PID) {
+        my $status = $?;
+        unlink map { "$TMP/$_" } qw(h o e k b);
+        rmdir $TMP;
+        $? = $status;
+    }
+}
+
+sub envnum {
+    my ($name, $default) = @_;
+    my $v = $ENV{$name};
+    return defined $v && $v =~ /^\d+(?:\.\d+)?$/ ? $v + 0 : $default;
+}
+
+sub note { print STDERR "$ME: @_\n" }
+sub fail { note(@_); exit 1 }
+
+sub usage {
+    print STDERR <<"EOF";
+usage: $ME ask [-m MODEL] [-s SYSTEM] [-t TOKENS] [-v] WORDS...
+       $ME digest [-q QUESTION] [-n LINES] [-m MODEL] [-t TOKENS] [-v] [FILE...]
+       $ME models
+EOF
+    exit 2;
+}
+
+sub load_conf {
+    my $f = defined $ENV{LLMC_CONF} ? $ENV{LLMC_CONF} : '/opt/llmc/etc/llmc.conf';
+    if (open my $h, '<', $f) {
+        while (my $l = <$h>) {
+            next if $l =~ /^\s*(?:#|$)/;
+            chomp $l;
+            if ($l =~ /^\s*([a-z_]+)\s*=\s*(.*?)\s*$/ && exists $C{$1}) { $C{$1} = $2 }
+            else { fail("$f: cannot read the line: $l") }
+        }
+        close $h;
+        note("$f holds a key and others can read it; chmod 600 $f")
+            if $C{api_key} ne '' && ((stat $f)[2] & 077);
+    }
+    elsif (defined $ENV{LLMC_CONF}) { fail("cannot open $f: $!") }
+    for my $k (qw(base_url model api_key key_file cacert)) {
+        my $e = $ENV{ 'LLMC_' . uc $k };
+        $C{$k} = $e if defined $e && $e ne '';
+    }
+    $C{base_url} =~ s{/+$}{};
+    fail("no base_url: set it in $f or in LLMC_BASE_URL") if $C{base_url} eq '';
+    for my $k (qw(max_tokens timeout max_input_kb context)) {
+        fail("$k must be a number, not '$C{$k}'") if $C{$k} !~ /^\d+$/;
+    }
+    fail("cannot read the key_file $C{key_file}") if $C{key_file} ne '' && !-r $C{key_file};
+    $C{curl} = -x '/opt/curl/bin/curl' ? '/opt/curl/bin/curl' : 'curl' if $C{curl} eq '';
+    # The curl depot has no CA file of its own; this is where OpenSSL keeps one.
+    $C{cacert} = '/opt/openssl/ssl/cert.pem' if $C{cacert} eq '' && -f '/opt/openssl/ssl/cert.pem';
+}
+
+# One HTTP request through curl. Returns curl's exit status, the HTTP status,
+# the headers of the last response, the body, and what curl wrote to stderr.
+sub http {
+    my ($url, $body, $maxtime) = @_;
+    $STAT{calls}++;
+    $TMP ||= File::Temp::tempdir('llmc.XXXXXXXX',
+        DIR => (defined $ENV{TMPDIR} && -d $ENV{TMPDIR} ? $ENV{TMPDIR} : '/var/tmp'));
+    my ($hf, $of, $ef) = ("$TMP/h", "$TMP/o", "$TMP/e");
+    my @a = (
+        '-q',    # first, so that curl does not read a .curlrc
+        '--silent', '--show-error', '--max-time', $maxtime || $C{timeout}, '--connect-timeout', 20,
+        '--output', $of, '--dump-header', $hf, '--write-out', '%{http_code}',
+        '--header', "User-Agent: llmc/$VERSION", '--header', 'Expect:',
+    );
+    push @a, '--cacert', $C{cacert} if $C{cacert} ne '';
+    # curl reads the key file itself; llmc never holds that key.
+    push @a, '--config', $C{key_file} if $C{key_file} ne '';
+    if ($C{api_key} ne '') {
+        # The key goes to curl in a file, so that ps does not show it.
+        my $kf = "$TMP/k";
+        if (!-e $kf) {
+            open my $k, '>', $kf or fail("cannot write $kf: $!");
+            print $k "Authorization: Bearer $C{api_key}\n";
+            close $k or fail("cannot write $kf: $!");
+        }
+        push @a, '--header', '@' . $kf;
+    }
+    if (defined $body) {
+        my $bf = "$TMP/b";
+        open my $b, '>', $bf or fail("cannot write $bf: $!");
+        binmode $b;
+        print $b $body;
+        close $b or fail("cannot write $bf: $!");
+        push @a, '--header', 'Content-Type: application/json', '--data-binary', '@' . $bf;
+    }
+    unlink $hf, $of, $ef;
+    my $pid = open(my $p, '-|');
+    fail("cannot start curl: $!") unless defined $pid;
+    if (!$pid) {
+        open STDERR, '>', $ef;
+        exec { $C{curl} } $C{curl}, @a, $url or POSIX::_exit(127);
+    }
+    my $code = do { local $/; <$p> };
+    close $p;
+    my $cx = $? >> 8;
+    my %h;
+    if (open my $fh, '<', $hf) {
+        while (my $l = <$fh>) {
+            $l =~ s/\r?\n$//;
+            if ($l =~ m{^HTTP/}) { %h = (); next }
+            $h{ lc $1 } = $2 if $l =~ /^([^:\s]+):\s*(.*)$/;
+        }
+        close $fh;
+    }
+    my $slurp = sub {
+        my ($f) = @_;
+        open my $fh, '<', $f or return '';
+        binmode $fh;
+        local $/;
+        my $s = <$fh>;
+        close $fh;
+        return defined $s ? $s : '';
+    };
+    my $err = $slurp->($ef);
+    $err =~ s/\s+$//;
+    return ($cx, (defined $code && $code =~ /^(\d{3})$/ ? $1 + 0 : 0), \%h, $slurp->($of), $err);
+}
+
+# Seconds to wait, from a Retry-After header: a number, or an HTTP date.
+sub retry_after {
+    my ($v) = @_;
+    return undef unless defined $v;
+    $v =~ s/^\s+|\s+$//g;
+    return $v + 0 if $v =~ /^\d+(?:\.\d+)?$/;
+    my %mon = (Jan => 0, Feb => 1, Mar => 2, Apr => 3, May => 4, Jun => 5,
+               Jul => 6, Aug => 7, Sep => 8, Oct => 9, Nov => 10, Dec => 11);
+    if ($v =~ /^\w{3}, (\d{2}) (\w{3}) (\d{4}) (\d{2}):(\d{2}):(\d{2}) GMT$/ && exists $mon{$2}) {
+        my $t = eval { Time::Local::timegm($6, $5, $4, $1, $mon{$2}, $3) };
+        return undef unless defined $t;
+        my $d = $t - time;
+        return $d > 0 ? $d : 0;
+    }
+    return undef;
+}
+
+# One request with both kinds of retry. Returns the HTTP status, headers, body.
+sub call {
+    my ($url, $body) = @_;
+    my ($n429, $nerr) = (0, 0);
+    while (1) {
+        my ($cx, $st, $h, $out, $err) = http($url, $body);
+        if ($cx == 0 && $st == 429) {
+            $n429++;
+            fail("the gateway still answers 429 after $MAX_429 waits") if $n429 > $MAX_429;
+            my $w = retry_after($h->{'retry-after'});
+            $w = $WAIT_429 unless defined $w;
+            $w += rand(2);
+            $w = $CAP_429 if $w > $CAP_429;
+            note(sprintf('429 from the gateway, waiting %.0f s (%d of %d)', $w, $n429, $MAX_429));
+            Time::HiRes::sleep($w);
+            next;
+        }
+        if ($cx == 60 || $cx == 77) {
+            fail("curl cannot verify the gateway's certificate: $err. Name a CA file as cacert");
+        }
+        fail("cannot run $C{curl}") if $cx == 127;
+        # A protocol curl does not have, or an address it cannot read.
+        fail($err ne '' ? $err : "curl exit $cx") if $cx >= 1 && $cx <= 3;
+        if ($cx != 0 || $st >= 500 || $st == 0) {
+            $nerr++;
+            my $what = $cx != 0 ? ($err ne '' ? $err : "curl exit $cx") : "HTTP $st";
+            fail($what . ($MAX_ERR ? ", after $MAX_ERR more tries" : '')) if $nerr > $MAX_ERR;
+            my $w = 2**$nerr + rand(1);
+            note(sprintf('%s; trying again in %.0f s (%d of %d)', $what, $w, $nerr, $MAX_ERR));
+            Time::HiRes::sleep($w);
+            next;
+        }
+        return ($st, $h, $out);
+    }
+}
+
+sub error_text {
+    my ($out) = @_;
+    my $d = eval { $JSON->decode($out) };
+    my ($msg, $type) = ('', '');
+    if (ref $d eq 'HASH') {
+        my $e = $d->{error};
+        if (ref $e eq 'HASH') {
+            $msg  = defined $e->{message} ? "$e->{message}" : '';
+            $type = defined $e->{type}    ? "$e->{type}"    : '';
+        }
+        elsif (defined $e && !ref $e)                         { $msg = "$e" }
+        elsif (defined $d->{detail}  && !ref $d->{detail})    { $msg = "$d->{detail}" }
+        elsif (defined $d->{message} && !ref $d->{message})   { $msg = "$d->{message}" }
+    }
+    $msg = $out if $msg eq '';
+    $msg =~ s/\s+/ /g;
+    return (substr($msg, 0, 400), $type);
+}
+
+# ---- models ---------------------------------------------------------------
+
+sub cache_file {
+    my $home = $ENV{HOME};
+    return undef unless defined $home && -d $home;
+    $home =~ s{/+$}{};
+    my $d = defined $ENV{LLMC_CACHE} ? $ENV{LLMC_CACHE} : "$home/.llmc";
+    mkdir $d, 0700 unless -e $d;
+    return undef unless -d $d && !-l $d && -o $d;
+    # One list for each gateway and key: a key sees its own models.
+    my $who = join("\0", $C{base_url}, $C{key_file}, $C{api_key});
+    return "$d/models-" . substr(Digest::MD5::md5_hex($who), 0, 12) . '.json';
+}
+
+# The model ids the gateway serves, at most $TTL seconds old unless $fresh.
+sub models_list {
+    my ($fresh) = @_;
+    return @$IDS if $IDS && !$fresh;
+    my $cf = cache_file();
+    if (!$fresh && defined $cf && open my $h, '<', $cf) {
+        my $d = eval { local $/; $JSON->decode(<$h>) };
+        close $h;
+        if (ref $d eq 'HASH' && ref $d->{ids} eq 'ARRAY' && time - ($d->{t} || 0) < $TTL) {
+            %INFO = %{ $d->{info} } if ref $d->{info} eq 'HASH';
+            $IDS = $d->{ids};
+            return @$IDS;
+        }
+    }
+    my ($st, undef, $out) = call("$C{base_url}/models");
+    if ($st != 200) {
+        my ($msg) = error_text($out);
+        fail("the gateway refused the key (HTTP $st): $msg") if $st == 401 || $st == 403;
+        fail("no model list from $C{base_url}/models: HTTP $st: $msg");
+    }
+    my $d = eval { $JSON->decode($out) };
+    fail("the model list from $C{base_url}/models is not what was expected")
+        unless ref $d eq 'HASH' && ref $d->{data} eq 'ARRAY';
+    my @ids = grep { defined && !ref } map { ref $_ eq 'HASH' ? $_->{id} : undef } @{ $d->{data} };
+    # A gateway may describe its workers on <origin>/pool.json: the size and
+    # context of a model whose name does not give them. No such page is fine.
+    %INFO = ();
+    (my $pool = $C{base_url}) =~ s{/v1$}{};
+    my ($cx, $pst, undef, $pout) = http("$pool/pool.json", undef, 20);
+    if ($cx == 0 && $pst == 200) {
+        my $p = eval { $JSON->decode($pout) };
+        if (ref $p eq 'HASH' && ref $p->{workers} eq 'HASH') {
+            for my $k (keys %{ $p->{workers} }) {
+                my $w = $p->{workers}{$k};
+                next unless ref $w eq 'HASH' && defined $w->{model} && !ref $w->{model};
+                $INFO{ $w->{model} } = {
+                    kind => $k,
+                    (map { ($_->[0] => $w->{ $_->[1] } + 0) }
+                        grep { defined $w->{ $_->[1] } && $w->{ $_->[1] } =~ /^\d+(?:\.\d+)?$/ }
+                        ([params => 'parameters'], [ctx => 'max_model_len'], [ready => 'ready'])),
+                };
+            }
+        }
+    }
+    if (defined $cf) {
+        my $t = "$cf.$$";
+        if (open my $h, '>', $t) {
+            print $h $JSON->encode({ t => time, ids => \@ids, info => \%INFO });
+            close $h;
+            rename $t, $cf or unlink $t;
+        }
+    }
+    $IDS = \@ids;
+    return @ids;
+}
+
+# Parameters in billions, from the pool page or from the name: 7b, 30b-a3b
+# (the total), 600m.
+sub params_of {
+    my ($id) = @_;
+    return $INFO{$id}{params} / 1e9 if $INFO{$id} && $INFO{$id}{params};
+    (my $n = $id) =~ s{^.*/}{};
+    if ($n =~ /(?<![A-Za-z0-9.])(\d+(?:\.\d+)?)([bBmM])(?![A-Za-z0-9])/) {
+        return lc $2 eq 'b' ? $1 + 0 : $1 / 1000;
+    }
+    return undef;
+}
+
+sub kind_of {
+    my ($id) = @_;
+    return $INFO{$id} && defined $INFO{$id}{kind} ? $INFO{$id}{kind} : '';
+}
+
+sub family {
+    my ($id) = @_;
+    (my $n = lc $id) =~ s{^.*/}{};
+    return $n =~ /^([a-z]+)/ ? $1 : $n;
+}
+
+# A model that takes a chat request: not an embedding, reranking, speech or
+# image model.
+sub is_chat {
+    my ($id) = @_;
+    return 0 if $id =~ /embed|bge|(?:^|[-_\/])e5|gte-|rerank|whisper|tts|speech|audio|clip|diffusion|sdxl|flux|guard/i;
+    return 0 if kind_of($id) =~ /embed|rerank|audio|speech/i;
+    return 1;
+}
+
+sub size_text {
+    my ($id) = @_;
+    my $p = params_of($id);
+    return defined $p ? sprintf('%gB', $p) : 'size unknown';
+}
+
+# The model to use in place of $want: the closest chat model that is at least
+# as large, one of the same family first, or else the largest.
+sub pick_model {
+    my ($want, @ids) = @_;
+    my @c = grep { is_chat($_) && !($INFO{$_} && defined $INFO{$_}{ready} && !$INFO{$_}{ready}) } @ids;
+    return undef unless @c;
+    my $ws = $want ne '' ? params_of($want) : undef;
+    my $wf = $want ne '' ? family($want)    : '';
+    my @known = grep { defined params_of($_) } @c;
+    if (defined $ws) {
+        my @ge = sort {
+                   params_of($a) <=> params_of($b)
+                || (family($b) eq $wf) <=> (family($a) eq $wf)
+                || $a cmp $b
+        } grep { params_of($_) >= $ws } @known;
+        return $ge[0] if @ge;
+    }
+    if (@known) {
+        my @by = sort { params_of($b) <=> params_of($a) || $a cmp $b } @known;
+        return $by[0];
+    }
+    return $c[0];
+}
+
+# The model for this run. $fresh asks the gateway again.
+sub choose_model {
+    my ($fresh) = @_;
+    my @ids  = models_list($fresh);
+    my $want = $C{model};
+    if ($want ne '') {
+        return $want if grep { $_ eq $want } @ids;
+        my $sel = pick_model($want, @ids);
+        fail("the gateway does not serve $want, and no other chat model: @ids") unless defined $sel;
+        note(sprintf('model %s (%s) is not served; using %s (%s)', $want, size_text($want), $sel, size_text($sel)));
+        return $sel;
+    }
+    # No model configured: the gateway's own chat model, or the largest.
+    for my $id (@ids) {
+        return $id if kind_of($id) eq 'chat' && is_chat($id)
+            && !(defined $INFO{$id}{ready} && !$INFO{$id}{ready});
+    }
+    my $sel = pick_model('', @ids);
+    fail("the gateway serves no chat model: @ids") unless defined $sel;
+    return $sel;
+}
+
+# ---- chat -----------------------------------------------------------------
+
+# Sends one chat request. Returns the answer and why it ended. Dies with a
+# hash that holds "ctx" when the request is longer than the model's context.
+sub chat {
+    my ($system, $user) = @_;
+    $MODEL = choose_model(0) unless defined $MODEL;
+    my $changed = 0;
+    while (1) {
+        my @m = (($system ne '' ? { role => 'system', content => $system } : ()),
+                 { role => 'user', content => $user });
+        my $body = $JSON->encode({
+            model => $MODEL, temperature => 0, max_tokens => $C{max_tokens} + 0, messages => \@m,
+        });
+        my ($st, undef, $out) = call("$C{base_url}/chat/completions", $body);
+        if ($st == 200) {
+            my $d = eval { $JSON->decode($out) };
+            my $ch = ref $d eq 'HASH' && ref $d->{choices} eq 'ARRAY' ? $d->{choices}[0] : undef;
+            fail('the answer from the gateway is not a chat completion')
+                unless ref $ch eq 'HASH' && ref $ch->{message} eq 'HASH';
+            my $u = ref $d->{usage} eq 'HASH' ? $d->{usage} : {};
+            $STAT{prompt}     += $u->{prompt_tokens}     || 0;
+            $STAT{completion} += $u->{completion_tokens} || 0;
+            my $text = $ch->{message}{content};
+            $text = '' unless defined $text && !ref $text;
+            # A reasoning model's notes, closed or cut off by max_tokens.
+            $text =~ s/<think>.*?(?:<\/think>|\z)//sg;
+            $text =~ s/^\s+|\s+$//g;
+            my $fin = defined $ch->{finish_reason} ? $ch->{finish_reason} : '';
+            $STAT{answers}++;
+            $STAT{cut}++ if $fin eq 'length';
+            # No text is no answer. It is never read as "nothing was found":
+            # a reasoning model that uses up max_tokens ends like this.
+            fail('the model returned no answer text'
+                . ($fin eq 'length' ? ": max_tokens ($C{max_tokens}) ran out before the answer; -t raises it, -m names another model" : ''))
+                if $text eq '';
+            return ($text, $fin);
+        }
+        my ($msg, $type) = error_text($out);
+        if (($st == 400 || $st == 413) && $msg =~ /context (?:length|window)|maximum context|ContextWindowExceeded/i) {
+            die { ctx => ($msg =~ /maximum context length is (\d+)/ ? $1 + 0 : undef) };
+        }
+        # A model that is gone: 404, or 400 that says so. LiteLLM answers 401
+        # with the type key_model_access_denied for a model it does not serve
+        # to the key. Any other 401 or 403 is the key, and stops here.
+        my $gone = $st == 404
+            || ($st == 400 && $msg =~ /model/i && $msg =~ /not found|does not exist|invalid model|unknown model|not available|unavailable/i)
+            || (($st == 401 || $st == 403) && $type eq 'key_model_access_denied');
+        fail("the gateway refused the key (HTTP $st): $msg") if ($st == 401 || $st == 403) && !$gone;
+        if ($gone && !$changed) {
+            # Only a new model list decides: the model has to be missing from it.
+            $changed = 1;
+            my $old = $MODEL;
+            my @ids = models_list(1);
+            if (!grep { $_ eq $old } @ids) {
+                my $sel = pick_model($old, @ids);
+                if (defined $sel) {
+                    note(sprintf('model %s (%s) is not served; using %s (%s)', $old, size_text($old), $sel, size_text($sel)));
+                    $MODEL = $sel;
+                    next;
+                }
+            }
+        }
+        fail("HTTP $st from the gateway: $msg");
+    }
+}
+
+# ---- text -----------------------------------------------------------------
+
+sub clean {
+    my ($bytes) = @_;
+    my $t = Encode::decode('UTF-8', $bytes, Encode::FB_DEFAULT);
+    $t =~ s/\e\[[0-9;?]*[A-Za-z]//g;    # colour and cursor sequences
+    $t =~ s/\r\n?/\n/g;
+    $t =~ s/[\x00-\x08\x0b\x0c\x0e-\x1f]/ /g;
+    $t =~ s/^(.{2000}).+$/$1 [line cut]/mg;
+    return $t;
+}
+
+# Characters of input for one request. A log has 2.6 characters or more to
+# the token; 2.4 leaves room.
+sub part_chars {
+    my $ctx = $INFO{$MODEL} && $INFO{$MODEL}{ctx} ? $INFO{$MODEL}{ctx} : $C{context} || 32768;
+    my $n = int(($ctx - $C{max_tokens} - 500) * 2.4);
+    return $n > 2000 ? $n : 2000;
+}
+
+# Cuts text into parts of at most $max characters, on line ends.
+sub split_text {
+    my ($text, $max) = @_;
+    my @parts;
+    my $cur = '';
+    for my $line (split /^/, $text) {
+        if (length($cur) + length($line) > $max && $cur ne '') {
+            push @parts, $cur;
+            $cur = '';
+        }
+        $cur .= $line;
+    }
+    push @parts, $cur if $cur ne '';
+    return @parts;
+}
+
+my $SYSTEM = 'You read build and test logs for an engineer. Answer only from the log text you are given. '
+    . 'To report an error, a failed test, a total or a result, copy the line of the log that says it, alone on a line '
+    . 'and exactly as it is written. Never write a log line that is not in the text. Do not use code fences. Be brief.';
+
+# Asks about one piece of text. A piece that is too long for the model is
+# halved, and the halves are asked one after the other.
+sub ask_part {
+    my ($make, $text) = @_;
+    my @out;
+    my @todo = ($text);
+    while (@todo) {
+        my $t = shift @todo;
+        my ($ans) = eval { chat($SYSTEM, $make->($t)) };
+        if (my $e = $@) {
+            die $e unless ref $e eq 'HASH' && exists $e->{ctx};
+            $INFO{$MODEL}{ctx} = $e->{ctx} if defined $e->{ctx};
+            fail('a single part of the input is too long for the model') if length($t) < 4000;
+            my $max = part_chars();
+            $max = int(length($t) / 2) + 1 if $max >= length($t);
+            unshift @todo, split_text($t, $max);
+            next;
+        }
+        push @out, $ans;
+    }
+    return @out;
+}
+
+sub digest {
+    my ($question, $lines, $text) = @_;
+    $MODEL = choose_model(0) unless defined $MODEL;
+    my @parts = split_text($text, part_chars());
+    my @notes;
+    if (@parts == 1) {
+        @notes = ask_part(sub { "Question: $question\n\nLog:\n<<<\n$_[0]\n>>>\nAnswer in at most $lines lines." }, $parts[0]);
+        return $notes[0] if @notes == 1;
+    }
+    else {
+        for my $p (@parts) {
+            push @notes, ask_part(sub {
+                "Question: $question\n\nThis is one part of a longer log. Copy the lines of this part that help to answer "
+                    . "the question, exactly as written, at most $lines lines. If no line helps, answer with the one word NONE."
+                    . "\n\n<<<\n$_[0]\n>>>";
+            }, $p);
+        }
+    }
+    @notes = grep { $_ !~ /^\W*NONE\W*$/i } @notes;
+    return undef unless @notes;    # every part was read, and none had a line for the question
+    return $notes[0] if @notes == 1;
+    # Merge the notes; when they are too long for one request, in groups.
+    while (1) {
+        my $i = 0;
+        my $all = join("\n\n", map { $i++; "[notes $i]\n$_" } @notes);
+        my @groups = split_text($all . "\n", part_chars());
+        my @merged;
+        for my $g (@groups) {
+            push @merged, ask_part(sub {
+                "Question: $question\n\nThese lines were copied from the parts of one log, in order. Write one answer from them "
+                    . "in at most $lines lines. Use only what they say, and copy the lines that answer the question exactly as written."
+                    . "\n\n<<<\n$_[0]\n>>>";
+            }, $g);
+        }
+        return $merged[0] if @merged == 1;
+        fail('the notes do not get shorter') if @merged >= @notes;
+        @notes = @merged;
+    }
+}
+
+# The line of the input that a line of the answer was copied from, or undef.
+# The words have to be there in that order, with nothing between them but
+# white space, "*" and "`", which a model drops or adds. They have to start
+# and end where a word of the input starts and ends, so that "FAIL: 1" is not
+# found in "XFAIL: 1", and they have to be half of the input's line or more,
+# so that "Error 1" alone is no line of the log.
+sub log_line {
+    my ($in, $core) = @_;
+    my @w = grep { length } split /[ *`]+/, $core;
+    return undef if length(join('', @w)) < 4;
+    my $re = ($w[0] =~ /^\w/ ? '(?<!\w)' : '') . join('[ *`]+', map { quotemeta } @w) . ($w[-1] =~ /\w$/ ? '(?!\w)' : '');
+    my $tries = 0;
+    while ($in =~ /$re/g) {
+        my ($from, $to) = ($-[0], $+[0]);
+        my $start = rindex($in, "\n", $from) + 1;
+        my $end   = index($in, "\n", $to);
+        $end = length($in) if $end < 0;
+        (my $whole = substr($in, $start, $end - $start)) =~ s/^ | $//g;
+        return $whole if 2 * ($to - $from) >= length($whole);
+        last if ++$tries >= 500;
+    }
+    return undef;
+}
+
+# The answer with "| " in front of each line that the input holds. Such a
+# line is printed from the input, whole, and not as the model wrote it: a
+# line with "| " is a line of the log whatever the model did. A line that
+# comes again is printed once, and at most $max different lines are printed.
+# Returns that text, the number of lines with "| ", the number of lines
+# printed, the number left out, and the other lines, which are the model's
+# own words.
+sub mark_lines {
+    my ($answer, $input, $max) = @_;
+    (my $in = $input) =~ s/[^\S\n]+/ /g;    # one space for any white space inside a line
+    my (@order, %seen, %is_log);
+    for my $line (split /\n/, $answer) {
+        next if $line =~ /^\s*```/ || $line !~ /\S/;    # a code fence, an empty line
+        (my $core = $line) =~ s/^\s*(?:[-+*]|\d+[.)])\s+//;    # a list mark
+        $core =~ s/\s+/ /g;
+        my $found = log_line($in, $core);
+        if (!defined $found && $core =~ /^[ "'`]+|[ "'`]+$/) {
+            (my $bare = $core) =~ s/^[ "'`]+|[ "'`]+$//g;    # quotes the model put around the line
+            $found = log_line($in, $bare);
+        }
+        $found = substr($found, 0, 300) . ' [cut]' if defined $found && length($found) > 300;
+        my $text = defined $found ? $found : $line;
+        push @order, $text unless $seen{$text}++;
+        $is_log{$text} = defined $found;
+    }
+    my $cut = @order > $max ? @order - $max : 0;
+    splice(@order, $max) if $cut;
+    my ($out, $own, $marked) = ('', '', 0);
+    for my $text (@order) {
+        if ($is_log{$text}) { $out .= "| $text\n"; $marked++ }
+        else                { $out .= "$text\n"; $own .= "$text\n" }
+    }
+    return ($out, $marked, scalar(@order), $cut, $own);
+}
+
+# The names and numbers in the model's own words, and which of them the input
+# does not hold. Looked for are: a string in backticks, whole, or else word by
+# word; a word with a digit, "_", "-", "." or "/" inside, which is how a test,
+# a file or a version is named; and a number of two digits or more. Plain
+# words are not looked for.
+sub check_answer {
+    my ($answer, $input) = @_;
+    (my $flat = $input) =~ s/\s+/ /g;
+    my (%seen, @items, @miss);
+    my $have = sub {
+        my ($s) = @_;
+        return $input =~ /(?<![0-9A-Za-z_.])\Q$s\E(?![0-9A-Za-z_])/ ? 1 : 0 if $s =~ /^\d+$/;
+        return index($input, $s) >= 0 ? 1 : 0;
+    };
+    my $trim = sub {
+        my ($w) = @_;
+        $w =~ s/^[^0-9A-Za-z\/]+//;
+        $w =~ s/[^0-9A-Za-z]+$//;
+        return $w;
+    };
+    (my $a = $answer) =~ s/```\w*/ /g;
+    $a =~ s/^\s*\d+[.)]\s//mg;    # the numbers of a numbered list
+    my $rest = '';
+    my $pos  = 0;
+    while ($a =~ /`([^`\n]{1,200})`/g) {
+        my $span = $1;
+        $rest .= substr($a, $pos, $-[0] - $pos) . ' ';
+        $pos = $+[0];
+        (my $f = $span) =~ s/\s+/ /g;
+        $f =~ s/^ | $//g;
+        next if length($f) < 3;
+        if (index($flat, $f) >= 0) { push @items, $f unless $seen{$f}++; next }
+        for my $w (grep { length >= 3 } map { $trim->($_) } split /[\s,;]+/, $span) {
+            next if $seen{$w}++;
+            push @items, $w;
+            push @miss, $w unless $have->($w);
+        }
+    }
+    $rest .= substr($a, $pos);
+    while ($rest =~ m{([0-9A-Za-z_./+-]+)}g) {
+        my $w = $trim->($1);
+        next unless $w =~ /^\d{2,}$/ || (length($w) >= 3 && $w =~ m{[0-9A-Za-z][0-9_./-]|\d});
+        next if $seen{$w}++;
+        push @items, $w;
+        push @miss, $w unless $have->($w);
+    }
+    return (scalar(@items), @miss);
+}
+
+sub read_input {
+    my (@files) = @_;
+    my $bytes = '';
+    my $max = $C{max_input_kb} * 1024;
+    for my $f (@files ? @files : ('-')) {
+        my $h;
+        if ($f eq '-') { $h = \*STDIN }
+        else           { open $h, '<', $f or fail("cannot open $f: $!") }
+        binmode $h;
+        $bytes .= "==> $f <==\n" if @files > 1;
+        while (read($h, my $buf, 65536)) {
+            $bytes .= $buf;
+            fail(sprintf('the input is longer than %d KB; cut it down first, with grep or tail, or raise max_input_kb', $C{max_input_kb}))
+                if length($bytes) > $max;
+        }
+        close $h unless $f eq '-';
+    }
+    return $bytes;
+}
+
+# ---- commands -------------------------------------------------------------
+
+# Reads the options, then the configuration; an option goes over the file.
+sub options {
+    my (%extra) = @_;
+    my %o;
+    Getopt::Long::Configure('bundling', 'require_order');
+    Getopt::Long::GetOptions('m=s' => \$o{m}, 't=i' => \$o{t}, 'v' => \$VERBOSE, %extra) or usage();
+    fail('-t needs a number above 0') if defined $o{t} && $o{t} < 1;
+    load_conf();
+    $C{model}      = $o{m} if defined $o{m};
+    $C{max_tokens} = $o{t} if defined $o{t};
+}
+
+sub stats {
+    my ($in, $out, $t0) = @_;
+    return unless $VERBOSE;
+    note(sprintf('model %s; requests %d; characters in %d, out %d; tokens in %d, out %d; %.0f s',
+        $MODEL, $STAT{calls}, $in, $out, $STAT{prompt}, $STAT{completion}, Time::HiRes::time() - $t0));
+}
+
+sub main {
+    my $cmd = shift @ARGV;
+    usage() unless defined $cmd;
+    if ($cmd eq '-V' || $cmd eq '--version') { print "llmc $VERSION\n"; return }
+    usage() unless $cmd =~ /^(?:ask|digest|models)$/;
+    binmode STDOUT, ':encoding(UTF-8)';
+    binmode STDERR, ':encoding(UTF-8)';
+    my $t0 = Time::HiRes::time();
+
+    if ($cmd eq 'models') {
+        usage() if @ARGV;
+        load_conf();
+        my @ids = models_list(1);
+        my $use = choose_model(0);
+        print "gateway $C{base_url}\n";
+        for my $id (@ids) {
+            printf "%s %-34s %-5s %-12s %s\n", ($id eq $use ? '*' : ' '), $id,
+                (is_chat($id) ? 'chat' : 'other'), size_text($id),
+                ($INFO{$id} && $INFO{$id}{ctx} ? "context $INFO{$id}{ctx}" : '');
+        }
+        return;
+    }
+
+    if ($cmd eq 'ask') {
+        my $system = '';
+        options('s=s' => \$system);
+        my $user = Encode::decode('UTF-8', join(' ', @ARGV), Encode::FB_DEFAULT);
+        $system = Encode::decode('UTF-8', $system, Encode::FB_DEFAULT);
+        $user = clean(read_input()) unless @ARGV;
+        usage() if $user !~ /\S/;
+        my ($ans, $fin) = eval { chat($system, $user) };
+        if (my $e = $@) {
+            die $e unless ref $e eq 'HASH' && exists $e->{ctx};
+            fail('the input is longer than the model reads at once' . (defined $e->{ctx} ? " ($e->{ctx} tokens)" : '') . '; use digest');
+        }
+        print "$ans\n";
+        note("the answer was cut at max_tokens ($C{max_tokens}); -t raises it") if $fin eq 'length';
+        stats(length($user), length($ans), $t0);
+        return;
+    }
+
+    # digest
+    my ($question, $lines) = ('', 15);
+    options('q=s' => \$question, 'n=i' => \$lines);
+    fail('-n needs a number above 0') if $lines < 1;
+    $question = Encode::decode('UTF-8', $question, Encode::FB_DEFAULT);
+    $question = 'What failed? Copy the line that names each failed test or step, the first error message of each, '
+        . 'and the lines with the totals. If nothing failed, say so in one line.' if $question !~ /\S/;
+    my $text = clean(read_input(@ARGV));
+    fail('the input is empty') if $text !~ /\S/;
+    my $ans = digest($question, $lines, $text);
+    # On standard output, because that is what the caller reads.
+    my $short = $STAT{cut} ? " Cut at max_tokens ($C{max_tokens}): $STAT{cut} of the model's $STAT{answers} answers, "
+        . 'so lines may be missing; -t raises it.' : '';
+    if (!defined $ans) {
+        print "[llmc: the model found no line of the input that answers the question.$short]\n";
+        stats(length($text), 0, $t0);
+        return;
+    }
+    my ($marked_text, $marked, $n, $cut, $own) = mark_lines($ans, $text, $lines);
+    print $marked_text;
+    print "[llmc: $cut more lines of the answer are not shown; -n shows more.]\n" if $cut;
+    my ($k, @miss) = check_answer($own, $text);
+    my $tail = $n == $marked ? '' : !$k ? ' The other lines are the model\'s words.'
+        : " The other lines are the model's words; of their names and numbers, $k were looked for and "
+          . (@miss ? scalar(@miss) . ' are NOT in the input: ' . join(', ', @miss) . '.' : 'all are in the input.');
+    print "[llmc: $marked of $n lines are lines of the input, printed from the input; they start with \"| \".$tail$short]\n";
+    stats(length($text), length($ans), $t0);
+}
+
+main();

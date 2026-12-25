@@ -1,0 +1,38 @@
+*** examples/ldns-keygen.c.orig
+--- examples/ldns-keygen.c
+***************
+*** 283,296 ****
+  
+  	if (!random) {
+  		random = fopen("/dev/random", "r");
+! 		if (!random) {
+! 			fprintf(stderr, "Cannot open random file %s: %s\n", optarg, strerror(errno));
+  			exit(EXIT_FAILURE);
+  		}
+  	}
+  
+! 	(void)ldns_init_random(random, (unsigned int) bits/8);
+! 	fclose(random);
+  
+  	/* create an rdf from the domain name */
+  	domain = ldns_dname_new_frm_str(argv[0]);
+--- 283,301 ----
+  
+  	if (!random) {
+  		random = fopen("/dev/random", "r");
+! 		/* HP-UX 11.11 has no /dev/random. OpenSSL seeds its generator
+! 		 * from the entropy daemon, and ldns_init_random() without a
+! 		 * file returns 0 when it has. */
+! 		if (!random && ldns_init_random(NULL, (unsigned int) bits/8) != 0) {
+! 			fprintf(stderr, "Cannot open /dev/random (%s), and OpenSSL has no seed: is prngd running?\n", strerror(errno));
+  			exit(EXIT_FAILURE);
+  		}
+  	}
+  
+! 	if (random) {
+! 		(void)ldns_init_random(random, (unsigned int) bits/8);
+! 		fclose(random);
+! 	}
+  
+  	/* create an rdf from the domain name */
+  	domain = ldns_dname_new_frm_str(argv[0]);

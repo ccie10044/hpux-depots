@@ -1,0 +1,25 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/zstd
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in
+      "$PREFIX"/*) rm -f "$dst" ;;
+    esac
+  fi
+}
+
+unlink_one "/usr/local/bin/zstd"
+unlink_one "/usr/local/bin/unzstd"
+unlink_one "/usr/local/bin/zstdcat"
+unlink_one "/usr/local/bin/zstdmt"
+unlink_one "/usr/local/bin/zstdgrep"
+unlink_one "/usr/local/bin/zstdless"
+unlink_one "/usr/local/man/man1/zstd.1"
+unlink_one "/usr/local/man/man1/unzstd.1"
+unlink_one "/usr/local/man/man1/zstdcat.1"
+unlink_one "/usr/local/man/man1/zstdgrep.1"
+unlink_one "/usr/local/man/man1/zstdless.1"
+exit 0

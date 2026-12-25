@@ -1,0 +1,22 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/dos2unix
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in
+      "$PREFIX"/*) rm -f "$dst" ;;
+    esac
+  fi
+}
+
+unlink_one "/usr/local/bin/dos2unix"
+unlink_one "/usr/local/bin/unix2dos"
+unlink_one "/usr/local/bin/mac2unix"
+unlink_one "/usr/local/bin/unix2mac"
+unlink_one "/usr/local/man/man1/dos2unix.1"
+unlink_one "/usr/local/man/man1/unix2dos.1"
+unlink_one "/usr/local/man/man1/mac2unix.1"
+unlink_one "/usr/local/man/man1/unix2mac.1"
+exit 0

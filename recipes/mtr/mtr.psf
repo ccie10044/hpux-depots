@@ -1,8 +1,8 @@
 product
 tag mtr
-revision 0.95
+revision 0.97
 title mtr
-description mtr 0.95 built on HP-UX 11.11 with gcc 4.6.1 against ncurses 6.5. Installs under /opt/mtr.
+description mtr 0.97 built on HP-UX 11.11 with gcc 4.6.1. Loads libncursesw.sl from /opt/ncurses. Installs under /opt/mtr.
 architecture HP-UX_B.11.11_32
 machine_type *
 os_name HP-UX
@@ -12,11 +12,11 @@ directory /opt/mtr
 is_locatable false
 fileset
 tag RUN
-revision 0.95
+revision 0.97
 title mtr runtime
 configure /build/src/mtr.configure
 unconfigure /build/src/mtr.unconfigure
-directory /build/pkg/mtr-0.95/opt/mtr = /opt/mtr
+directory /build/pkg/mtr-0.97/opt/mtr = /opt/mtr
 file_permissions -u 022 -o root -g sys
 file *
 end

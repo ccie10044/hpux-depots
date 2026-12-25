@@ -1,0 +1,28 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/readline
+link_one() {
+  src="$1"
+  dst="$2"
+  [ -e "$src" ] || return 0
+  dstdir=$(dirname "$dst")
+  [ -d "$dstdir" ] || mkdir -p "$dstdir"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    [ "$cur" = "$src" ] && return 0
+    echo "ERROR: collision at $dst -> $cur (wanted $src)" >&2
+    return 1
+  elif [ -e "$dst" ]; then
+    echo "ERROR: collision at $dst (exists and is not a symlink)" >&2
+    return 1
+  fi
+  ln -s "$src" "$dst"
+}
+
+# A library: there is no program to link into /usr/local/bin. A program is
+# compiled with -I/opt/readline/include and linked with
+# -L/opt/readline/lib -lreadline -ltermcap (libtermcap.a is HP's, in
+# /usr/lib). HP-UX 11.11 has no readline.3 and no history.3 of its own.
+link_one "$PREFIX/share/man/man3/readline.3" "/usr/local/man/man3/readline.3"
+link_one "$PREFIX/share/man/man3/history.3" "/usr/local/man/man3/history.3"
+exit 0

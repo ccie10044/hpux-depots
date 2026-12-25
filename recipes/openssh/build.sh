@@ -20,7 +20,10 @@ if [ ! -d /wrk/pa20_32-4.6.1/lib ]; then
   ln -s /usr/local/pa20_32/lib /wrk/pa20_32-4.6.1/lib
 fi
 mkdir -p /build/src /build/pkg /build/depots /build/log
-rm -rf "$SRC" "$STAGE"
+# A rerun starts from a clean tree. The old one is kept beside it.
+for d in "$SRC" "$STAGE" "$DEPOT"; do
+  [ ! -d "$d" ] || mv "$d" "$d.old.$$"
+done
 "$GTAR" -C /build/src -xzf /sd/xfer/src/openssh-${VER}.tar.gz
 cd "$SRC"
 
@@ -33,7 +36,12 @@ PATH="/usr/local/pa20_32/bin:/opt/perl/bin:/opt/gmake/bin:/usr/bin:/usr/sbin:/sb
 export PATH
 SHLIB_PATH="${SSLLIB}:${ZLIB}/lib${SHLIB_PATH:+:$SHLIB_PATH}"
 export SHLIB_PATH
-CC="$CC" CFLAGS="-O2" \
+# gcc 4.6.1 above -O0 turns a memcpy() from a byte pointer into a word load,
+# which is a bus error on PA-RISC when the pointer is odd. -fno-tree-sra
+# stops it. The check compiles that copy with this compiler and these flags.
+OPT="-O2 -fno-tree-sra"
+sh /sd/xfer/tools/cc-unaligned.sh "$CC" $OPT
+CC="$CC" CFLAGS="$OPT" \
   CPPFLAGS="-I${SSL}/include -I${ZLIB}/include" \
   LDFLAGS="-L${SSLLIB} -L${ZLIB}/lib -Wl,+b,${SSLLIB}:${ZLIB}/lib" \
   ./configure --prefix=/opt/openssh \
@@ -44,6 +52,7 @@ CC="$CC" CFLAGS="-O2" \
     --with-prngd-socket=/var/run/egd-pool \
     --without-pam \
     --disable-strip
+grep '^S\["CFLAGS"\]=.*-fno-tree-sra' config.status > /dev/null
 "$MAKE" -j1
 "$MAKE" install DESTDIR="$STAGE"
 mkdir -p "$STAGE/opt/openssh/var/empty"
@@ -56,7 +65,6 @@ for cs in openssh.configure openssh.unconfigure; do
   cp /sd/xfer/recipes/$cs /build/src/$cs
   chmod 755 /build/src/$cs
 done
-rm -rf "$DEPOT"
 /usr/sbin/swpackage -s "$PSF" @ "$DEPOT"
 /usr/sbin/swpackage -x media_type=tape -s "$DEPOT" \
   @ /build/depots/openssh-${VER}-hppa-11.11.depot

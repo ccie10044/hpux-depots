@@ -1,0 +1,31 @@
+# Copy this file to /opt/llmc/etc/llmc.conf and set base_url.
+# A line is "key = value". A line that starts with # is a comment.
+
+# The gateway's OpenAI-compatible address, up to and including /v1.
+base_url = https://gateway.example/v1
+
+# The model to ask. Without this line llmc asks the gateway's own chat model
+# when the gateway names one, or else the largest chat model that it lists.
+#model = Qwen/Qwen2.5-7B-Instruct
+
+# A key, for a gateway that wants one. Then: chmod 600 /opt/llmc/etc/llmc.conf
+#api_key =
+
+# Or a curl config file that holds the key, as a line such as
+#   header = "Authorization: Bearer ..."
+# llmc gives the file's name to curl with --config and does not read it.
+#key_file =
+
+# The model's context in tokens, when the gateway does not say and it is not
+# 32768. digest cuts a long input into parts that fit.
+#context = 32768
+
+# The CA file that curl checks the gateway's certificate with. Without this
+# line llmc uses /opt/openssl/ssl/cert.pem when that file is there.
+#cacert = /opt/openssl/ssl/cert.pem
+
+# The longest answer in tokens, the seconds one request may take, and the
+# largest input that digest accepts.
+#max_tokens = 700
+#timeout = 300
+#max_input_kb = 4096

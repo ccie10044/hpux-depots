@@ -1,0 +1,23 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/socat
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in
+      "$PREFIX"/*) rm -f "$dst" ;;
+    esac
+  fi
+}
+
+unlink_one "/usr/local/bin/socat"
+unlink_one "/usr/local/bin/socat1"
+unlink_one "/usr/local/bin/filan"
+unlink_one "/usr/local/bin/procan"
+unlink_one "/usr/local/bin/socat-chain.sh"
+unlink_one "/usr/local/bin/socat-mux.sh"
+unlink_one "/usr/local/bin/socat-broker.sh"
+unlink_one "/usr/local/man/man1/socat.1"
+unlink_one "/usr/local/man/man1/socat1.1"
+exit 0

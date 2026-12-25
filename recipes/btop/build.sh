@@ -117,9 +117,11 @@ $X --low-color 2> $T/stderr.txt
 echo \$? > $T/rc
 EOF
 (
-  unset TMUX
+  unset TMUX || true
   "$TMUXBIN" -L btop-check new-session -d -s check -x 132 -y 43 "sh $T/run.sh"
 )
+# HP's sh does not stop a "set -e" script when a ( ... ) ends with a failure.
+[ $? = 0 ]
 sleep 30
 "$TMUXBIN" -L btop-check capture-pane -p -t check > "$T/screen.txt"
 "$TMUXBIN" -L btop-check send-keys -t check q

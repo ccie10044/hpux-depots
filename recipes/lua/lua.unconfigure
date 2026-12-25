@@ -1,0 +1,18 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/lua
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in
+      "$PREFIX"/*) rm -f "$dst" ;;
+    esac
+  fi
+}
+
+unlink_one "/usr/local/bin/lua"
+unlink_one "/usr/local/bin/luac"
+unlink_one "/usr/local/man/man1/lua.1"
+unlink_one "/usr/local/man/man1/luac.1"
+exit 0

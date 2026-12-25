@@ -1,0 +1,103 @@
+*** xxhash.h.orig
+--- xxhash.h
+***************
+*** 3478,3488 ****
+--- 3478,3505 ----
+   * @{
+   */
+  /* #define rather that static const, to be used as initializers */
++ #if defined(__hppa) && !defined(__LP64__)
++ /* Variables the compiler has to load, not constants: GCC 9.5 for 32-bit
++  * PA-RISC takes about a minute to turn one 64-bit multiplication by one of
++  * these into shifts and additions, and this file has dozens of them after
++  * inlining. A multiplication by a variable is compiled at once. */
++ static volatile xxh_u64 XXH_prime64_1 = 0x9E3779B185EBCA87ULL;
++ static volatile xxh_u64 XXH_prime64_2 = 0xC2B2AE3D27D4EB4FULL;
++ static volatile xxh_u64 XXH_prime64_3 = 0x165667B19E3779F9ULL;
++ static volatile xxh_u64 XXH_prime64_4 = 0x85EBCA77C2B2AE63ULL;
++ static volatile xxh_u64 XXH_prime64_5 = 0x27D4EB2F165667C5ULL;
++ #define XXH_PRIME64_1  XXH_prime64_1
++ #define XXH_PRIME64_2  XXH_prime64_2
++ #define XXH_PRIME64_3  XXH_prime64_3
++ #define XXH_PRIME64_4  XXH_prime64_4
++ #define XXH_PRIME64_5  XXH_prime64_5
++ #else
+  #define XXH_PRIME64_1  0x9E3779B185EBCA87ULL  /*!< 0b1001111000110111011110011011000110000101111010111100101010000111 */
+  #define XXH_PRIME64_2  0xC2B2AE3D27D4EB4FULL  /*!< 0b1100001010110010101011100011110100100111110101001110101101001111 */
+  #define XXH_PRIME64_3  0x165667B19E3779F9ULL  /*!< 0b0001011001010110011001111011000110011110001101110111100111111001 */
+  #define XXH_PRIME64_4  0x85EBCA77C2B2AE63ULL  /*!< 0b1000010111101011110010100111011111000010101100101010111001100011 */
+  #define XXH_PRIME64_5  0x27D4EB2F165667C5ULL  /*!< 0b0010011111010100111010110010111100010110010101100110011111000101 */
++ #endif
+  
+  #ifdef XXH_OLD_NAMES
+  #  define PRIME64_1 XXH_PRIME64_1
+***************
+*** 4422,4429 ****
+--- 4439,4452 ----
+      0x45, 0xcb, 0x3a, 0x8f, 0x95, 0x16, 0x04, 0x28, 0xaf, 0xd7, 0xfb, 0xca, 0xbb, 0x4b, 0x40, 0x7e,
+  };
+  
++ #if defined(__hppa) && !defined(__LP64__)
++ /* volatile for the same reason as the 64-bit primes of XXH64 above. */
++ static volatile xxh_u64 PRIME_MX1 = 0x165667919E3779F9ULL;
++ static volatile xxh_u64 PRIME_MX2 = 0x9FB21C651E98DF25ULL;
++ #else
+  static const xxh_u64 PRIME_MX1 = 0x165667919E3779F9ULL;  /*!< 0b0001011001010110011001111001000110011110001101110111100111111001 */
+  static const xxh_u64 PRIME_MX2 = 0x9FB21C651E98DF25ULL;  /*!< 0b1001111110110010000111000110010100011110100110001101111100100101 */
++ #endif
+  
+  #ifdef XXH_OLD_NAMES
+  #  define kSecret XXH3_kSecret
+*** cli/xsum_sanity_check.c.orig
+--- cli/xsum_sanity_check.c
+***************
+*** 37,42 ****
+--- 37,50 ----
+  /* use #define to make them constant, required for initialization */
+  #define PRIME32 2654435761U
+  #define PRIME64 11400714785074694797ULL
++ #if defined(__hppa) && !defined(__LP64__)
++ /* GCC 9.5 for 32-bit PA-RISC takes minutes over a 64-bit multiplication by
++  * this constant. A variable is multiplied at once. */
++ static volatile XSUM_U64 XSUM_prime64 = PRIME64;
++ #  define PRIME64_MUL XSUM_prime64
++ #else
++ #  define PRIME64_MUL PRIME64
++ #endif
+  
+  /*
+   * Fills a test buffer with pseudorandom data.
+***************
+*** 52,58 ****
+  
+      for (i=0; i<len; i++) {
+          buffer[i] = (XSUM_U8)(byteGen>>56);
+!         byteGen *= PRIME64;
+      }
+  }
+  
+--- 60,66 ----
+  
+      for (i=0; i<len; i++) {
+          buffer[i] = (XSUM_U8)(byteGen>>56);
+!         byteGen *= PRIME64_MUL;
+      }
+  }
+  
+***************
+*** 334,340 ****
+  static XSUM_U32 XSUM_rand(void)
+  {
+      static XSUM_U64 seed = PRIME32;
+!     seed *= PRIME64;
+      return (XSUM_U32)(seed >> 40);
+  }
+  
+--- 342,348 ----
+  static XSUM_U32 XSUM_rand(void)
+  {
+      static XSUM_U64 seed = PRIME32;
+!     seed *= PRIME64_MUL;
+      return (XSUM_U32)(seed >> 40);
+  }
+  

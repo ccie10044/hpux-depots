@@ -1,0 +1,23 @@
+product
+tag sqlite
+revision 3.55.0
+title sqlite
+description The sqlite3 command-line program, 3.55.0, built on HP-UX 11.11 with GCC 9.5.0, with line editing from GNU readline 8.3. Installs under /opt/sqlite.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/sqlite
+is_locatable false
+fileset
+tag RUN
+revision 3.55.0
+title sqlite runtime
+configure /build/src/sqlite.configure
+unconfigure /build/src/sqlite.unconfigure
+directory /build/pkg/sqlite-3.55.0/opt/sqlite = /opt/sqlite
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

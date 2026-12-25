@@ -62,8 +62,14 @@ mv "$SRC/src/xz/hardware.c.new" "$SRC/src/xz/hardware.c"
 ' "$SRC/src/scripts/xzdiff.in" > "$SRC/src/scripts/xzdiff.in.new"
 mv "$SRC/src/scripts/xzdiff.in.new" "$SRC/src/scripts/xzdiff.in"
 cd "$SRC"
-CC="$CC" CFLAGS="-O2" \
+# gcc 4.6.1 above -O0 turns a memcpy() from a byte pointer into a word load,
+# which is a bus error on PA-RISC when the pointer is odd. -fno-tree-sra
+# stops it. The check compiles that copy with this compiler and these flags.
+OPT="-O2 -fno-tree-sra"
+sh /sd/xfer/tools/cc-unaligned.sh "$CC" $OPT
+CC="$CC" CFLAGS="$OPT" \
   ./configure --prefix=/opt/xz --build=hppa2.0w-hp-hpux11.11 --disable-nls
+grep '^S\["CFLAGS"\]=.*-fno-tree-sra' config.status > /dev/null
 "$MAKE" -j1
 # Link the four programs again with liblzma inside them, so xz runs before
 # /opt/xz/lib is on any library path. liblzma.sl is still built and packaged.
@@ -71,7 +77,8 @@ for pd in xz/xz xzdec/xzdec xzdec/lzmadec lzmainfo/lzmainfo; do
   rm -f "src/$pd" "src/$(dirname $pd)/.libs/$(basename $pd)"
 done
 for d in xz xzdec lzmainfo; do
-  (cd src/$d && "$MAKE" -j1 LDFLAGS=-static-libtool-libs)
+  # HP's sh does not stop a "set -e" script at a failed ( ... ).
+  (cd src/$d && "$MAKE" -j1 LDFLAGS=-static-libtool-libs) || exit 1
 done
 "$MAKE" check
 "$MAKE" install DESTDIR="$STAGE"

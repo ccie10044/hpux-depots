@@ -1,0 +1,23 @@
+*** tmux.c.orig
+--- tmux.c
+***************
+*** 418,423 ****
+--- 418,435 ----
+  	global_environ = environ_create();
+  	for (var = environ; *var != NULL; var++)
+  		environ_put(global_environ, *var, 0);
++ #ifdef __hpux
++ 	/*
++ 	 * The HP-UX shells put COLUMNS and LINES in the environment, set from
++ 	 * the size of the terminal they start on, and keep the values they
++ 	 * are started with. A pane would get the size of the terminal that
++ 	 * the server was started from, and curses takes those two before it
++ 	 * asks the terminal: a program in a pane of another size, or below a
++ 	 * status line, draws for the wrong size.
++ 	 */
++ 	environ_unset(global_environ, "COLUMNS");
++ 	environ_unset(global_environ, "LINES");
++ #endif
+  	if ((cwd = find_cwd()) != NULL)
+  		environ_set(global_environ, "PWD", 0, "%s", cwd);
+  	expand_paths(TMUX_CONF, &cfg_files, &cfg_nfiles, 1);

@@ -1,0 +1,33 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/zstd
+link_one() {
+  src="$1"
+  dst="$2"
+  [ -e "$src" ] || return 0
+  dstdir=$(dirname "$dst")
+  [ -d "$dstdir" ] || mkdir -p "$dstdir"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    [ "$cur" = "$src" ] && return 0
+    echo "ERROR: collision at $dst -> $cur (wanted $src)" >&2
+    return 1
+  elif [ -e "$dst" ]; then
+    echo "ERROR: collision at $dst (exists and is not a symlink)" >&2
+    return 1
+  fi
+  ln -s "$src" "$dst"
+}
+
+link_one "$PREFIX/bin/zstd" "/usr/local/bin/zstd"
+link_one "$PREFIX/bin/unzstd" "/usr/local/bin/unzstd"
+link_one "$PREFIX/bin/zstdcat" "/usr/local/bin/zstdcat"
+link_one "$PREFIX/bin/zstdmt" "/usr/local/bin/zstdmt"
+link_one "$PREFIX/bin/zstdgrep" "/usr/local/bin/zstdgrep"
+link_one "$PREFIX/bin/zstdless" "/usr/local/bin/zstdless"
+link_one "$PREFIX/share/man/man1/zstd.1" "/usr/local/man/man1/zstd.1"
+link_one "$PREFIX/share/man/man1/unzstd.1" "/usr/local/man/man1/unzstd.1"
+link_one "$PREFIX/share/man/man1/zstdcat.1" "/usr/local/man/man1/zstdcat.1"
+link_one "$PREFIX/share/man/man1/zstdgrep.1" "/usr/local/man/man1/zstdgrep.1"
+link_one "$PREFIX/share/man/man1/zstdless.1" "/usr/local/man/man1/zstdless.1"
+exit 0

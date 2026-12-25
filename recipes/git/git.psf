@@ -1,0 +1,23 @@
+product
+tag git
+revision 2.98.0
+title git
+description git 2.98.0 built on HP-UX 11.11 with GCC 9.5.0. Installs under /opt/git.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/git
+is_locatable false
+fileset
+tag RUN
+revision 2.98.0
+title git runtime
+configure /build/src/git.configure
+unconfigure /build/src/git.unconfigure
+directory /build/pkg/git-2.98.0/opt/git = /opt/git
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

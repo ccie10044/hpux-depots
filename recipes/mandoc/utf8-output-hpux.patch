@@ -1,0 +1,102 @@
+*** term_ascii.c.orig
+--- term_ascii.c
+***************
+*** 381,389 ****
+  	if (c == ASCII_NBRSP)
+  		c = ' ';
+  	rc = wcwidth(c);
+  	if (rc < 0)
+! 		rc = 0;
+  	return rc;
+  }
+  
+  static void
+--- 381,422 ----
+  	if (c == ASCII_NBRSP)
+  		c = ' ';
+  	rc = wcwidth(c);
++ 	/*
++ 	 * HP-UX 11.11: the tables of the libc are older than many
++ 	 * characters, and wcwidth() answers -1 for them. Such a
++ 	 * character is printed all the same, in one column.
++ 	 */
+  	if (rc < 0)
+! 		rc = c > 0x9f ? 1 : 0;
+  	return rc;
++ }
++ 
++ /*
++  * HP-UX 11.11: putwchar() fails above U+FFFF with "Illegal byte
++  * sequence". This output is UTF-8 whenever it is not ASCII (see
++  * ascii_init), so the bytes are written here.
++  */
++ static void
++ utf8_putchar(int c)
++ {
++ 	unsigned int	u;
++ 
++ 	u = (unsigned int)c;
++ 	if (u < 0x80)
++ 		putchar(u);
++ 	else if (u < 0x800) {
++ 		putchar(0xc0 | (u >> 6));
++ 		putchar(0x80 | (u & 0x3f));
++ 	} else if (u < 0x10000) {
++ 		putchar(0xe0 | (u >> 12));
++ 		putchar(0x80 | ((u >> 6) & 0x3f));
++ 		putchar(0x80 | (u & 0x3f));
++ 	} else {
++ 		putchar(0xf0 | ((u >> 18) & 0x07));
++ 		putchar(0x80 | ((u >> 12) & 0x3f));
++ 		putchar(0x80 | ((u >> 6) & 0x3f));
++ 		putchar(0x80 | (u & 0x3f));
++ 	}
+  }
+  
+  static void
+***************
+*** 400,406 ****
+  	if (len > 256)
+  		len = 256;
+  	for (i = 0; i < len; i++)
+! 		putwchar(L' ');
+  }
+  
+  static void
+--- 433,439 ----
+  	if (len > 256)
+  		len = 256;
+  	for (i = 0; i < len; i++)
+! 		putchar(' ');
+  }
+  
+  static void
+***************
+*** 413,425 ****
+  	else 
+  		p->tcol->offset = 0;
+  	p->ti = 0;
+! 	putwchar(L'\n');
+  }
+  
+  static void
+  locale_letter(struct termp *p, int c)
+  {
+  
+! 	putwchar(c);
+! }
+! #endif
+--- 446,458 ----
+  	else 
+  		p->tcol->offset = 0;
+  	p->ti = 0;
+! 	putchar('\n');
+  }
+  
+  static void
+  locale_letter(struct termp *p, int c)
+  {
+  
+! 	utf8_putchar(c);
+! }
+! #endif

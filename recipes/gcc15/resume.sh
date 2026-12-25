@@ -170,7 +170,8 @@ int main() {
 }
 EOF
 "$STAGE$PREFIX/bin/g++" -std=c++23 -O2 -g -o "$TMPDIR/gcc15-t" "$TMPDIR/gcc15-t.cc"
-test "$("$TMPDIR/gcc15-t")" = "caught 42 odd"
+out=$("$TMPDIR/gcc15-t")
+test "$out" = "caught 42 odd"
 rm -f "$TMPDIR/gcc15-t.cc" "$TMPDIR/gcc15-t"
 
 echo "=== Both libgcc libraries define the atomic functions: $(date) ==="
@@ -204,10 +205,12 @@ int main() {
 }
 EOF
 "$STAGE$PREFIX/bin/g++" -std=c++23 -O2 -pthread -o "$TMPDIR/gcc15-a" "$TMPDIR/gcc15-a.cc"
-test "$("$TMPDIR/gcc15-a")" = "400000 7 1"
+out=$("$TMPDIR/gcc15-a")
+test "$out" = "400000 7 1"
 "$STAGE$PREFIX/bin/g++" -std=c++23 -O2 -pthread -static-libstdc++ -static-libgcc \
   -o "$TMPDIR/gcc15-a" "$TMPDIR/gcc15-a.cc"
-test "$("$TMPDIR/gcc15-a")" = "400000 7 1"
+out=$("$TMPDIR/gcc15-a")
+test "$out" = "400000 7 1"
 rm -f "$TMPDIR/gcc15-a.cc" "$TMPDIR/gcc15-a"
 
 echo "=== Packaging depot ${DEPOT}: $(date) ==="

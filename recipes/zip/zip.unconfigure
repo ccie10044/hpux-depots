@@ -1,0 +1,22 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/zip
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in
+      "$PREFIX"/*) rm -f "$dst" ;;
+    esac
+  fi
+}
+
+unlink_one "/usr/local/bin/zip"
+unlink_one "/usr/local/bin/zipnote"
+unlink_one "/usr/local/bin/zipsplit"
+unlink_one "/usr/local/bin/zipcloak"
+unlink_one "/usr/local/man/man1/zip.1"
+unlink_one "/usr/local/man/man1/zipnote.1"
+unlink_one "/usr/local/man/man1/zipsplit.1"
+unlink_one "/usr/local/man/man1/zipcloak.1"
+exit 0

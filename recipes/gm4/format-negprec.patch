@@ -1,0 +1,66 @@
+*** src/format.c.orig
+--- src/format.c
+***************
+*** 130,135 ****
+--- 130,136 ----
+    const char *fmt;              /* position within f */
+    char fstart[] = "%'+- 0#*.*hhd";      /* current format spec */
+    char *p;                      /* position within fstart */
++   char *dot = NULL;             /* the ".*" of the precision in fstart */
+    unsigned char c;              /* a simple character */
+  
+    /* Flags.  */
+***************
+*** 260,265 ****
+--- 261,267 ----
+        /* Maximum precision; an explicit negative precision is the same
+           as not giving the precision.  A lone '.' is a precision of 0.  */
+        prec = -1;
++       dot = p;
+        *p++ = '.';
+        *p++ = '*';
+        if (*fmt == '.')
+***************
+*** 362,373 ****
+            str = xasprintf (fstart, width, ARG_INT (argc, argv));
+            break;
+  
+          case INT:
+!           str = xasprintf (fstart, width, prec, ARG_INT (argc, argv));
+            break;
+  
+          case LONG:
+!           str = xasprintf (fstart, width, prec, ARG_LONG (argc, argv));
+            break;
+  
+          case DOUBLE:
+--- 364,392 ----
+            str = xasprintf (fstart, width, ARG_INT (argc, argv));
+            break;
+  
++         /* With no precision, an integer is printed without the ".*".
++            C says that a negative precision argument is taken as if the
++            precision were omitted, but the printf of HP-UX 11.11 then
++            still ignores the 0 flag, as it must for a precision that was
++            given: "%0*.*d" with 5, -1 and 42 came out as "   42".  */
+          case INT:
+!           if (prec < 0)
+!             {
+!               memmove (dot, dot + 2, strlen (dot + 2) + 1);
+!               str = xasprintf (fstart, width, ARG_INT (argc, argv));
+!             }
+!           else
+!             str = xasprintf (fstart, width, prec, ARG_INT (argc, argv));
+            break;
+  
+          case LONG:
+!           if (prec < 0)
+!             {
+!               memmove (dot, dot + 2, strlen (dot + 2) + 1);
+!               str = xasprintf (fstart, width, ARG_LONG (argc, argv));
+!             }
+!           else
+!             str = xasprintf (fstart, width, prec, ARG_LONG (argc, argv));
+            break;
+  
+          case DOUBLE:

@@ -1,0 +1,62 @@
+*** wrapper.c.orig
+--- wrapper.c
+***************
+*** 891,896 ****
+--- 891,933 ----
+  #endif
+  }
+  
++ #ifdef __hpux
++ /*
++  * HP-UX 11.11 has no /dev/urandom unless the optional KRNG11i product is
++  * installed. Without it csprng_bytes() failed, and with it every temporary
++  * file name: "git add" and "git commit" could not write an object.
++  * This is not a CSPRNG. It mixes the time of day, the process ID and a
++  * counter, as git did before it had csprng_bytes(). No caller in this
++  * release asks for a secret: the bytes name temporary files, which are
++  * created with O_EXCL, pick a reftable suffix and spread the maintenance
++  * schedule. It is used only when /dev/urandom cannot be opened.
++  */
++ static int hpux_weak_bytes(void *buf, size_t len)
++ {
++ 	static uint64_t state;
++ 	unsigned char *p = buf;
++ 
++ 	while (len) {
++ 		struct timeval tv;
++ 		uint64_t z;
++ 		size_t n = len < sizeof(z) ? len : sizeof(z);
++ 
++ 		gettimeofday(&tv, NULL);
++ 		state += 0x9e3779b97f4a7c15ULL +
++ 			(((uint64_t)tv.tv_sec << 20) ^ (uint64_t)tv.tv_usec ^
++ 			 ((uint64_t)getpid() << 44));
++ 		z = state;
++ 		z = (z ^ (z >> 30)) * 0xbf58476d1ce4e5b9ULL;
++ 		z = (z ^ (z >> 27)) * 0x94d049bb133111ebULL;
++ 		z ^= z >> 31;
++ 		memcpy(p, &z, n);
++ 		p += n;
++ 		len -= n;
++ 	}
++ 	return 0;
++ }
++ #endif
++ 
+  int csprng_bytes(void *buf, size_t len, MAYBE_UNUSED unsigned flags)
+  {
+  #if defined(HAVE_ARC4RANDOM) || defined(HAVE_ARC4RANDOM_LIBBSD)
+***************
+*** 944,950 ****
+--- 981,991 ----
+  	int fd, err;
+  	fd = open("/dev/urandom", O_RDONLY);
+  	if (fd < 0)
++ #ifdef __hpux
++ 		return hpux_weak_bytes(buf, len);
++ #else
+  		return -1;
++ #endif
+  	while (len) {
+  		res = xread(fd, p, len);
+  		if (res < 0) {

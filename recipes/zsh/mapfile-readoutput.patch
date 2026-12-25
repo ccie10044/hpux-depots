@@ -1,0 +1,19 @@
+*** exec.c.orig
+--- exec.c
+***************
+*** 4809,4815 ****
+   */
+  
+  /**/
+! static LinkList
+  readoutput(int in, int qt, int *readerror)
+  {
+      LinkList ret;
+--- 4809,4815 ----
+   */
+  
+  /**/
+! mod_export LinkList
+  readoutput(int in, int qt, int *readerror)
+  {
+      LinkList ret;

@@ -1,0 +1,31 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/diffutils
+link_one() {
+  src="$1"
+  dst="$2"
+  [ -e "$src" ] || return 0
+  dstdir=$(dirname "$dst")
+  [ -d "$dstdir" ] || mkdir -p "$dstdir"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    [ "$cur" = "$src" ] && return 0
+    echo "ERROR: collision at $dst -> $cur (wanted $src)" >&2
+    return 1
+  elif [ -e "$dst" ]; then
+    echo "ERROR: collision at $dst (exists and is not a symlink)" >&2
+    return 1
+  fi
+  ln -s "$src" "$dst"
+}
+
+# /usr/bin/diff, diff3, sdiff and cmp stay the HP ones. These get a g in front.
+link_one "$PREFIX/bin/diff" "/usr/local/bin/gdiff"
+link_one "$PREFIX/bin/diff3" "/usr/local/bin/gdiff3"
+link_one "$PREFIX/bin/sdiff" "/usr/local/bin/gsdiff"
+link_one "$PREFIX/bin/cmp" "/usr/local/bin/gcmp"
+link_one "$PREFIX/share/man/man1/diff.1" "/usr/local/man/man1/gdiff.1"
+link_one "$PREFIX/share/man/man1/diff3.1" "/usr/local/man/man1/gdiff3.1"
+link_one "$PREFIX/share/man/man1/sdiff.1" "/usr/local/man/man1/gsdiff.1"
+link_one "$PREFIX/share/man/man1/cmp.1" "/usr/local/man/man1/gcmp.1"
+exit 0

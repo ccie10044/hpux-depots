@@ -52,12 +52,26 @@ $0 == "#include \"system.h\"" { print "#include <inttypes.h>"; print "#define st
 mv popt/popt.c.new popt/popt.c
 grep '^#define strtoll __strtoll' popt/popt.c > /dev/null
 
+# The 11.11 libc iconv() ends the program with a memory fault when its input
+# pointer is null, and rsync.c resets its converter that way for --iconv:
+# iconv(ic, NULL, 0, NULL, 0). tools/hpuxc99-iconv.c passes that call on in
+# the form that works. Only the iconv calls are renamed, not the printf ones.
+C99=/build/stage/rsync-hpuxc99
+# gcc 4.6.1 above -O0 turns a memcpy() from a byte pointer into a word load,
+# which is a bus error on PA-RISC when the pointer is odd. -fno-tree-sra
+# stops it. The check compiles that copy with this compiler and these flags.
+OPT="-O2 -fno-tree-sra"
+sh /sd/xfer/tools/cc-unaligned.sh "$CC" $OPT
+sh /sd/xfer/tools/hpuxc99.sh "$C99" "$CC" -fno-tree-sra
+
 # Bundled zlib and popt, and no optional compressors or OpenSSL, so the
 # depot depends on nothing but the base system.
-CC="$CC" CFLAGS="-O2" ./configure --prefix=/opt/rsync \
+CC="$CC" CFLAGS="$OPT" CPPFLAGS="-Diconv=hpux_iconv" LDFLAGS="-L$C99" LIBS="-lhpuxc99" \
+  ./configure --prefix=/opt/rsync \
   --disable-openssl --disable-xxhash --disable-zstd --disable-lz4 --disable-idn \
   --disable-md2man --with-included-popt --with-included-zlib \
   --disable-acl-support --disable-xattr-support
+grep '^S\["CFLAGS"\]=.*-fno-tree-sra' config.status > /dev/null
 "$MAKE" -j1
 "$MAKE" install DESTDIR="$STAGE"
 
@@ -71,7 +85,25 @@ cp /etc/services "$T/src/sub/services"
 "$X" -a --checksum "$T/src/" "$T/dst/"
 cmp "$T/src/vi" "$T/dst/vi"
 cmp "$T/src/sub/services" "$T/dst/sub/services"
-test -z "$("$X" -a --checksum --itemize-changes "$T/src/" "$T/dst/")"
+# Assigned first: a substitution inside an argument does not pass rsync's
+# exit status on, and nothing printed is the answer wanted here.
+out=$("$X" -a --checksum --itemize-changes "$T/src/" "$T/dst/")
+test -z "$out"
+# --iconv, through a "remote shell" that runs the command here. A name with
+# an e-acute in ISO 8859-1 has to arrive as it was sent. The first build of
+# this depot ended with a memory fault here.
+cat > "$T/rsh.sh" << 'EOF'
+#!/usr/bin/sh
+shift
+exec "$@"
+EOF
+chmod 755 "$T/rsh.sh"
+N=`/opt/perl/bin/perl -e 'print "caf\xe9.txt"'`
+echo accent > "$T/src/$N"
+"$X" -a -e "$T/rsh.sh" --rsync-path="$X" --iconv=iso88591 "$T/src/" "localhost:$T/dst/"
+cmp "$T/src/$N" "$T/dst/$N"
+sh /sd/xfer/tools/depot-iconv.sh "$P"
+rm -f "$T/src/$N" "$T/dst/$N" "$T/rsh.sh"
 rm -f "$T/src/vi" "$T/src/sub/services" "$T/dst/vi" "$T/dst/sub/services"
 rmdir "$T/src/sub" "$T/src" "$T/dst/sub" "$T/dst" "$T"
 

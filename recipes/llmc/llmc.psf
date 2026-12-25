@@ -1,0 +1,23 @@
+product
+tag llmc
+revision 1.0
+title llmc
+description llmc 1.0 for HP-UX 11.11. Asks an OpenAI-compatible LLM gateway and has it read long logs, so that a short digest comes back. One perl script; needs the perl and curl depots. Installs under /opt/llmc.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/llmc
+is_locatable false
+fileset
+tag RUN
+revision 1.0
+title llmc runtime
+configure /build/src/llmc.configure
+unconfigure /build/src/llmc.unconfigure
+directory /build/pkg/llmc-1.0/opt/llmc = /opt/llmc
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

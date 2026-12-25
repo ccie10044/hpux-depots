@@ -1,0 +1,21 @@
+*** common.c.orig
+--- common.c
+***************
+*** 1538,1544 ****
+  #endif
+  
+  #if !defined(__MSDOS__) && !defined(_WIN32) && !defined(__OS2__)  /* Unix, Cygwin */
+!   if (strcmp(nl_langinfo(CODESET), "GB18030") == 0)
+      ipFlag->locale_target = TARGET_GB18030;
+  #endif
+  #endif
+--- 1538,1546 ----
+  #endif
+  
+  #if !defined(__MSDOS__) && !defined(_WIN32) && !defined(__OS2__)  /* Unix, Cygwin */
+!   /* HP-UX names the codeset of its zh_CN.gb18030 locale "gb18030". */
+!   if (strcmp(nl_langinfo(CODESET), "GB18030") == 0 ||
+!       strcmp(nl_langinfo(CODESET), "gb18030") == 0)
+      ipFlag->locale_target = TARGET_GB18030;
+  #endif
+  #endif

@@ -26,10 +26,21 @@ if [ ! -d /wrk/pa20_32-4.6.1/lib ]; then
   ln -s /usr/local/pa20_32/lib /wrk/pa20_32-4.6.1/lib
 fi
 mkdir -p /build/src /build/pkg /build/depots /build/log
-rm -rf "$SRC" "$STAGE"
+# A rerun starts from a clean tree. The old one is kept beside it.
+for d in "$SRC" "$STAGE" "$DEPOT"; do
+  [ ! -d "$d" ] || mv "$d" "$d.old.$$"
+done
 "$GTAR" -C /build/src -xzf /sd/xfer/src/sudo-${VER}.tar.gz
 cd "$SRC"
-CC="$CC" CFLAGS="-O2" \
+# gcc 4.6.1 above -O0 turns a memcpy() from a byte pointer into a word load,
+# which is a bus error on PA-RISC when the pointer is odd. -fno-tree-sra
+# stops it. The check compiles that copy with this compiler and these flags.
+OPT="-O2 -fno-tree-sra"
+sh /sd/xfer/tools/cc-unaligned.sh "$CC" $OPT
+# mksiglist and mksigname are compiled and run during the build with the
+# FOR_BUILD pair, which configure would set to the same gcc at -g -O2.
+CC="$CC" CFLAGS="$OPT" \
+  CC_FOR_BUILD="$CC" CFLAGS_FOR_BUILD="$OPT" \
   CPPFLAGS="-I${ZLIB}/include" \
   LDFLAGS="-L${ZLIB}/lib -Wl,+b,${ZLIB}/lib" \
   ./configure --prefix=/opt/sudo \
@@ -40,6 +51,8 @@ CC="$CC" CFLAGS="-O2" \
     --without-ldap \
     --enable-static-sudoers \
     --disable-shared-libutil
+grep '^S\["CFLAGS"\]=.*-fno-tree-sra' config.status > /dev/null
+grep '^S\["CFLAGS_FOR_BUILD"\]=.*-fno-tree-sra' config.status > /dev/null
 "$MAKE" -j1
 "$MAKE" install DESTDIR="$STAGE"
 test -x "$STAGE/opt/sudo/bin/sudo"
@@ -47,20 +60,26 @@ test -u "$STAGE/opt/sudo/bin/sudo"
 
 # Staged checks run exactly as the installed binaries will (no SHLIB_PATH).
 for b in bin/sudo bin/cvtsudoers bin/sudoreplay sbin/visudo; do
-  if "$CHATR" "$STAGE/opt/sudo/$b" | grep 'libsudo_util' >/dev/null; then
+  # chatr's own status is read here: a file it cannot read lists no library.
+  "$CHATR" "$STAGE/opt/sudo/$b" > /var/tmp/sudo-chatr.out
+  if grep 'libsudo_util' /var/tmp/sudo-chatr.out >/dev/null; then
     echo "$b still needs shared libsudo_util" >&2
     exit 1
   fi
-  if "$CHATR" "$STAGE/opt/sudo/$b" | grep '/build/local/.*/libz' >/dev/null; then
+  if grep '/build/local/.*/libz' /var/tmp/sudo-chatr.out >/dev/null; then
     echo "$b linked against gcc-tree libz" >&2
     exit 1
   fi
 done
+rm -f /var/tmp/sudo-chatr.out
 # Static sudoers opens /opt/sudo/etc/sudoers even for -V, and that file
 # only exists once the depot is installed, so -V exits 1 while staged.
 # Require the version banner and no loader error instead of exit 0.
-"$STAGE/opt/sudo/bin/sudo" -V > /var/tmp/sudo-staged-V.out 2>&1 || true
+rc=0
+"$STAGE/opt/sudo/bin/sudo" -V > /var/tmp/sudo-staged-V.out 2>&1 || rc=$?
 cat /var/tmp/sudo-staged-V.out
+# 0 or 1, not a signal.
+[ "$rc" -le 1 ]
 if grep 'dld.sl' /var/tmp/sudo-staged-V.out >/dev/null; then
   echo "staged sudo: shared library load failure" >&2
   exit 1
@@ -75,7 +94,6 @@ for cs in sudo.configure sudo.unconfigure; do
   cp /sd/xfer/recipes/$cs /build/src/$cs
   chmod 755 /build/src/$cs
 done
-rm -rf "$DEPOT"
 /usr/sbin/swpackage -s "$PSF" @ "$DEPOT"
 /usr/sbin/swpackage -x media_type=tape -s "$DEPOT" \
   @ /build/depots/sudo-${VER}-hppa-11.11.depot

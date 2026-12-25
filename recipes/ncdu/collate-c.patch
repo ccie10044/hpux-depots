@@ -1,0 +1,17 @@
+*** src/util.c.orig
+--- src/util.c
+***************
+*** 163,168 ****
+--- 163,174 ----
+    thou_sep = '.';
+  #ifdef HAVE_LOCALE_H
+    setlocale(LC_ALL, "");
++ #ifdef __hpux
++   /* The HP-UX 11.11 libc fnmatch() is wrong when LC_COLLATE is not "C":
++    * "a?" then matches "a". --exclude matches with it, and nothing in ncdu
++    * compares with strcoll(). */
++   setlocale(LC_COLLATE, "C");
++ #endif
+    locale_thou_sep = localeconv()->thousands_sep;
+    if(locale_thou_sep && 1 == strlen(locale_thou_sep))
+      thou_sep = locale_thou_sep[0];

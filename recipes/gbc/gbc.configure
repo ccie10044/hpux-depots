@@ -1,0 +1,27 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/gbc
+link_one() {
+  src="$1"
+  dst="$2"
+  [ -e "$src" ] || return 0
+  dstdir=$(dirname "$dst")
+  [ -d "$dstdir" ] || mkdir -p "$dstdir"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    [ "$cur" = "$src" ] && return 0
+    echo "ERROR: collision at $dst -> $cur (wanted $src)" >&2
+    return 1
+  elif [ -e "$dst" ]; then
+    echo "ERROR: collision at $dst (exists and is not a symlink)" >&2
+    return 1
+  fi
+  ln -s "$src" "$dst"
+}
+
+# /usr/bin/bc and /usr/bin/dc stay HP's. These are gbc and gdc.
+link_one "$PREFIX/bin/bc" "/usr/local/bin/gbc"
+link_one "$PREFIX/bin/dc" "/usr/local/bin/gdc"
+link_one "$PREFIX/share/man/man1/bc.1" "/usr/local/man/man1/gbc.1"
+link_one "$PREFIX/share/man/man1/dc.1" "/usr/local/man/man1/gdc.1"
+exit 0

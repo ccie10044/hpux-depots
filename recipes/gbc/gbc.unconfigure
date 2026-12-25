@@ -1,0 +1,18 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/gbc
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in
+      "$PREFIX"/*) rm -f "$dst" ;;
+    esac
+  fi
+}
+
+unlink_one "/usr/local/bin/gbc"
+unlink_one "/usr/local/bin/gdc"
+unlink_one "/usr/local/man/man1/gbc.1"
+unlink_one "/usr/local/man/man1/gdc.1"
+exit 0

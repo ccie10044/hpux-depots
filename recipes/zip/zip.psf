@@ -1,0 +1,23 @@
+product
+tag zip
+revision 3.0
+title zip
+description Info-ZIP Zip 3.0 with the source fixes of Debian 3.0-16, built on HP-UX 11.11 with GCC 9.5.0. Installs under /opt/zip.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/zip
+is_locatable false
+fileset
+tag RUN
+revision 3.0
+title zip runtime
+configure /build/src/zip.configure
+unconfigure /build/src/zip.unconfigure
+directory /build/pkg/zip-3.0/opt/zip = /opt/zip
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

@@ -1,0 +1,59 @@
+*** os_unix.c.orig
+--- os_unix.c
+***************
+*** 6130,6135 ****
+--- 6130,6153 ----
+  
+  	if (pty_slave_fd >= 0)
+  	{
++ # if defined(__hpux) && !defined(TIOCSCTTY)
++ 	    // HP-UX 11.11 has no TIOCSCTTY.  A session leader gets its
++ 	    // controlling terminal there by opening one without O_NOCTTY,
++ 	    // and open_pty() opened the slave with that flag, before the
++ 	    // fork.  Open it once more, now that setsid() was called.  With
++ 	    // the descriptor from open_pty() the job has no /dev/tty and no
++ 	    // job control, and CTRL-C does not reach it.
++ 	    if (job->jv_tty_out != NULL)
++ 	    {
++ 		int ctty_fd = open((char *)job->jv_tty_out, O_RDWR | O_EXTRA, 0);
++ 
++ 		if (ctty_fd >= 0)
++ 		{
++ 		    close(pty_slave_fd);
++ 		    pty_slave_fd = ctty_fd;
++ 		}
++ 	    }
++ # endif
+  	    // push stream discipline modules
+  	    setup_slavepty(pty_slave_fd);
+  # ifdef TIOCSCTTY
+***************
+*** 6137,6142 ****
+--- 6155,6181 ----
+  	    // unless run by root)
+  	    ioctl(pty_slave_fd, TIOCSCTTY, (char *)NULL);
+  # endif
++ # ifdef __hpux
++ 	    {
++ 		// A new pty on HP-UX has the settings of a terminal that
++ 		// nothing has set up: the eighth bit of every input byte is
++ 		// cleared, '@' erases the line, the interrupt key is DEL and
++ 		// there is no suspend key.
++ 		struct termios hpux_tio;
++ 
++ 		if (tcgetattr(pty_slave_fd, &hpux_tio) == 0)
++ 		{
++ 		    hpux_tio.c_iflag &= ~ISTRIP;
++ 		    hpux_tio.c_cc[VINTR] = '\003';
++ 		    hpux_tio.c_cc[VERASE] = '\177';
++ 		    hpux_tio.c_cc[VKILL] = '\025';
++ #  ifdef VSUSP
++ 		    hpux_tio.c_cc[VSUSP] = '\032';
++ #  endif
++ 		    (void)tcsetattr(pty_slave_fd, TCSANOW, &hpux_tio);
++ 		}
++ 	    }
++ # endif
+  	}
+  
+  	// set up stdin for the child

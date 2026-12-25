@@ -1,0 +1,23 @@
+product
+tag gcpio
+revision 2.15
+title gcpio
+description GNU cpio 2.15 built on HP-UX 11.11 with GCC 9.5.0. Installs under /opt/gcpio.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/gcpio
+is_locatable false
+fileset
+tag RUN
+revision 2.15
+title gcpio runtime
+configure /build/src/gcpio.configure
+unconfigure /build/src/gcpio.unconfigure
+directory /build/pkg/gcpio-2.15/opt/gcpio = /opt/gcpio
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

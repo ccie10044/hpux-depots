@@ -23,13 +23,25 @@ if [ ! -d /wrk/pa20_32-4.6.1/lib ]; then
   ln -s /usr/local/pa20_32/lib /wrk/pa20_32-4.6.1/lib
 fi
 mkdir -p /build/src /build/pkg /build/depots /build/log
-rm -rf "$SRC" "$STAGE"
+# A rerun starts from a clean tree. The old one is kept beside it.
+for d in "$SRC" "$STAGE" "$DEPOT"; do
+  [ ! -d "$d" ] || mv "$d" "$d.old.$$"
+done
 "$GTAR" -C /build/src -xzf /sd/xfer/src/zlib-${VER}.tar.gz
 cd "$SRC"
 # zlib 1.4 gzguts.h assumes no vsnprintf() unless __STDC_VERSION__ >= 199901L.
 # gcc 4.6.1 defaults to gnu89, so gzprintf() became a stub and "make test" failed.
 # HP-UX 11.11 libc has vsnprintf(); say so explicitly.
-CC="$CC" CFLAGS="-O2 -DHAVE_VSNPRINTF" ./configure --prefix=/opt/zlib
+# gcc 4.6.1 above -O0 turns a memcpy() from a byte pointer into a word load,
+# which is a bus error on PA-RISC when the pointer is odd. -fno-tree-sra
+# stops it. The check compiles that copy with this compiler and these flags.
+OPT="-O2 -fno-tree-sra"
+sh /sd/xfer/tools/cc-unaligned.sh "$CC" $OPT
+CC="$CC" CFLAGS="$OPT -DHAVE_VSNPRINTF" ./configure --prefix=/opt/zlib
+# zlib's own configure writes the flags into the Makefile, for the static
+# objects and for the shared ones.
+grep '^CFLAGS=.*-fno-tree-sra' Makefile > /dev/null
+grep '^SFLAGS=.*-fno-tree-sra' Makefile > /dev/null
 # gcc 4.6.1 puts static unwind in libz.sl. With Python's stub libgcc loaded
 # first, that unwind aborts at exit. Link the same stub archive Python uses.
 LIBGCC=`"$CC" -print-libgcc-file-name`
@@ -52,9 +64,11 @@ void __register_frame_info_table_bases(void *begin, void *ob, void *tbase, void 
 { (void)begin; (void)ob; (void)tbase; (void)dbase; }
 void __register_frame_table(void *begin) { (void)begin; }
 EOF
-  "$CC" -O2 -fPIC -c frame_stubs.c -o frame_stubs.o
+  "$CC" $OPT -fPIC -c frame_stubs.c -o frame_stubs.o
   ar rc "${NOUNWIND}/libgcc.a" *.o
 )
+# HP's sh does not stop a "set -e" script when a ( ... ) ends with a failure.
+[ $? = 0 ]
 "$MAKE" -j1 LDFLAGS="-L${NOUNWIND}"
 "$MAKE" test
 "$MAKE" install DESTDIR="$STAGE"
@@ -69,7 +83,6 @@ for cs in zlib.configure zlib.unconfigure; do
   cp /sd/xfer/recipes/$cs /build/src/$cs
   chmod 755 /build/src/$cs
 done
-rm -rf "$DEPOT"
 /usr/sbin/swpackage -s "$PSF" @ "$DEPOT"
 /usr/sbin/swpackage -x media_type=tape -s "$DEPOT" @ /build/depots/zlib-${VER}-hppa-11.11.depot
 /usr/sbin/swlist -d -s "$DEPOT"

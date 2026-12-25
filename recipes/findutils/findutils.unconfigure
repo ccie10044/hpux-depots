@@ -1,0 +1,18 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/findutils
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in
+      "$PREFIX"/*) rm -f "$dst" ;;
+    esac
+  fi
+}
+
+unlink_one "/usr/local/bin/gfind"
+unlink_one "/usr/local/bin/gxargs"
+unlink_one "/usr/local/man/man1/gfind.1"
+unlink_one "/usr/local/man/man1/gxargs.1"
+exit 0

@@ -1,0 +1,91 @@
+*** src/luaconf.h.orig
+--- src/luaconf.h
+***************
+*** 241,247 ****
+--- 241,251 ----
+  
+  #else			/* }{ */
+  
++ #if defined(__hpux)
++ #define LUA_ROOT	"/opt/lua/"	/* where the depot installs */
++ #else
+  #define LUA_ROOT	"/usr/local/"
++ #endif
+  #define LUA_LDIR	LUA_ROOT "share/lua/" LUA_VDIR "/"
+  #define LUA_CDIR	LUA_ROOT "lib/lua/" LUA_VDIR "/"
+  
+***************
+*** 253,261 ****
+--- 257,271 ----
+  #endif
+  
+  #if !defined(LUA_CPATH_DEFAULT)
++ #if defined(__hpux)
++ /* A shared library of the 32-bit PA-RISC HP-UX is a ".sl". */
++ #define LUA_CPATH_DEFAULT \
++ 		LUA_CDIR "?.sl;" LUA_CDIR "loadall.sl;" "./?.sl"
++ #else
+  #define LUA_CPATH_DEFAULT \
+  		LUA_CDIR "?.so;" LUA_CDIR "loadall.so;" "./?.so"
+  #endif
++ #endif
+  
+  #endif			/* } */
+  
+***************
+*** 579,585 ****
+  ** leave 'lua_strx2number' undefined and Lua will provide its own
+  ** implementation.
+  */
+! #if !defined(LUA_USE_C89)
+  #define lua_strx2number(s,p)		lua_str2number(s,p)
+  #endif
+  
+--- 589,597 ----
+  ** leave 'lua_strx2number' undefined and Lua will provide its own
+  ** implementation.
+  */
+! /* The strtod() of the HP-UX 11.11 libc reads "0x1p4" as 0 and stops at the
+! ** "x", so there Lua reads hexadecimal numerals itself. */
+! #if !defined(LUA_USE_C89) && !defined(__hpux)
+  #define lua_strx2number(s,p)		lua_str2number(s,p)
+  #endif
+  
+***************
+*** 597,603 ****
+  ** Otherwise, you can leave 'lua_number2strx' undefined and Lua will
+  ** provide its own implementation.
+  */
+! #if !defined(LUA_USE_C89)
+  #define lua_number2strx(L,b,sz,f,n)  \
+  	((void)L, l_sprintf(b,sz,f,(LUAI_UACNUMBER)(n)))
+  #endif
+--- 609,617 ----
+  ** Otherwise, you can leave 'lua_number2strx' undefined and Lua will
+  ** provide its own implementation.
+  */
+! /* The printf() of the HP-UX 11.11 libc has no "%a": it writes the letter
+! ** "a". There Lua writes hexadecimal floats itself. */
+! #if !defined(LUA_USE_C89) && !defined(__hpux)
+  #define lua_number2strx(L,b,sz,f,n)  \
+  	((void)L, l_sprintf(b,sz,f,(LUAI_UACNUMBER)(n)))
+  #endif
+***************
+*** 752,756 ****
+--- 766,781 ----
+  
+  
+  
++ #if defined(__hpux)
++ /*
++ ** The strftime() of the HP-UX 11.11 libc writes the month name for "%F",
++ ** the letter itself for "%g" and "%G", and the zone name for "%z". These
++ ** are the conversions it does as C99 says; os.date refuses the other four
++ ** rather than return something else.
++ */
++ #define LUA_STRFTIMEOPTIONS	"aAbBcCdDehHIjmMnprRStTuUVwWxXyYZ%" \
++     "||" "EcECExEXEyEY" "OdOeOHOIOmOMOSOuOUOVOwOWOy"
++ #endif
++ 
+  #endif
+  

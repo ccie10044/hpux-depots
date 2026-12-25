@@ -1,0 +1,26 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/pkgconf
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in
+      "$PREFIX"/*) rm -f "$dst" ;;
+    esac
+  fi
+}
+
+unlink_one "/usr/local/bin/pkgconf"
+unlink_one "/usr/local/bin/pkg-config"
+unlink_one "/usr/local/bin/bomtool"
+unlink_one "/usr/local/bin/spdxtool"
+unlink_one "/usr/local/bin/pccritic"
+unlink_one "/usr/local/man/man1/pkgconf.1"
+unlink_one "/usr/local/man/man1/bomtool.1"
+unlink_one "/usr/local/man/man1/spdxtool.1"
+unlink_one "/usr/local/man/man1/pccritic.1"
+unlink_one "/usr/local/man/man5/pc.5"
+unlink_one "/usr/local/man/man5/pkgconf-personality.5"
+unlink_one "/usr/local/man/man7/pkg.m4.7"
+exit 0

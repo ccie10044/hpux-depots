@@ -1,0 +1,29 @@
+*** tree.c.orig
+--- tree.c
+***************
+*** 1445,1452 ****
+      if (mbstowcs(ws,s,cs) != (size_t)-1) {
+        if (flag.Q) putc('"',outfile);
+        for(tp=ws;*tp && cs > 1;tp++, cs--) {
+! 	if (iswprint((wint_t)*tp)) fprintf(outfile,"%lc",(wint_t)*tp);
+! 	else {
+  	  if (flag.q) putc('?',outfile);
+  	  else fprintf(outfile,"\\%03o",(unsigned int)*tp);
+  	}
+--- 1445,1460 ----
+      if (mbstowcs(ws,s,cs) != (size_t)-1) {
+        if (flag.Q) putc('"',outfile);
+        for(tp=ws;*tp && cs > 1;tp++, cs--) {
+! 	if (iswprint((wint_t)*tp)) {
+! 	  /*
+! 	   * Not fprintf("%lc"): in a multibyte locale the HP-UX 11.11 libc
+! 	   * writes MB_CUR_MAX bytes for it, the character and then whatever
+! 	   * followed it in a buffer.
+! 	   */
+! 	  char mb[MB_LEN_MAX];
+! 	  int n = wctomb(mb,*tp);
+! 	  if (n > 0) fwrite(mb,1,(size_t)n,outfile);
+! 	} else {
+  	  if (flag.q) putc('?',outfile);
+  	  else fprintf(outfile,"\\%03o",(unsigned int)*tp);
+  	}

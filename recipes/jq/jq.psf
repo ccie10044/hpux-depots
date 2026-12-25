@@ -1,0 +1,23 @@
+product
+tag jq
+revision 1.8.2
+title jq
+description jq 1.8.2 built on HP-UX 11.11 with GCC 9.5.0. Installs under /opt/jq.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/jq
+is_locatable false
+fileset
+tag RUN
+revision 1.8.2
+title jq runtime
+configure /build/src/jq.configure
+unconfigure /build/src/jq.unconfigure
+directory /build/pkg/jq-1.8.2/opt/jq = /opt/jq
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

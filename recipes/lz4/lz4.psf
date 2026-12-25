@@ -1,0 +1,23 @@
+product
+tag lz4
+revision 1.11.1
+title lz4
+description lz4 1.11.1 built on HP-UX 11.11 with GCC 9.5.0. The programs, liblz4.a and the headers install under /opt/lz4. The program has liblz4 linked in.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/lz4
+is_locatable false
+fileset
+tag RUN
+revision 1.11.1
+title lz4 runtime
+configure /build/src/lz4.configure
+unconfigure /build/src/lz4.unconfigure
+directory /build/pkg/lz4-1.11.1/opt/lz4 = /opt/lz4
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

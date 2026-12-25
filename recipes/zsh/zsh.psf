@@ -1,8 +1,8 @@
 product
 tag zsh
-revision 5.9
+revision 5.9.3
 title zsh
-description zsh 5.9 built on HP-UX 11.11 with gcc 4.6.1 against ncurses 6.5. Installs under /opt/zsh.
+description zsh 5.9.3 built on HP-UX 11.11 with gcc 4.6.1 against ncurses 6.5. Installs under /opt/zsh.
 architecture HP-UX_B.11.11_32
 machine_type *
 os_name HP-UX
@@ -12,11 +12,11 @@ directory /opt/zsh
 is_locatable false
 fileset
 tag RUN
-revision 5.9
+revision 5.9.3
 title zsh runtime
 configure /build/src/zsh.configure
 unconfigure /build/src/zsh.unconfigure
-directory /build/pkg/zsh-5.9/opt/zsh = /opt/zsh
+directory /build/pkg/zsh-5.9.3/opt/zsh = /opt/zsh
 file_permissions -u 022 -o bin -g bin
 file *
 end

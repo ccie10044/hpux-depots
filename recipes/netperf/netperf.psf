@@ -1,0 +1,23 @@
+product
+tag netperf
+revision 2.7.0
+title netperf
+description netperf 2.7.0 and netserver built on HP-UX 11.11 with GCC 9.5.0. Installs under /opt/netperf.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/netperf
+is_locatable false
+fileset
+tag RUN
+revision 2.7.0
+title netperf runtime
+configure /build/src/netperf.configure
+unconfigure /build/src/netperf.unconfigure
+directory /build/pkg/netperf-2.7.0/opt/netperf = /opt/netperf
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

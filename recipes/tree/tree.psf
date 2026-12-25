@@ -1,0 +1,23 @@
+product
+tag tree
+revision 2.3.2
+title tree
+description tree 2.3.2 (directory listing as a tree) built on HP-UX 11.11 with GCC 9.5.0. Installs under /opt/tree.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/tree
+is_locatable false
+fileset
+tag RUN
+revision 2.3.2
+title tree runtime
+configure /build/src/tree.configure
+unconfigure /build/src/tree.unconfigure
+directory /build/pkg/tree-2.3.2/opt/tree = /opt/tree
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

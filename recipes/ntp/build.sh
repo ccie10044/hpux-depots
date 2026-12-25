@@ -22,7 +22,10 @@ mkdir -p /build/src /build/pkg /build/depots /build/log
 # gzip lives in /usr/contrib/bin; set PATH before gtar -z extract.
 PATH="/usr/local/pa20_32/bin:/opt/perl/bin:/opt/gmake/bin:/usr/contrib/bin:/usr/bin:/usr/sbin:/sbin"
 export PATH
-rm -rf "$SRC" "$STAGE"
+# A rerun starts from a clean tree. The old one is kept beside it.
+for d in "$SRC" "$STAGE" "$DEPOT"; do
+  [ ! -d "$d" ] || mv "$d" "$d.old.$$"
+done
 "$GTAR" -C /build/src -xzf /sd/xfer/src/ntp-${VER}.tar.gz
 cd "$SRC"
 
@@ -36,7 +39,12 @@ SHLIB_PATH="${SSLLIB}${SHLIB_PATH:+:$SHLIB_PATH}"
 export SHLIB_PATH
 RANDFILE=/var/tmp/.rnd
 export RANDFILE
-CC="$CC" CFLAGS="-O2" \
+# gcc 4.6.1 above -O0 turns a memcpy() from a byte pointer into a word load,
+# which is a bus error on PA-RISC when the pointer is odd. -fno-tree-sra
+# stops it. The check compiles that copy with this compiler and these flags.
+OPT="-O2 -fno-tree-sra"
+sh /sd/xfer/tools/cc-unaligned.sh "$CC" $OPT
+CC="$CC" CFLAGS="$OPT" \
   CPPFLAGS="-I${SSL}/include" \
   LDFLAGS="-L${SSLLIB} -Wl,+b,${SSLLIB}" \
   ./configure --prefix=/opt/ntp \
@@ -44,6 +52,11 @@ CC="$CC" CFLAGS="-O2" \
     --disable-local-libopts \
     --without-sntp \
     --disable-problem-tests
+grep '^S\["CFLAGS"\]=.*-fno-tree-sra' config.status > /dev/null
+# The top configure runs sntp's, which runs libevent's. libopts is compiled
+# under sntp and is linked into ntpd and ntpq.
+grep '^S\["CFLAGS"\]=.*-fno-tree-sra' sntp/config.status > /dev/null
+grep '^S\["CFLAGS"\]=.*-fno-tree-sra' sntp/libevent/config.status > /dev/null
 "$MAKE" -j1
 "$MAKE" install DESTDIR="$STAGE"
 test -x "$STAGE/opt/ntp/bin/ntpd"
@@ -54,7 +67,6 @@ for cs in ntp.configure ntp.unconfigure; do
   cp /sd/xfer/recipes/$cs /build/src/$cs
   chmod 755 /build/src/$cs
 done
-rm -rf "$DEPOT"
 /usr/sbin/swpackage -s "$PSF" @ "$DEPOT"
 /usr/sbin/swpackage -x media_type=tape -s "$DEPOT" \
   @ /build/depots/ntp-${VER}-hppa-11.11.depot

@@ -1,0 +1,23 @@
+product
+tag whois
+revision 5.6.6
+title whois
+description whois 5.6.6 built on HP-UX 11.11 with GCC 9.5.0, linked as mwhois beside the whois of HP-UX. Installs under /opt/whois.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/whois
+is_locatable false
+fileset
+tag RUN
+revision 5.6.6
+title whois runtime
+configure /build/src/whois.configure
+unconfigure /build/src/whois.unconfigure
+directory /build/pkg/whois-5.6.6/opt/whois = /opt/whois
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

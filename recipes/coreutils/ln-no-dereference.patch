@@ -1,0 +1,31 @@
+*** src/ln.c.orig	2026-12-23 23:37:47.814548660 -0600
+--- src/ln.c	2026-12-23 23:38:03.224175520 -0600
+***************
+*** 666,672 ****
+              = target_directory ? target_directory : file[n_files - 1];
+            int flags = (O_PATHSEARCH | O_DIRECTORY
+                         | (dereference_dest_dir_symlinks ? 0 : O_NOFOLLOW));
+!           destdir_fd = openat_safer (AT_FDCWD, d, flags);
+            if (0 <= destdir_fd)
+              {
+                n_files -= !target_directory;
+--- 666,684 ----
+              = target_directory ? target_directory : file[n_files - 1];
+            int flags = (O_PATHSEARCH | O_DIRECTORY
+                         | (dereference_dest_dir_symlinks ? 0 : O_NOFOLLOW));
+!           /* HP-UX 11.11 has no O_NOFOLLOW, so the open below would follow a
+!              symbolic link to a directory that --no-dereference must not
+!              follow.  Look first, and answer as openat with O_NOFOLLOW
+!              would.  */
+!           struct stat lst;
+!           if (!O_NOFOLLOW && !dereference_dest_dir_symlinks
+!               && lstat (d, &lst) == 0 && S_ISLNK (lst.st_mode))
+!             {
+!               destdir_fd = -1;
+!               errno = ELOOP;
+!             }
+!           else
+!             destdir_fd = openat_safer (AT_FDCWD, d, flags);
+            if (0 <= destdir_fd)
+              {
+                n_files -= !target_directory;

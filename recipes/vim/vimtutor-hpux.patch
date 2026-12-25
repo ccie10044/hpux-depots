@@ -1,0 +1,64 @@
+*** vimtutor.orig
+--- vimtutor
+***************
+*** 12,18 ****
+  
+  # Vim could be called "vim" or "vi".  Also check for "vimN", for people who
+  # have Vim installed with its version number.
+! seq="vim vim91 vim90 vim81 vim80 vim8 vim74 vim73 vim72 vim71 vim70 vim7 vim6 vi"
+  
+  usage()
+  {
+--- 12,20 ----
+  
+  # Vim could be called "vim" or "vi".  Also check for "vimN", for people who
+  # have Vim installed with its version number.
+! # HP-UX depot: this is the Vim the tutor was installed with.  The list ended
+! # with "vi", which is HP's vi when /usr/local/bin is not on PATH.
+! seq="/opt/vim/bin/vim"
+  
+  usage()
+  {
+***************
+*** 158,167 ****
+  done
+  
+  
+! # We need a temp file for the copy.  First try using a standard command.
+  tmp="${TMPDIR-/tmp}"
+! # shellcheck disable=SC2186
+! TUTORCOPY=$(mktemp "$tmp/tutorXXXXXX" || tempfile -p tutor || echo none)
+  
+  # If the standard commands failed then create a directory to put the copy in.
+  # That is a secure way to make a temp file.
+--- 160,171 ----
+  done
+  
+  
+! # We need a temp file for the copy.
+  tmp="${TMPDIR-/tmp}"
+! # HP-UX 11.11: the command that makes a temporary file there ignores the
+! # template, prints /tmp/<login>a<pid> and creates nothing, so the copy would
+! # be written through a name anyone can predict.  Take the directory below.
+! TUTORCOPY=none
+  
+  # If the standard commands failed then create a directory to put the copy in.
+  # That is a secure way to make a temp file.
+***************
+*** 186,192 ****
+  export TUTORCOPY
+  
+  # remove the copy of the tutor on exit
+! trap 'rm -rf "$TODELETE"' EXIT HUP INT QUIT SEGV PIPE TERM
+  
+  for i in $seq; do
+      testvim=$(command -v "$i" 2>/dev/null)
+--- 190,197 ----
+  export TUTORCOPY
+  
+  # remove the copy of the tutor on exit
+! # The directory holds the copy and nothing else once Vim has ended.
+! trap 'rm -f "$TUTORCOPY"; rmdir "$TODELETE"' EXIT HUP INT QUIT PIPE TERM
+  
+  for i in $seq; do
+      testvim=$(command -v "$i" 2>/dev/null)

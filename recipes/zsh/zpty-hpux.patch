@@ -1,0 +1,163 @@
+*** zpty.c.orig
+--- zpty.c
+***************
+*** 30,35 ****
+--- 30,45 ----
+  #include "zpty.mdh"
+  #include "zpty.pro"
+  
++ #ifdef __hpux
++ /*
++  * A read or a write that would block fails with EAGAIN on an HP-UX pty,
++  * and EWOULDBLOCK is another number there. Every test of EWOULDBLOCK in
++  * this file asks whether the pty would block.
++  */
++ # undef EWOULDBLOCK
++ # define EWOULDBLOCK EAGAIN
++ #endif
++ 
+  #ifdef __CYGWIN__
+  #include <cygwin/version.h>
+  #if defined(CYGWIN_VERSION_DLL_MAJOR) && CYGWIN_VERSION_DLL_MAJOR<3002
+***************
+*** 64,70 ****
+  static int
+  ptynonblock(int fd)
+  {
+! #ifdef O_NDELAY
+  # ifdef O_NONBLOCK
+  #  define NONBLOCK (O_NDELAY|O_NONBLOCK)
+  # else /* !O_NONBLOCK */
+--- 74,87 ----
+  static int
+  ptynonblock(int fd)
+  {
+! #if defined(__hpux) && defined(O_NONBLOCK)
+! /*
+!  * HP-UX 11.11 refuses F_SETFL with both flags, and the pty would stay
+!  * blocking. With O_NONBLOCK alone a read with nothing to read fails with
+!  * EAGAIN.
+!  */
+! # define NONBLOCK O_NONBLOCK
+! #elif defined(O_NDELAY)
+  # ifdef O_NONBLOCK
+  #  define NONBLOCK (O_NDELAY|O_NONBLOCK)
+  # else /* !O_NONBLOCK */
+***************
+*** 212,219 ****
+  
+  	return 0;
+      }
+      if ((sfd = open(name, O_RDWR
+! #ifndef __CYGWIN__
+  		    /* It is not clear whether this flag is actually needed. */
+  		    |O_NOCTTY
+  #endif
+--- 229,243 ----
+  
+  	return 0;
+      }
++     /*
++      * Where there is no TIOCSCTTY, as on HP-UX 11.11, the pty becomes the
++      * controlling terminal of the session newptycmd() has just created
++      * when the terminal modules are pushed onto a slave that was opened
++      * without O_NOCTTY. With the flag the command has no controlling
++      * terminal at all: no /dev/tty, and no job control in a shell.
++      */
+      if ((sfd = open(name, O_RDWR
+! #if !defined(__CYGWIN__) && defined(TIOCSCTTY)
+  		    /* It is not clear whether this flag is actually needed. */
+  		    |O_NOCTTY
+  #endif
+***************
+*** 379,384 ****
+--- 403,434 ----
+  	}
+  #endif /* TIOCGWINSZ */
+  
++ #if defined(__hpux) && defined(HAVE_TERMIOS_H)
++ 	/*
++ 	 * A new pty on HP-UX has the settings of a terminal that nothing
++ 	 * has set up yet: the eighth bit of every input byte is cleared,
++ 	 * '#' erases a character, '@' erases the line, the interrupt key
++ 	 * is DEL and there is no suspend key. Other systems hand out a pty
++ 	 * that passes all eight bits and has control-C, DEL, control-U and
++ 	 * control-Z for those keys, and what is written to a pty command
++ 	 * counts on it.
++ 	 */
++ 	{
++ 	    struct ttyinfo info;
++ 
++ 	    if (!ptygettyinfo(slave, &info)) {
++ 		info.tio.c_iflag &= ~ISTRIP;
++ 		info.tio.c_cc[VINTR] = '\003';
++ 		info.tio.c_cc[VERASE] = '\177';
++ 		info.tio.c_cc[VKILL] = '\025';
++ #ifdef VSUSP
++ 		info.tio.c_cc[VSUSP] = '\032';
++ #endif
++ 		ptysettyinfo(slave, &info);
++ 	    }
++ 	}
++ #endif
++ 
+  	if (!echo) {
+  	    struct ttyinfo info;
+  
+***************
+*** 539,545 ****
+      if (cmd->read != -1 || cmd->fin)
+  	return;
+      if ((r = read(cmd->fd, &c, 1)) <= 0) {
+! 	if (kill(cmd->pid, 0) < 0) {
+  	    cmd->fin = 1;
+  	    zclose(cmd->fd);
+  	}
+--- 589,605 ----
+      if (cmd->read != -1 || cmd->fin)
+  	return;
+      if ((r = read(cmd->fd, &c, 1)) <= 0) {
+! 	if (kill(cmd->pid, 0) < 0
+! #ifdef __hpux
+! 	    /*
+! 	     * On the last close of the slave, the master of an HP-UX pty
+! 	     * gets one empty message: one read returns 0, and the next one
+! 	     * waits for ever. The command is often still a zombie at that
+! 	     * moment, and kill() does not fail for a zombie.
+! 	     */
+! 	    || r == 0
+! #endif
+! 	    ) {
+  	    cmd->fin = 1;
+  	    zclose(cmd->fd);
+  	}
+***************
+*** 584,589 ****
+--- 644,654 ----
+  	used = 0;
+  	buf = (char *) zhalloc((blen = 256) + 1);
+      }
++     /*
++      * The loop below can end before it has written to the buffer: when
++      * the first thing it learns is that the command has finished.
++      */
++     buf[used] = '\0';
+      if (cmd->read != -1) {
+  	int readchar = cmd->read;
+  	cmd->read = -1;
+***************
+*** 672,677 ****
+--- 737,749 ----
+  	    }
+  	}
+  	buf[used] = '\0';
++ #ifdef __hpux
++ 	/* See checkptycmd(): this 0 does not come a second time. */
++ 	if (ret == 0) {
++ 	    cmd->fin = 1;
++ 	    zclose(cmd->fd);
++ 	}
++ #endif
+  
+  	if (!prog) {
+  	    if (ret <= 0 || (*args && buf[used - 1] == '\n' &&

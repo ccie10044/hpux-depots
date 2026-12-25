@@ -1,0 +1,23 @@
+product
+tag libiconv
+revision 1.19.1
+title libiconv
+description GNU libiconv 1.19.1 built on HP-UX 11.11 with GCC 9.5.0. Installs under /opt/libiconv.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/libiconv
+is_locatable false
+fileset
+tag RUN
+revision 1.19.1
+title libiconv runtime
+configure /build/src/libiconv.configure
+unconfigure /build/src/libiconv.unconfigure
+directory /build/pkg/libiconv-1.19.1/opt/libiconv = /opt/libiconv
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

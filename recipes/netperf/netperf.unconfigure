@@ -1,0 +1,18 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/netperf
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in
+      "$PREFIX"/*) rm -f "$dst" ;;
+    esac
+  fi
+}
+
+unlink_one "/usr/local/bin/netperf"
+unlink_one "/usr/local/bin/netserver"
+unlink_one "/usr/local/man/man1/netperf.1"
+unlink_one "/usr/local/man/man1/netserver.1"
+exit 0

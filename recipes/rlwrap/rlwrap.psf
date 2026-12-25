@@ -1,0 +1,23 @@
+product
+tag rlwrap
+revision 0.48
+title rlwrap
+description rlwrap 0.48 built on HP-UX 11.11 with GCC 9.5.0, with GNU readline 8.3 linked in. Installs under /opt/rlwrap.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/rlwrap
+is_locatable false
+fileset
+tag RUN
+revision 0.48
+title rlwrap runtime
+configure /build/src/rlwrap.configure
+unconfigure /build/src/rlwrap.unconfigure
+directory /build/pkg/rlwrap-0.48/opt/rlwrap = /opt/rlwrap
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

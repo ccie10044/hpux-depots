@@ -1,0 +1,16 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/readline
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in
+      "$PREFIX"/*) rm -f "$dst" ;;
+    esac
+  fi
+}
+
+unlink_one "/usr/local/man/man3/readline.3"
+unlink_one "/usr/local/man/man3/history.3"
+exit 0

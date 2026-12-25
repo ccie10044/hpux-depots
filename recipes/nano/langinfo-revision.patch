@@ -1,0 +1,17 @@
+*** src/nano.c.orig
+--- src/nano.c
+***************
+*** 31,36 ****
+--- 31,42 ----
+  #endif
+  #ifdef ENABLE_UTF8
+  #include <langinfo.h>
++ #ifdef __hpux
++ /* On HP-UX <langinfo.h> has an item named REVISION (64, marked obsolete).
++  * In this file that name is the revision of a build from git, and a build
++  * from the tarball has none. */
++ #undef REVISION
++ #endif
+  #endif
+  #include <locale.h>
+  #include <string.h>

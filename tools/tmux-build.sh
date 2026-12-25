@@ -14,11 +14,13 @@ T=/usr/local/bin/tmux
 S=build
 LOGDIR=/build/log
 
-# "<window> <pane_dead>" for every build window in the session.  @build marks
+# "<window> <pane_dead>" for every build pane in the session.  @build marks
 # the windows this script started, so a shell opened by hand is not a build.
+# The start command marks the pane: one that somebody split off inside a
+# build window carries the window's @build and is not a build either.
 panes() {
-	"$T" list-panes -s -t "=$S" -F '#{window_name} #{pane_dead} #{@build}' 2>/dev/null |
-	    awk '$3 == 1 { print $1, $2 }'
+	"$T" list-panes -s -t "=$S" -F '#{window_name} #{pane_dead} #{@build} #{pane_start_command}' 2>/dev/null |
+	    awk '$3 == 1 && /tmux-build: / { print $1, $2 }'
 }
 
 case "$1" in

@@ -1,0 +1,23 @@
+product
+tag lua
+revision 5.5.1
+title Lua
+description Lua 5.5.1 built on HP-UX 11.11 with GCC 9.5.0. Installs under /opt/lua.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/lua
+is_locatable false
+fileset
+tag RUN
+revision 5.5.1
+title Lua interpreter, compiler, library and headers
+configure /build/src/lua.configure
+unconfigure /build/src/lua.unconfigure
+directory /build/pkg/lua-5.5.1/opt/lua = /opt/lua
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

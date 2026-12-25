@@ -1,0 +1,23 @@
+product
+tag gfile
+revision 5.48
+title gfile
+description file 5.48 built on HP-UX 11.11 with GCC 9.5.0. Installs under /opt/gfile.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/gfile
+is_locatable false
+fileset
+tag RUN
+revision 5.48
+title gfile runtime
+configure /build/src/gfile.configure
+unconfigure /build/src/gfile.unconfigure
+directory /build/pkg/gfile-5.48/opt/gfile = /opt/gfile
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

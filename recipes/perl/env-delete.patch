@@ -1,0 +1,30 @@
+*** util.c.orig
+--- util.c
+***************
+*** 2388,2393 ****
+--- 2388,2412 ----
+  
+  #  else /* ! HAS_UNSETENV */
+  
++ #    ifdef __hpux
++         /* HP-UX 11.11 has no unsetenv(), and putenv("NAME=") leaves NAME
++          * in the environment with an empty value: a child of the program
++          * still finds it set. The entry is taken out of environ here. */
++         if (!val) {
++             const Size_t dlen = strlen(nam);
++             char **from, **to;
++             ENV_LOCK;
++             if (environ) {
++                 for (from = to = environ; *from; from++) {
++                     if (strncmp(*from, nam, dlen) != 0 || (*from)[dlen] != '=')
++                         *to++ = *from;
++                 }
++                 *to = NULL;
++             }
++             ENV_UNLOCK;
++             return;
++         }
++ #    endif
+          const Size_t nlen = strlen(nam);
+          if (!val) {
+             val = "";

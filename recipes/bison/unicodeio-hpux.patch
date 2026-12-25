@@ -1,0 +1,16 @@
+*** lib/unicodeio.c.orig
+--- lib/unicodeio.c
+***************
+*** 151,156 ****
+--- 151,161 ----
+  # if !defined _LIBICONV_VERSION && MUSL_LIBC
+            || (res > 0 && outptr - outbuf == 1 && *outbuf == '*')
+  # endif
++           /* HP-UX 11.11 iconv() inserts a SUB (0x1a) if it cannot convert.  */
++ # if !defined _LIBICONV_VERSION && defined __hpux
++           || (res > 0 && code != 0x1a && outptr - outbuf == 1
++               && *outbuf == '\032')
++ # endif
+           )
+          return failure (code, NULL, callback_arg);
+  

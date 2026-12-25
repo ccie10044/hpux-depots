@@ -1,0 +1,23 @@
+product
+tag gbc
+revision 1.08.2
+title gbc
+description GNU bc 1.08.2 and dc 1.5.2 built on HP-UX 11.11 with GCC 9.5.0, with line editing from GNU readline 8.3. Installs under /opt/gbc.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/gbc
+is_locatable false
+fileset
+tag RUN
+revision 1.08.2
+title gbc runtime
+configure /build/src/gbc.configure
+unconfigure /build/src/gbc.unconfigure
+directory /build/pkg/gbc-1.08.2/opt/gbc = /opt/gbc
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

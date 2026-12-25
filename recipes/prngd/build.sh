@@ -17,14 +17,22 @@ if [ ! -d /wrk/pa20_32-4.6.1/lib ]; then
   ln -s /usr/local/pa20_32/lib /wrk/pa20_32-4.6.1/lib
 fi
 mkdir -p /build/src /build/pkg /build/depots /build/log
-rm -rf "$SRC" "$STAGE"
+# A rerun starts from a clean tree. The old one is kept beside it.
+for d in "$SRC" "$STAGE" "$DEPOT"; do
+  [ ! -d "$d" ] || mv "$d" "$d.old.$$"
+done
 "$GTAR" -C /build/src -xzf /sd/xfer/src/prngd-${VER}.tar.gz
 cd "$SRC"
 
+# gcc 4.6.1 above -O0 turns a memcpy() from a byte pointer into a word load,
+# which is a bus error on PA-RISC when the pointer is odd. -fno-tree-sra
+# stops it. The check compiles that copy with this compiler and these flags.
+OPT="-O2 -fno-tree-sra"
+sh /sd/xfer/tools/cc-unaligned.sh "$CC" $OPT
 # Makefile is all comments; write the active lines for HP-UX 11 + gcc.
 cat > Makefile.local <<'EOF'
 CC=/usr/local/pa20_32/bin/gcc
-CFLAGS=-O2 -D_HPUX_SOURCE -Wall -DHPUX11
+CFLAGS=-O2 -fno-tree-sra -D_HPUX_SOURCE -Wall -DHPUX11
 LDFLAGS=
 SYSLIBS=
 LIBS=$(SYSLIBS)
@@ -38,6 +46,8 @@ prngd: $(OBJS)
 clean:
 	rm -f $(OBJS) prngd
 EOF
+# The flags above are a second copy of the ones the check ran with.
+grep "^CFLAGS=$OPT " Makefile.local > /dev/null
 "$MAKE" -f Makefile.local -j1
 
 mkdir -p "$STAGE/opt/prngd/bin" \
@@ -53,7 +63,6 @@ test -x "$STAGE/opt/prngd/sbin/prngd"
 "$STAGE/opt/prngd/sbin/prngd" -v
 
 cp /sd/xfer/recipes/prngd.psf "$PSF"
-rm -rf "$DEPOT"
 /usr/sbin/swpackage -s "$PSF" @ "$DEPOT"
 /usr/sbin/swpackage -x media_type=tape -s "$DEPOT" \
   @ /build/depots/prngd-${VER}-hppa-11.11.depot

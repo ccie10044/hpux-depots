@@ -1,0 +1,23 @@
+product
+tag dos2unix
+revision 7.5.8
+title dos2unix
+description dos2unix 7.5.8 built on HP-UX 11.11 with GCC 9.5.0. Installs under /opt/dos2unix.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/dos2unix
+is_locatable false
+fileset
+tag RUN
+revision 7.5.8
+title dos2unix runtime
+configure /build/src/dos2unix.configure
+unconfigure /build/src/dos2unix.unconfigure
+directory /build/pkg/dos2unix-7.5.8/opt/dos2unix = /opt/dos2unix
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

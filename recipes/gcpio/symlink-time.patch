@@ -1,0 +1,24 @@
+*** src/util.c.orig
+--- src/util.c
+***************
+*** 1258,1265 ****
+    ts[1].tv_sec = mtime;
+  
+    /* Silently ignore EROFS because reading the file won't have upset its
+!      timestamp if it's on a read-only filesystem. */
+!   if (fdutimensat (fd, AT_FDCWD, name, ts, atflag) < 0 && errno != EROFS)
+      utime_error (name);
+  }
+  
+--- 1258,1268 ----
+    ts[1].tv_sec = mtime;
+  
+    /* Silently ignore EROFS because reading the file won't have upset its
+!      timestamp if it's on a read-only filesystem.
+!      HP-UX 11.11 has no lutimes and no utimensat, so the times of a symbolic
+!      link cannot be set there. That is not a failure of the copy. */
+!   if (fdutimensat (fd, AT_FDCWD, name, ts, atflag) < 0 && errno != EROFS
+!       && !(atflag == AT_SYMLINK_NOFOLLOW && errno == ENOSYS))
+      utime_error (name);
+  }
+  

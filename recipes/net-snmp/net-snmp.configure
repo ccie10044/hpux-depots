@@ -1,0 +1,48 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/net-snmp
+link_one() {
+  src="$1"
+  dst="$2"
+  [ -e "$src" ] || return 0
+  dstdir=$(dirname "$dst")
+  [ -d "$dstdir" ] || mkdir -p "$dstdir"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    [ "$cur" = "$src" ] && return 0
+    echo "ERROR: collision at $dst -> $cur (wanted $src)" >&2
+    return 1
+  elif [ -e "$dst" ]; then
+    echo "ERROR: collision at $dst (exists and is not a symlink)" >&2
+    return 1
+  fi
+  ln -s "$src" "$dst"
+}
+
+# snmpinform is a link to snmptrap in the depot: the program looks at its name.
+link_one "$PREFIX/bin/snmpget" "/usr/local/bin/snmpget"
+link_one "$PREFIX/bin/snmpgetnext" "/usr/local/bin/snmpgetnext"
+link_one "$PREFIX/bin/snmpwalk" "/usr/local/bin/snmpwalk"
+link_one "$PREFIX/bin/snmpbulkwalk" "/usr/local/bin/snmpbulkwalk"
+link_one "$PREFIX/bin/snmpset" "/usr/local/bin/snmpset"
+link_one "$PREFIX/bin/snmptable" "/usr/local/bin/snmptable"
+link_one "$PREFIX/bin/snmptranslate" "/usr/local/bin/snmptranslate"
+link_one "$PREFIX/bin/snmptrap" "/usr/local/bin/snmptrap"
+link_one "$PREFIX/bin/snmpinform" "/usr/local/bin/snmpinform"
+link_one "$PREFIX/sbin/snmptrapd" "/usr/local/bin/snmptrapd"
+link_one "$PREFIX/share/man/man1/snmpget.1" "/usr/local/man/man1/snmpget.1"
+link_one "$PREFIX/share/man/man1/snmpgetnext.1" "/usr/local/man/man1/snmpgetnext.1"
+link_one "$PREFIX/share/man/man1/snmpwalk.1" "/usr/local/man/man1/snmpwalk.1"
+link_one "$PREFIX/share/man/man1/snmpbulkwalk.1" "/usr/local/man/man1/snmpbulkwalk.1"
+link_one "$PREFIX/share/man/man1/snmpset.1" "/usr/local/man/man1/snmpset.1"
+link_one "$PREFIX/share/man/man1/snmptable.1" "/usr/local/man/man1/snmptable.1"
+link_one "$PREFIX/share/man/man1/snmptranslate.1" "/usr/local/man/man1/snmptranslate.1"
+link_one "$PREFIX/share/man/man1/snmptrap.1" "/usr/local/man/man1/snmptrap.1"
+link_one "$PREFIX/share/man/man1/snmpinform.1" "/usr/local/man/man1/snmpinform.1"
+link_one "$PREFIX/share/man/man1/snmpcmd.1" "/usr/local/man/man1/snmpcmd.1"
+link_one "$PREFIX/share/man/man5/snmp.conf.5" "/usr/local/man/man5/snmp.conf.5"
+link_one "$PREFIX/share/man/man5/snmp_config.5" "/usr/local/man/man5/snmp_config.5"
+link_one "$PREFIX/share/man/man5/snmptrapd.conf.5" "/usr/local/man/man5/snmptrapd.conf.5"
+link_one "$PREFIX/share/man/man5/variables.5" "/usr/local/man/man5/variables.5"
+link_one "$PREFIX/share/man/man8/snmptrapd.8" "/usr/local/man/man8/snmptrapd.8"
+exit 0

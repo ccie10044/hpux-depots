@@ -1,0 +1,54 @@
+*** complete.c.orig
+--- complete.c
+***************
+*** 3062,3068 ****
+  
+    if (RL_ISSTATE (RL_STATE_TERMPREPPED))
+      fprintf (rl_outstream, "\r\n");
+!   fprintf (rl_outstream, "%zd\n", len);
+    fprintf (rl_outstream, "%s\n", text);
+    fprintf (rl_outstream, "%d:%d\n", start, end);	/* : because it's not a radix character */
+    for (i = 0; i < len; i++)
+--- 3062,3068 ----
+  
+    if (RL_ISSTATE (RL_STATE_TERMPREPPED))
+      fprintf (rl_outstream, "\r\n");
+!   fprintf (rl_outstream, "%lu\n", (unsigned long)len);
+    fprintf (rl_outstream, "%s\n", text);
+    fprintf (rl_outstream, "%d:%d\n", start, end);	/* : because it's not a radix character */
+    for (i = 0; i < len; i++)
+*** display.c.orig
+--- display.c
+***************
+*** 3140,3153 ****
+  
+  #if defined (HAVE_VSNPRINTF)
+    bneed = vsnprintf (msg_buf, msg_bufsiz, format, args);
+!   if (bneed >= msg_bufsiz - 1)
+!     {
+!       msg_bufsiz = bneed + 1;
+        msg_buf = xrealloc (msg_buf, msg_bufsiz);
+        va_end (args);
+  
+        va_start (args, format);
+!       vsnprintf (msg_buf, msg_bufsiz - 1, format, args);
+      }
+  #else
+    vsprintf (msg_buf, format, args);
+--- 3140,3155 ----
+  
+  #if defined (HAVE_VSNPRINTF)
+    bneed = vsnprintf (msg_buf, msg_bufsiz, format, args);
+!   /* HP-UX 11.11: vsnprintf() returns -1 when the text does not fit, and not
+!      the length it needs. The buffer is doubled until it does. */
+!   while ((bneed < 0 && msg_bufsiz < 65536) || bneed >= msg_bufsiz - 1)
+!     {
+!       msg_bufsiz = bneed < 0 ? msg_bufsiz * 2 : bneed + 2;
+        msg_buf = xrealloc (msg_buf, msg_bufsiz);
+        va_end (args);
+  
+        va_start (args, format);
+!       bneed = vsnprintf (msg_buf, msg_bufsiz - 1, format, args);
+      }
+  #else
+    vsprintf (msg_buf, format, args);

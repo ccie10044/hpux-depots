@@ -1,0 +1,114 @@
+*** src/iperf_util.c.orig
+--- src/iperf_util.c
+***************
+*** 50,55 ****
+--- 50,106 ----
+  #include "iperf.h"
+  #include "iperf_api.h"
+  
++ #ifdef __hpux
++ /*
++  * HP-UX 11.11 has no strsignal().
++  */
++ char *
++ iperf_hpux_strsignal(int sig)
++ {
++     static char buf[32];
++ 
++     switch (sig) {
++     case SIGHUP:
++         return "Hangup";
++     case SIGINT:
++         return "Interrupt";
++     case SIGTERM:
++         return "Terminated";
++     }
++     snprintf(buf, sizeof(buf), "Signal %d", sig);
++     return buf;
++ }
++ 
++ /*
++  * HP-UX 11.11 has no /dev/urandom unless the KRNG11i product is installed.
++  * What iperf3 reads from it is the cookie that names a test and the payload
++  * of the streams. Without the device both are numbers from the C library,
++  * seeded from the clock and the process id: the payload does not compress,
++  * and the cookie can be guessed by someone who knows when the test started.
++  */
++ static void
++ hpux_pseudo_random(void *out, size_t outsize)
++ {
++     static int seeded;
++     unsigned char *p = (unsigned char *) out;
++     size_t i;
++ 
++     if (!seeded) {
++         struct timeval tv;
++         unsigned short seed[3];
++ 
++         gettimeofday(&tv, NULL);
++         seed[0] = (unsigned short) tv.tv_usec;
++         seed[1] = (unsigned short) ((tv.tv_usec >> 16) ^ tv.tv_sec);
++         seed[2] = (unsigned short) ((tv.tv_sec >> 16) ^ getpid());
++         seed48(seed);
++         seeded = 1;
++     }
++     for (i = 0; i < outsize; i++)
++         p[i] = (unsigned char) (lrand48() >> 16);
++ }
++ #endif
++ 
+  /*
+   * Read entropy from /dev/urandom
+   * Errors are fatal.
+***************
+*** 64,69 ****
+--- 115,126 ----
+      if (!outsize) return 0;
+  
+      frandom = fopen(rndfile, "rb");
++ #ifdef __hpux
++     if (frandom == NULL && errno == ENOENT) {
++         hpux_pseudo_random(out, outsize);
++         return 0;
++     }
++ #endif
+      if (frandom == NULL) {
+          iperf_errexit(NULL, "error - failed to open %s: %s\n",
+                        rndfile, strerror(errno));
+*** src/iperf_util.h.orig
+--- src/iperf_util.h
+***************
+*** 32,37 ****
+--- 32,43 ----
+  #include <sys/select.h>
+  #include <stddef.h>
+  
++ #ifdef __hpux
++ /* HP-UX 11.11 has no strsignal(); iperf_util.c has one. */
++ char *iperf_hpux_strsignal(int sig);
++ #define strsignal iperf_hpux_strsignal
++ #endif
++ 
+  int readentropy(void *out, size_t outsize);
+  
+  void fill_with_repeating_pattern(void *out, size_t outsize);
+*** src/iperf_server_api.c.orig
+--- src/iperf_server_api.c
+***************
+*** 114,120 ****
+  {
+      retry:
+      if((test->listener = netannounce(test->settings->domain, Ptcp, test->bind_address, test->bind_dev, test->server_port)) < 0) {
+! 	if (errno == EAFNOSUPPORT && (test->settings->domain == AF_INET6 || test->settings->domain == AF_UNSPEC)) {
+  	    /* If we get "Address family not supported by protocol", that
+  	    ** probably means we were compiled with IPv6 but the running
+  	    ** kernel does not actually do IPv6.  This is not too unusual,
+--- 114,121 ----
+  {
+      retry:
+      if((test->listener = netannounce(test->settings->domain, Ptcp, test->bind_address, test->bind_dev, test->server_port)) < 0) {
+! 	/* HP-UX 11.11 without its IPv6 product says EPROTONOSUPPORT here. */
+! 	if ((errno == EAFNOSUPPORT || errno == EPROTONOSUPPORT) && (test->settings->domain == AF_INET6 || test->settings->domain == AF_UNSPEC)) {
+  	    /* If we get "Address family not supported by protocol", that
+  	    ** probably means we were compiled with IPv6 but the running
+  	    ** kernel does not actually do IPv6.  This is not too unusual,

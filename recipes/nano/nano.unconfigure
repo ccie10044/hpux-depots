@@ -1,0 +1,19 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/nano
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in
+      "$PREFIX"/*) rm -f "$dst" ;;
+    esac
+  fi
+}
+
+unlink_one "/usr/local/bin/nano"
+unlink_one "/usr/local/bin/rnano"
+unlink_one "/usr/local/man/man1/nano.1"
+unlink_one "/usr/local/man/man1/rnano.1"
+unlink_one "/usr/local/man/man5/nanorc.5"
+exit 0

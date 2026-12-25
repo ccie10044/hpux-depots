@@ -1,0 +1,20 @@
+*** build.info.orig
+--- build.info
+***************
+*** 5,12 ****
+    $RC4ASM_x86=rc4-586.S
+    $RC4ASM_x86_64=rc4-x86_64.s rc4-md5-x86_64.s
+    $RC4ASM_s390x=rc4-s390x.s
+!   $RC4ASM_parisc11=rc4-parisc.s
+!   $RC4ASM_parisc20_64=$RC4ASM_parisc11
+    $RC4ASM_c64xplus=rc4-c64xplus.s
+  
+    # Now that we have defined all the arch specific variables, use the
+--- 5,11 ----
+    $RC4ASM_x86=rc4-586.S
+    $RC4ASM_x86_64=rc4-x86_64.s rc4-md5-x86_64.s
+    $RC4ASM_s390x=rc4-s390x.s
+!   $RC4ASM_parisc20_64=rc4-parisc.s
+    $RC4ASM_c64xplus=rc4-c64xplus.s
+  
+    # Now that we have defined all the arch specific variables, use the
