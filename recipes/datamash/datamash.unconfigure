@@ -1,0 +1,14 @@
+#!/usr/bin/sh
+PREFIX=/opt/datamash
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in "$PREFIX"/*) rm -f "$dst" ;; esac
+  fi
+}
+unlink_one "/usr/local/bin/datamash"
+unlink_one "/usr/local/bin/decorate"
+unlink_one "/usr/local/man/man1/datamash.1"
+unlink_one "/usr/local/man/man1/decorate.1"
+exit 0

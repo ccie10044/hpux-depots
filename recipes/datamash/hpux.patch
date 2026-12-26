@@ -1,0 +1,198 @@
+*** src/randutils.c.orig
+--- src/randutils.c
+***************
+*** 27,32 ****
+--- 27,35 ----
+  #include <time.h>
+  #include <unistd.h>
+  #include <sys/random.h>
++ #ifdef __hpux
++ #include <sys/time.h>
++ #endif
+  
+  #include "randutils.h"
+  
+***************
+*** 35,46 ****
+--- 38,59 ----
+  {
+    if (!force_seed)
+      {
++ #ifdef __hpux
++       /* HP-UX 11.11 has no getrandom() and no /dev/urandom: the call below
++          would fail at every start and print an "Error ..." line.  The seed is
++          no secret, it only picks a line for "rand": clock and process id.  */
++       struct timeval tv;
++       gettimeofday (&tv, NULL);
++       seed = (unsigned long) tv.tv_sec ^ ((unsigned long) tv.tv_usec << 12)
++              ^ ((unsigned long) getpid () << 16);
++ #else
+        errno = 0;
+        ssize_t nbytes = getrandom (&seed, sizeof (seed), 0);
+        if (nbytes == -1 || errno != 0)
+          {
+            fprintf (stderr, "Error %d: %s\n", errno, strerror (errno));
+          }
++ #endif
+      }
+    srandom (seed);
+  }
+*** src/double-format.c.orig
+--- src/double-format.c
+***************
+*** 73,78 ****
+--- 73,87 ----
+           _("format %s has unknown/invalid type %%%c directive"),
+    quote (fmt), fmt[i]);
+  
++ #ifdef __hpux
++   /* The printf of the HP-UX 11.11 libc is older than C99: it has no %a and
++      prints the letter in place of the number.  */
++   if (fmt[i] == 'a' || fmt[i] == 'A')
++     die (EXIT_FAILURE, 0,
++          _("format %s: HP-UX 11.11 cannot print the type %%%c"),
++          quote (fmt), fmt[i]);
++ #endif
++ 
+    /* Copy characters until the type character, add 'L', then the type,
+       then the rest of the format string. */
+    memcpy (out, fmt, i);
+*** src/system.h.orig
+--- src/system.h
+***************
+*** 138,143 ****
+--- 138,155 ----
+    fprintf (stderr, _("Try '%s --help' for more information.\n"), program_name);
+  }
+  
++ #ifdef __hpux
++ /* HP-UX 11.11: SORT_PATH is the sort of the coreutils depot, which need not
++    be installed.  Without it, HP's own sort is taken.  That one has no -s, and
++    its -z is a record size: see check_hp_sort() in datamash.c.  */
++ # define HP_SORT "/usr/bin/sort"
++ static inline const char *
++ default_sort (void)
++ {
++   return access (SORT_PATH, X_OK) == 0 ? SORT_PATH : HP_SORT;
++ }
++ #endif
++ 
+  #ifndef ATTRIBUTE_NORETURN
+  # define ATTRIBUTE_NORETURN __attribute__ ((__noreturn__))
+  #endif
+*** src/datamash.c.orig
+--- src/datamash.c
+***************
+*** 105,111 ****
+--- 105,115 ----
+  static int explicit_output_delimiter = -1;
+  
+  /* Path to default sort program */
++ #ifdef __hpux
++ static const char *sort_cmd = NULL;     /* default_sort() in system.h */
++ #else
+  static const char *sort_cmd = SORT_PATH;
++ #endif
+  
+  enum
+  {
+***************
+*** 1146,1151 ****
+--- 1150,1178 ----
+  }
+  
+  
++ #ifdef __hpux
++ /* The sort of HP-UX 11.11 puts lines with equal keys in the order of the
++    whole line (it has no -s) and takes no NUL-terminated lines.  An answer
++    that depends on the order of the lines inside a group would be another
++    one without a word, so it is refused.  */
++ static void
++ check_hp_sort (void)
++ {
++   bool by_order = print_full_line || !case_sensitive
++                   || dm->mode == MODE_REMOVE_DUPS;
++ 
++   for (size_t i = 0; i < dm->num_ops; ++i)
++     if (dm->ops[i].op == OP_FIRST || dm->ops[i].op == OP_LAST
++         || dm->ops[i].op == OP_COLLAPSE)
++       by_order = true;
++   if (by_order || eolchar == '\0')
++     die (EXIT_FAILURE, 0,
++          _("-s with first, last, collapse, rmdup, -f, -i or -z needs GNU sort,"
++            " not %s: install the coreutils depot or name one with --sort-cmd"),
++          HP_SORT);
++ }
++ #endif
++ 
+  static void
+  open_input ()
+  {
+***************
+*** 1154,1159 ****
+--- 1181,1197 ----
+        char delim[2] = { 0, 0 };
+        char **args = xcalloc (dm->num_grps + 8, sizeof (char *));
+        int argc = 0;
++       bool stable_sort = true;
++ 
++ #ifdef __hpux
++       if (sort_cmd == NULL)
++         sort_cmd = default_sort ();
++       if (STREQ (sort_cmd, HP_SORT))
++         {
++           check_hp_sort ();
++           stable_sort = false;
++         }
++ #endif
+  
+        if (input_header)
+          {
+***************
+*** 1173,1179 ****
+           (prevent sort from re-ordering lines which are not part of the group.
+           '-s' is not standard POSIX, but very commonly supported, including
+           on GNU coreutils, Busybox, FreeBSD, MacOSX */
+!       args[argc++] = "-s";
+  #endif
+  
+        if (eolchar == '\0')
+--- 1211,1218 ----
+           (prevent sort from re-ordering lines which are not part of the group.
+           '-s' is not standard POSIX, but very commonly supported, including
+           on GNU coreutils, Busybox, FreeBSD, MacOSX */
+!       if (stable_sort)          /* not HP's sort, see check_hp_sort() */
+!         args[argc++] = "-s";
+  #endif
+  
+        if (eolchar == '\0')
+*** src/decorate.c.orig
+--- src/decorate.c
+***************
+*** 42,48 ****
+--- 42,52 ----
+  #define AUTHORS \
+    proper_name ("Assaf Gordon, Timothy Rice, Shawn Wagner and Erik Auerswald")
+  
++ #ifdef __hpux
++ static const char *sort_cmd = NULL;     /* default_sort() in system.h */
++ #else
+  static const char *sort_cmd = SORT_PATH;
++ #endif
+  
+  static bool debug_print_pid = false;
+  
+***************
+*** 1006,1011 ****
+--- 1010,1020 ----
+          }
+      }
+  
++ #ifdef __hpux
++   if (sort_cmd == NULL)
++     sort_cmd = default_sort ();
++ #endif
++ 
+    if (decorate_only && undecorate_fields)
+      die (SORT_FAILURE, 0,
+           _("--decorate and --undecorate options are mutually exclusive"));

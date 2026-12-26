@@ -64,6 +64,18 @@ DEF="$DEF -DSQLITE_DQS=0 -DSQLITE_ENABLE_FTS4 -DSQLITE_ENABLE_FTS5 -DSQLITE_ENAB
 DEF="$DEF -DSQLITE_ENABLE_EXPLAIN_COMMENTS -DSQLITE_ENABLE_UNKNOWN_SQL_FUNCTION"
 DEF="$DEF -DSQLITE_ENABLE_STMTVTAB -DSQLITE_ENABLE_DBPAGE_VTAB -DSQLITE_ENABLE_DBSTAT_VTAB"
 DEF="$DEF -DSQLITE_ENABLE_BYTECODE_VTAB -DSQLITE_ENABLE_OFFSET_SQL_FUNC"
+# The longest path is FILENAME_MAX in sqlite, and HP's <stdio.h> has 14 for
+# that. Built so, getcwd() and readlink() were given 14 bytes: a database
+# named without its directory did not open ("unable to open database file"),
+# nor did one behind a symbolic link to a longer name. PATH_MAX is 1023 here.
+DEF="$DEF -DSQLITE_MAX_PATHLEN=1024"
+# The same 14 cut the name of the output file that .show prints.
+sed 's/^  char outfile\[FILENAME_MAX\];/  char outfile[1024];/' shell.c > shell.c.new
+if [ "$(grep -c '^  char outfile\[1024\];' shell.c.new)" != 1 ] || grep '^  char outfile\[FILENAME_MAX' shell.c.new; then
+  echo "FAIL: shell.c declares outfile in another way than 3.55.0 did"
+  exit 1
+fi
+mv shell.c.new shell.c
 # The SQL math functions call the C library's. Those of C99 are tried here:
 # with all of them in libm the full set is built, and without, the set that
 # C89 has.
@@ -220,6 +232,14 @@ sql "$T/b.sql" "$T/t.db" "$T/b.want"
 # The file is a database to a second run, and a dump of it loads into a new
 # file that dumps the same. One row holds a blob of 100,000 bytes.
 eq "$("$X" -batch "$T/t.db" 'SELECT count(*), max(a) FROM t; PRAGMA integrity_check;' | tr '\n' ' ')" "3|9223372036854775807 ok " "the file, opened again"
+# The same file by a name without a directory, as a new file by such a name,
+# and through a symbolic link to a name of more than 14 characters.
+eq "$(cd "$T" && "$X" -batch t.db 'SELECT count(*) FROM t;' 2>&1)" "3" "the file, named without its directory"
+eq "$(cd "$T" && "$X" -batch a-new-database-file.db 'CREATE TABLE n(a); INSERT INTO n VALUES (8); SELECT a FROM n;' 2>&1)" "8" "a new file, named without its directory"
+ln -s "$T/a-new-database-file.db" "$T/link.db"
+eq "$("$X" -batch "$T/link.db" 'SELECT a FROM n;' 2>&1)" "8" "a file behind a symbolic link"
+eq "$(cd "$T" && "$X" -batch :memory: '.output a-longer-output-name.txt' .show && grep '^ *output:' a-longer-output-name.txt | sed 's/^ *//')" "output: a-longer-output-name.txt" "the name .show prints"
+rm -f "${T:?}/link.db" "${T:?}/a-new-database-file.db" "${T:?}/a-longer-output-name.txt"
 "$X" -batch "$T/t.db" .dump > "$T/d1.sql"
 "$X" -batch "$T/t2.db" < "$T/d1.sql"
 "$X" -batch "$T/t2.db" .dump > "$T/d2.sql"

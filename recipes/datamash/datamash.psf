@@ -1,0 +1,23 @@
+product
+tag datamash
+revision 1.9
+title datamash
+description GNU datamash 1.9, sums, statistics, group-by, pivot and transpose of columns from the shell, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/datamash
+is_locatable false
+fileset
+tag RUN
+revision 1.9
+title datamash runtime
+configure /build/src/datamash.configure
+unconfigure /build/src/datamash.unconfigure
+directory /build/pkg/datamash-1.9/opt/datamash = /opt/datamash
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

@@ -52,6 +52,10 @@ printf '%%%%\na   ;\n%%%%\n' > t.l
 chk flex "1 flex 2.6.4" "`flex -o lex.c t.l 2>&1; grep -c 'define YY_FLEX_SUBMINOR_VERSION 4' lex.c` `flex --version`"
 out=$(sqlite3 :memory: 'select sqlite_version(), 6*7;')
 chk sqlite3 "3.55.0|42" "$out"
+# By a name without a directory, and through a link to a longer name.
+out=$(sqlite3 a-new-database-file.db 'create table t(a); insert into t values(8); select a from t;' 2>&1)
+ln -s "$V/a-new-database-file.db" sqlite-link.db
+chk sqlite3-names "8 8" "$out $(sqlite3 "$V/sqlite-link.db" 'select a from t;' 2>&1)"
 out=$(nano --version 2>&1 | head -1)
 chk nano "version 9.4" "$out"
 cp a.txt a2.txt
@@ -410,6 +414,11 @@ out=$(groff -man -t -Tascii -P-c g.1 2>&1 | col -bx | tr '\t\n' '  ' | tr -s ' '
 chk groff "NAME t - a page red blue" "$out"
 out=$(type nroff tbl neqn soelim col | sed 's/.* //' | tr '\n' ' ')
 chk groff-names "/usr/bin/nroff /usr/bin/tbl /usr/bin/neqn /usr/bin/soelim /usr/bin/col" "$out"
+# datamash: groups with a sum and a median. decorate: IP addresses in order.
+out=$(printf 'a 1\nb 10\na 4\nb 20\na 2.5\n' | datamash -s -W -g 1 sum 2 median 2 | tr '\t\n' ' |')
+chk datamash "a 7.5 2.5|b 30 15|" "$out"
+out=$(printf '192.0.2.10\n192.0.2.9\n' | decorate -k1,1:ipv4 | tr '\n' ' ')
+chk decorate "192.0.2.9 192.0.2.10" "$out"
 echo "$n checks, $bad failed; scratch $V"
 echo VERIFY-DONE
 [ $bad = 0 ]
