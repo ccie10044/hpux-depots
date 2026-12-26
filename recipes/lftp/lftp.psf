@@ -1,0 +1,23 @@
+product
+tag lftp
+revision 4.9.3
+title lftp
+description lftp 4.9.3 built on HP-UX 11.11 with GCC 9.5.0: a client for FTP, FTPS, HTTP, HTTPS and SFTP with mirror and a queue; OpenSSL, readline, ncurses, zlib and libiconv linked in. Installs under /opt/lftp.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/lftp
+is_locatable false
+fileset
+tag RUN
+revision 4.9.3
+title lftp runtime
+configure /build/src/lftp.configure
+unconfigure /build/src/lftp.unconfigure
+directory /build/pkg/lftp-4.9.3/opt/lftp = /opt/lftp
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

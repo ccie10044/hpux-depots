@@ -1,0 +1,148 @@
+recipes/lftp/hpux.patch: what lftp 4.9.3 needs on HP-UX 11.11 (GCC 9.5.0).
+A context diff, for HP's patch: cd lftp-4.9.3 && patch -p0 < hpux.patch
+
+lib/string.in.h   strerror() is declared in HP's <errno.h> for C++ as well
+                  (the same change as recipes/groff/strerror.patch).
+lib/setenv.c      environ is declared: no header of 11.11 does it.
+src/ResMgr.cc     strtoll() is not in the libc; __strtoll() is.
+src/Resolver.cc   a numeric address is taken as it is and never handed to
+                  gethostbyname().
+src/PollVec.cc    no suseconds_t; tv_usec is a long.
+
+*** lib/string.in.h.orig
+--- lib/string.in.h
+***************
+*** 1305,1310 ****
+--- 1305,1314 ----
+  #if @GNULIB_STRERROR@
+  # if @REPLACE_STRERROR@
+  #  if !(defined __cplusplus && defined GNULIB_NAMESPACE)
++ /* recipes/lftp/hpux.patch: HP-UX 11.11 declares strerror() in <errno.h> too,
++    for C++.  Read after the macro below, that line would declare
++    rpl_strerror() a second time and with another type.  */
++ #   include <errno.h>
+  #   undef strerror
+  #   define strerror rpl_strerror
+  #  endif
+*** lib/setenv.c.orig
+--- lib/setenv.c
+***************
+*** 58,63 ****
+--- 58,67 ----
+  
+  #if !_LIBC
+  # define __environ      environ
++ /* HP-UX (recipes/lftp/hpux.patch): no header of 11.11 declares environ, and
++    gnulib's unistd.h does so only with its module environ, which lftp does
++    not have. */
++ extern char **environ;
+  #endif
+  
+  #if _LIBC
+*** src/ResMgr.cc.orig
+--- src/ResMgr.cc
+***************
+*** 37,42 ****
+--- 37,50 ----
+  #include "StringSet.h"
+  #include "log.h"
+  
++ #ifdef __hpux
++ /* recipes/lftp/hpux.patch: the 11.11 libc has no strtoll(). It has the same
++    function as __strtoll(), the one strtoimax() of <inttypes.h> calls. The
++    strtoull() of this file comes from lib/strtoull.c.  */
++ extern "C" long long __strtoll(const char *,char **,int);
++ # define strtoll(s,e,b) __strtoll((s),(e),(b))
++ #endif
++ 
+  xlist_head<Resource> Resource::all_list;
+  xmap<ResType*> *ResType::types_by_name;
+  
+*** src/Resolver.cc.orig
+--- src/Resolver.cc
+***************
+*** 33,38 ****
+--- 33,39 ----
+  #include <fcntl.h>
+  
+  #include <netinet/in.h>
++ #include <arpa/inet.h> // recipes/lftp/hpux.patch: inet_pton()
+  #ifdef HAVE_ARPA_NAMESER_H
+  # define class _class // workaround for FreeBSD 3.2.
+  # include <arpa/nameser.h>
+***************
+*** 713,718 ****
+--- 714,731 ----
+     name=ascii_name;
+  #endif//LIBIDN2
+  
++ #ifdef __hpux
++    /* recipes/lftp/hpux.patch: a numeric address needs no lookup. The code
++       below hands it to gethostbyname(), and whether HP's one asks a name
++       server about "192.0.2.1" is a question of /etc/nsswitch.conf.  */
++    struct in_addr numeric;
++    if(inet_pton(AF_INET,name,&numeric)==1)
++    {
++       AddAddress(AF_INET,(const char*)&numeric,sizeof(numeric),0);
++       return;
++    }
++ #endif
++ 
+     ParseOrder(order,af_order);
+  
+     int retries=0;
+*** src/PollVec.cc.orig
+--- src/PollVec.cc
+***************
+*** 30,36 ****
+  
+  void PollVec::AddTimeoutU(unsigned t)
+  {
+!    struct timeval new_timeout={static_cast<time_t>(t/1000000),static_cast<suseconds_t>(t%1000000)};
+     if(tv_timeout.tv_sec<0 || new_timeout<tv_timeout)
+        SetTimeout(new_timeout);
+  }
+--- 30,36 ----
+  
+  void PollVec::AddTimeoutU(unsigned t)
+  {
+!    struct timeval new_timeout={static_cast<time_t>(t/1000000),static_cast<long>(t%1000000)}; // recipes/lftp/hpux.patch: 11.11 has no suseconds_t
+     if(tv_timeout.tv_sec<0 || new_timeout<tv_timeout)
+        SetTimeout(new_timeout);
+  }
+*** src/FileAccess.cc.orig
+--- src/FileAccess.cc
+***************
+*** 69,74 ****
+--- 69,75 ----
+     rename_f=false;
+     ascii=false;
+     norest_manual=false;
++    fragile=false; // recipes/lftp/hpux.patch: 4.9.3 sets it nowhere, and a cut transfer was then not taken up again
+  
+     entity_size=NO_SIZE;
+     entity_date=NO_DATE;
+*** src/lftp.cc.orig
+--- src/lftp.cc
+***************
+*** 58,63 ****
+--- 58,76 ----
+  #include <glob.h>
+  CDECL_END
+  
++ #ifdef __hpux
++ /* recipes/lftp/hpux.patch: the fnmatch() of the 11.11 libc is wrong outside
++    the C locale, and the history search of the static libreadline calls it.
++    That call gets gnulib's function too. The caller has the flags of HP's
++    <fnmatch.h>: FNM_PATHNAME 1, FNM_PERIOD 2, FNM_NOESCAPE 8. gnulib has
++    FNM_NOESCAPE 2 and FNM_PERIOD 4.  */
++ extern "C" int rpl_fnmatch(const char *,const char *,int);
++ extern "C" int fnmatch(const char *pattern,const char *s,int flags)
++ {
++    return rpl_fnmatch(pattern,s,(flags&1)|((flags&2)?4:0)|((flags&8)?2:0));
++ }
++ #endif
++ 
+  #define top_exec CmdExec::top
+  
+  void  hook_signals()

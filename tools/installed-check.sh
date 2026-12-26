@@ -436,6 +436,12 @@ i=0
 while screen -ls | grep '\.verify' > /dev/null && [ $i -lt 20 ]; do sleep 1; i=$((i + 1)); done
 chk screen "in a window, TERM screen 1 0" "$out $(screen -ls | grep -c '\.verify')"
 unset SCREENDIR
+# lftp: a copy through its file:// protocol, and the libraries it loads.
+mkdir lftp-home lftp-from
+echo "a line for lftp" > lftp-from/source.txt
+LFTP_HOME=$V/lftp-home lftp -c "open file://$V/lftp-from; get source.txt -o $V/lftp-copy.txt" 2>&1 < /dev/null
+chk lftp "a line for lftp" "$(cat lftp-copy.txt 2>&1)"
+chk lftp-libs 0 "$(/usr/ccs/bin/odump -sllibloadlist /opt/lftp/bin/lftp | grep '\^' | grep -v -c '/usr/lib/')"
 echo "$n checks, $bad failed; scratch $V"
 echo VERIFY-DONE
 [ $bad = 0 ]

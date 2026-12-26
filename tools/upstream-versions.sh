@@ -149,6 +149,7 @@ nginx|`ver nginx`|https://nginx.org/en/download.html|nginx-1\.[0-9]*[02468]\.[0-
 parallel|`ver parallel`|https://ftp.gnu.org/gnu/parallel/|parallel-[0-9]{8}\.tar\.bz2|s/parallel-//;s/\.tar\.bz2//|
 screen|`ver screen`|$G/screen/|screen-[0-9.]+\.tar\.gz|s/screen-//;s/\.tar\.gz//|
 datamash|`ver datamash`|$G/datamash/|datamash-[0-9.]+\.tar\.gz|s/datamash-//;s/\.tar\.gz//|
+lftp|`ver lftp`|https://lftp.yar.ru/ftp/|lftp-[0-9.]+\.tar\.gz|s/lftp-//;s/\.tar\.gz//|
 EOF
 }
 
