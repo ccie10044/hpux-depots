@@ -1,0 +1,144 @@
+nginx 1.30.9 for HP-UX 11.11 (PA-RISC, 32-bit)
+
+The depot installs files under /opt/nginx and two links:
+/usr/local/bin/nginx and /usr/local/man/man8/nginx.8. It starts nothing,
+creates no account, installs no boot script, writes no
+/opt/nginx/etc/nginx.conf and makes nothing under /var.
+
+The program loads the libc and nothing else. OpenSSL 3.5.10 (Apache
+License 2.0), PCRE2 10.50 (BSD licence) and zlib 1.4 (zlib licence) are
+inside it, so an update of one of them needs a new nginx depot.
+"nginx -V" prints the options it was built with.
+
+
+Before the first start, as root
+
+  1. An account for the worker processes. Any account without a password
+     and without files of its own will do. For example:
+
+       groupadd nginx
+       useradd -g nginx -d /var/opt/nginx -s /usr/bin/false nginx
+
+     and in the configuration "user nginx nginx;". An account that does not
+     exist stops nginx with "getpwnam("...") failed".
+
+  2. One directory:
+
+       mkdir /var/opt/nginx
+       chmod 755 /var/opt/nginx
+
+     The logs, nginx.pid and five directories for temporary files go
+     there. nginx makes the five itself and gives them to the
+     account of the workers.
+
+  3. The configuration:
+
+       cp /opt/nginx/etc/nginx.conf.default /opt/nginx/etc/nginx.conf
+
+     The files next to it are there twice, for example mime.types and
+     mime.types.default: the first is the one nginx reads, the second shows
+     what the depot brought. Both belong to the depot, and the next
+     swinstall writes them again: keep changes in a file with another name
+     and include that one. The depot has no nginx.conf, so yours stays.
+
+     The sample listens on 127.0.0.1 only. Change the address in its
+     "listen" line to the one the server is for.
+
+  4. nginx -t        reads the configuration and says what is wrong with
+                     it, with the file and the line
+
+
+Start, reload, stop, as root
+
+  nginx              starts the master process, which starts the workers
+  nginx -s reload    reads the configuration again: new workers take over,
+                     the old ones end when their last connection does. When
+                     the new configuration is wrong, the old one stays, and
+                     the error log says why.
+  nginx -s reopen    opens the log files again after they were renamed
+  nginx -s quit      ends when the open connections are done
+  nginx -s stop      ends at once
+
+"nginx -s" sends a signal to the process named in /var/opt/nginx/nginx.pid
+(HUP, USR1, QUIT, TERM). ps shows the same command line for the master and
+the workers: nginx cannot change it on HP-UX. The master is the one whose
+process id is in that file.
+
+
+What this build is
+
+  HTTP:    TLS 1.2 and 1.3, HTTP/2, gzip, gzip_static, gunzip, rewrite with
+           PCRE2, proxy, fastcgi, uwsgi, scgi, grpc, memcached, cache,
+           auth_basic, auth_request, limit_req, limit_conn, realip,
+           addition, sub, slice, secure_link, stub_status, SSI, map, geo
+  stream:  TCP and UDP proxy, with ssl and ssl_preread
+  events:  poll and select. Write "use poll;": select is the default here.
+
+Not in it
+
+  HTTP/3 (it is QUIC over UDP, which nobody has tried on this system), IPv6
+  (the kernel has no IPv6 sockets), mail, WebDAV, image_filter, geoip,
+  xslt, perl, threads ("aio threads"), loadable modules ("load_module"),
+  and "zone" in an upstream block, together with "resolve", which needs it.
+  "listen ... reuseport" gives a message and is ignored. "sendfile on" is
+  accepted and does nothing.
+
+
+More than one worker process
+
+PA-RISC has no instruction that compares and swaps a word, so this build
+has no atomic operations. nginx has a way without them, and this is what it
+means with "worker_processes 2;" or more:
+
+  Safe: everything nginx keeps in shared memory behind a lock. That is
+  limit_req, limit_conn, "ssl_session_cache shared:", and the index of a
+  proxy cache. The lock is a record lock (fcntl) on a file whose name is
+  nginx.lock and the name of the zone; nginx removes the name at once, so
+  the file is not to be seen. The kernel gives the lock back when a process
+  dies. Each use costs two system calls.
+
+  Not exact: the counters of stub_status and the serial numbers of
+  connections. Two workers that add to one of them in the same moment can
+  lose one of the two. Read them as close, not as an account.
+
+  Left out: "zone" in an upstream block (see above). Every worker counts
+  the failures and the connections of a server behind the proxy on its own.
+
+One worker serves this kind of machine well. A second one helps while the
+first waits for the disk.
+
+
+Limits of the system
+
+  Open files. A process has 60 unless it asks for more (kernel parameter
+  maxfiles; maxfiles_lim is the most it can ask for). worker_rlimit_nofile
+  asks for more, and worker_connections has to stay below it. All processes
+  of the system together have "nfile" open files.
+
+  Random numbers. OpenSSL takes its seed from prngd, on
+  /var/run/egd-pool. With TLS configured, every reading of the
+  configuration takes one ("nginx -t" and each "nginx -s" read it too), and
+  every worker takes one. The sshd of the system asks the same prngd, so no
+  script should do this in a loop. A script that renames the logs every
+  night can send the signal itself, which takes none:
+
+    kill -USR1 `cat /var/opt/nginx/nginx.pid`
+
+  Without prngd there is no TLS. The socket has to be open to the account
+  of the workers.
+
+  Names. A name in proxy_pass, upstream or listen is looked up when nginx
+  reads its configuration, in /etc/hosts and then by DNS. Addresses in
+  digits need no lookup.
+
+
+How it was checked
+
+The recipe (recipes/nginx/build.sh) runs nginx on 127.0.0.1 with two workers
+under the account bin and asks it for files, ranges, compressed text,
+rewritten names, a password, a limited path, and a body and an answer that
+go through temporary files to a server behind the proxy; then TLS 1.3 with
+HTTP/2 and with HTTP/1.1, and a TCP proxy with ssl_preread; then reload,
+reopen and quit. Not tried: the proxy cache, fastcgi, uwsgi, scgi, grpc,
+memcached, UDP, the change to a new program under way (USR2), and nginx's
+own test suite, which is a repository of its own.

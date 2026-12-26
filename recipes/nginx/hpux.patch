@@ -1,0 +1,202 @@
+*** auto/feature.orig
+--- auto/feature
+***************
+*** 42,47 ****
+--- 42,65 ----
+  ngx_test="$CC $CC_TEST_FLAGS $CC_AUX_FLAGS $ngx_feature_inc_path \
+            -o $NGX_AUTOTEST $NGX_AUTOTEST.c $NGX_TEST_LD_OPT $ngx_feature_libs"
+  
++ # recipes/nginx, HP-UX 11.11: the answer to these is "not found", whatever
++ # the headers and libraries say.
++ #   -Wl,-E, dlopen()       there are no loadable modules in this build, and
++ #                          exporting the symbols of the static libcrypto
++ #                          would serve nobody
++ #   sched_yield(),         only the locks made of atomic operations call them
++ #   POSIX semaphores       (ngx_shmtx.c), and PA-RISC has none; a "found"
++ #                          would link librt or libpthread for nothing
++ #   SO_REUSEPORT           the header has the name; that the kernel shares
++ #                          connections out among the listeners is not known
++ #   AF_INET6               the names compile, socket(AF_INET6) fails
++ case "$NGX_SYSTEM:$ngx_feature" in
++     "HP-UX:-Wl,-E switch" | "HP-UX:dlopen()"* | "HP-UX:sched_yield()"* \
++     | "HP-UX:POSIX semaphores"* | "HP-UX:SO_REUSEPORT" | "HP-UX:AF_INET6")
++         ngx_test="echo not asked on HP-UX"
++     ;;
++ esac
++ 
+  ngx_feature_inc_path=
+  
+  eval "/bin/sh -c \"$ngx_test\" >> $NGX_AUTOCONF_ERR 2>&1"
+*** auto/unix.orig
+--- auto/unix
+***************
+*** 836,842 ****
+  ngx_feature="mmap(MAP_ANON|MAP_SHARED)"
+  ngx_feature_name="NGX_HAVE_MAP_ANON"
+  ngx_feature_run=yes
+! ngx_feature_incs="#include <sys/mman.h>"
+  ngx_feature_path=
+  ngx_feature_libs=
+  ngx_feature_test="void *p;
+--- 836,846 ----
+  ngx_feature="mmap(MAP_ANON|MAP_SHARED)"
+  ngx_feature_name="NGX_HAVE_MAP_ANON"
+  ngx_feature_run=yes
+! # HP-UX 11.11 has MAP_ANONYMOUS, MAP_ANON perhaps not (recipes/nginx).
+! ngx_feature_incs="#include <sys/mman.h>
+! #ifndef MAP_ANON
+! #define MAP_ANON  MAP_ANONYMOUS
+! #endif"
+  ngx_feature_path=
+  ngx_feature_libs=
+  ngx_feature_test="void *p;
+*** src/core/ngx_shmtx.c.orig
+--- src/core/ngx_shmtx.c
+***************
+*** 265,270 ****
+--- 265,285 ----
+  
+  #endif
+  
++ #if (NGX_HPUX)
++ 
++     /*
++      * recipes/nginx: NGX_EAGAIN is EWOULDBLOCK on HP-UX (246, the answer of
++      * a socket under FIONBIO), and fcntl(F_SETLK) answers EACCES or EAGAIN
++      * (11) for a lock another process holds. Without this the second worker
++      * aborts as soon as "accept_mutex on" makes it ask.
++      */
++ 
++     if (err == EACCES || err == EAGAIN) {
++         return 0;
++     }
++ 
++ #endif
++ 
+      ngx_log_abort(err, ngx_trylock_fd_n " %s failed", mtx->name);
+  
+      return 0;
+***************
+*** 276,282 ****
+  {
+      ngx_err_t  err;
+  
+!     err = ngx_lock_fd(mtx->fd);
+  
+      if (err == 0) {
+          return;
+--- 291,304 ----
+  {
+      ngx_err_t  err;
+  
+!     /*
+!      * recipes/nginx: a signal of the master (reload, reopen, quit) ends a
+!      * waiting fcntl(F_SETLKW) with EINTR; upstream aborts the worker then.
+!      */
+! 
+!     do {
+!         err = ngx_lock_fd(mtx->fd);
+!     } while (err == NGX_EINTR);
+  
+      if (err == 0) {
+          return;
+*** src/os/unix/ngx_errno.c.orig
+--- src/os/unix/ngx_errno.c
+***************
+*** 187,193 ****
+  
+          len = ngx_strlen(msg);
+  
+!         p = malloc(len);
+          if (p == NULL) {
+              goto failed;
+          }
+--- 187,199 ----
+  
+          len = ngx_strlen(msg);
+  
+!         /*
+!          * recipes/nginx: strerror() of HP-UX may give an empty text for a
+!          * number between two groups of errors, and malloc(0) may give NULL.
+!          * The two together would keep nginx from starting.
+!          */
+! 
+!         p = malloc(len + 1);
+          if (p == NULL) {
+              goto failed;
+          }
+*** src/os/unix/ngx_posix_config.h.orig
+--- src/os/unix/ngx_posix_config.h
+***************
+*** 105,110 ****
+--- 105,139 ----
+  #endif
+  
+  
++ #if (NGX_HPUX)
++ 
++ /*
++  * recipes/nginx: names the headers of 11.11 may not have. <sys/mman.h> has
++  * MAP_ANONYMOUS. CMSG_SPACE() and CMSG_LEN() are younger than the X/Open
++  * sockets of this system, and ngx_channel.c needs them to hand a descriptor
++  * to a worker process.
++  */
++ 
++ #ifndef MAP_ANON
++ #define MAP_ANON  MAP_ANONYMOUS
++ #endif
++ 
++ #ifndef CMSG_ALIGN
++ #define CMSG_ALIGN(len)  (((len) + sizeof(long) - 1) & ~(sizeof(long) - 1))
++ #endif
++ 
++ #ifndef CMSG_SPACE
++ #define CMSG_SPACE(len)                                                       \
++     (CMSG_ALIGN(sizeof(struct cmsghdr)) + CMSG_ALIGN(len))
++ #endif
++ 
++ #ifndef CMSG_LEN
++ #define CMSG_LEN(len)  (CMSG_ALIGN(sizeof(struct cmsghdr)) + (len))
++ #endif
++ 
++ #endif
++ 
++ 
+  #include <ngx_auto_config.h>
+  
+  
+*** src/os/unix/ngx_process.c.orig
+--- src/os/unix/ngx_process.c
+***************
+*** 142,147 ****
+--- 142,160 ----
+              return NGX_INVALID_PID;
+          }
+  
++ #if (NGX_HPUX)
++ 
++         /*
++          * recipes/nginx: SIGIO for the master's end of the pair is left out.
++          * A refusal of either call would keep every worker from starting,
++          * nobody has seen 11.11 accept them on such a pair, and nothing is
++          * lost: no worker writes to that end.
++          */
++ 
++         (void) on;
++ 
++ #else
++ 
+          on = 1;
+          if (ioctl(ngx_processes[s].channel[0], FIOASYNC, &on) == -1) {
+              ngx_log_error(NGX_LOG_ALERT, cycle->log, ngx_errno,
+***************
+*** 157,162 ****
+--- 170,177 ----
+              return NGX_INVALID_PID;
+          }
+  
++ #endif
++ 
+          if (fcntl(ngx_processes[s].channel[0], F_SETFD, FD_CLOEXEC) == -1) {
+              ngx_log_error(NGX_LOG_ALERT, cycle->log, ngx_errno,
+                            "fcntl(FD_CLOEXEC) failed while spawning \"%s\"",

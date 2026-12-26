@@ -1,0 +1,23 @@
+product
+tag nginx
+revision 1.30.9
+title nginx
+description nginx 1.30.9 (HTTP and reverse proxy server, TCP proxy) built on HP-UX 11.11 with GCC 9.5.0, with OpenSSL 3.5.10, PCRE2 10.50 and zlib 1.4 linked in. TLS 1.2 and 1.3, HTTP/2, stream with ssl_preread. IPv4 only, no HTTP/3, no mail, no loadable modules, no upstream zones. Installs under /opt/nginx; writes no nginx.conf and nothing under /var, creates no account and starts nothing. Read /opt/nginx/share/doc/nginx/README.hpux.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/nginx
+is_locatable false
+fileset
+tag RUN
+revision 1.30.9
+title nginx runtime
+configure /build/src/nginx.configure
+unconfigure /build/src/nginx.unconfigure
+directory /build/pkg/nginx-1.30.9/opt/nginx = /opt/nginx
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

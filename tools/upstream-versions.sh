@@ -144,6 +144,7 @@ cscope|`ver cscope`|https://sourceforge.net/projects/cscope/files/cscope/|/cscop
 texinfo|`ver texinfo`|https://ftp.gnu.org/gnu/texinfo/|texinfo-[0-9]+\.[0-9]+(\.[0-9]+)?\.tar\.xz|s/texinfo-//;s/\.tar\.xz//|
 mutt|`ver mutt`|http://ftp.mutt.org/pub/mutt/|mutt-[0-9]+\.[0-9]+\.[0-9]+\.tar\.gz|s/mutt-//;s/\.tar\.gz//|
 nmap|`ver nmap`|https://nmap.org/dist/|nmap-[0-9]+\.[0-9]+\.tar\.bz2|s/nmap-//;s/\.tar\.bz2//|
+nginx|`ver nginx`|https://nginx.org/en/download.html|nginx-1\.[0-9]*[02468]\.[0-9]+\.tar\.gz|s/nginx-//;s/\.tar\.gz//|
 EOF
 }
 

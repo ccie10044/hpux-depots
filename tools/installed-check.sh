@@ -9,7 +9,7 @@
 # its own under /build/tmp and removes nothing: the directory is left in place
 # and named in the last line but one. The only network traffic is to 127.0.0.1:
 # two echo requests (fping, mtr), connections to port 1, where nothing listens,
-# and one between two ncat.
+# one between two ncat, and one to an nginx on port 18099.
 # Prints "ok" or "FAIL" for each check, then the counts. The exit status is 1
 # when a check failed.
 PATH=/usr/local/bin:/usr/bin:/usr/sbin:/sbin
@@ -372,6 +372,38 @@ chk zsh-tied "alive
 status 0" "$out"
 out=$(zsh -f -c 'zmodload zsh/mathfunc zsh/zpty && zmodload -F zsh/stat b:zstat && print $((int(sqrt(16)))) $(zstat +size a.txt)' 2>&1)
 chk zsh-modules "4 6" "$out"
+# nginx in the foreground as one process, with its files in the scratch
+# directory: it serves one file on 127.0.0.1 and is told to end. root has to
+# name an account: the default is nginx, which the depot does not create.
+mkdir -p ng/html ng/tmp
+echo "served by nginx" > ng/html/index.html
+cat > ng/nginx.conf << EOF
+daemon off;
+master_process off;
+user bin bin;
+worker_rlimit_nofile 256;
+error_log $V/ng/error.log;
+pid $V/ng/nginx.pid;
+lock_file $V/ng/nginx.lock;
+events { worker_connections 100; use poll; }
+http {
+  access_log off;
+  client_body_temp_path $V/ng/tmp/c;
+  proxy_temp_path $V/ng/tmp/p;
+  fastcgi_temp_path $V/ng/tmp/f;
+  uwsgi_temp_path $V/ng/tmp/u;
+  scgi_temp_path $V/ng/tmp/s;
+  server { listen 127.0.0.1:18099; location / { root $V/ng/html; } }
+}
+EOF
+nginx -e $V/ng/error.log -c $V/ng/nginx.conf > ng/out 2>&1 &
+ngpid=$!
+i=0
+while [ ! -s ng/nginx.pid ] && [ $i -lt 10 ]; do sleep 1; i=`expr $i + 1`; done
+out=$(/opt/curl/bin/curl -s -m 10 http://127.0.0.1:18099/index.html 2>&1)
+nginx -e $V/ng/error.log -c $V/ng/nginx.conf -s quit >> ng/out 2>&1
+wait $ngpid
+chk nginx "served by nginx, status 0" "$out, status $?"
 echo "$n checks, $bad failed; scratch $V"
 echo VERIFY-DONE
 [ $bad = 0 ]

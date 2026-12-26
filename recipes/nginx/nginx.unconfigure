@@ -1,0 +1,16 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/nginx
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in
+      "$PREFIX"/*) rm -f "$dst" ;;
+    esac
+  fi
+}
+
+unlink_one "/usr/local/bin/nginx"
+unlink_one "/usr/local/man/man8/nginx.8"
+exit 0
