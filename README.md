@@ -151,6 +151,8 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | `ncurses-6.6` | `/opt/ncurses` (ncurses 6.6 widec, `libncursesw.sl`; takes the place of `ncurses-6.5`) |
 | `zsh-5.9.3` | `/opt/zsh/bin/zsh` (zsh 5.9.3; needs `/opt/ncurses`). It takes the place of `zsh-5.9` |
 | `mtr-0.97` | `/opt/mtr/sbin/mtr` (mtr 0.97; needs `/opt/ncurses`; takes the place of `mtr-0.95`) |
+| `nginx-1.30.9` | `/opt/nginx/sbin/nginx` (nginx 1.30.9 with OpenSSL 3.5.10, PCRE2 and zlib linked in; starts nothing by itself; TLS needs prngd) |
+| `groff-1.25.0` | `/opt/groff/bin/groff` (GNU groff 1.25.0; programs HP has too are named `gnroff`, `gtbl`, `gneqn`, `gsoelim`) |
 | `python3-3.8.20` | `/opt/python3/bin/python3` (Python 3.8.20; needs `/opt/openssl`, `/opt/zlib`, and prngd) |
 | `tmux-3.8a` | `/opt/tmux/bin/tmux` (tmux 3.8a; libevent 2.1.13 linked in; needs `/opt/ncurses`; adds a `tmux-256color` entry to the HP-UX terminfo database) |
 | `bzip2-1.0.8` | `/opt/bzip2/bin/bzip2`, `bunzip2`, `bzcat` (bzip2 1.0.8; HP-UX 11.11 ships none) |
