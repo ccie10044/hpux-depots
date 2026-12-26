@@ -419,6 +419,11 @@ out=$(printf 'a 1\nb 10\na 4\nb 20\na 2.5\n' | datamash -s -W -g 1 sum 2 median 
 chk datamash "a 7.5 2.5|b 30 15|" "$out"
 out=$(printf '192.0.2.10\n192.0.2.9\n' | decorate -k1,1:ipv4 | tr '\n' ' ')
 chk decorate "192.0.2.9 192.0.2.10" "$out"
+# GNU Parallel: jobs in the order given, and parsort, which starts bash.
+out=$(parallel -j2 -k 'echo {}-{#}' ::: a 'b c' 2>&1 | tr '\n' '|')
+chk parallel "a-1|b c-2|" "$out"
+out=$(printf 'pear\napple\nfig\n' | parsort 2>&1 | tr '\n' ' ')
+chk parsort "apple fig pear" "$out"
 echo "$n checks, $bad failed; scratch $V"
 echo VERIFY-DONE
 [ $bad = 0 ]

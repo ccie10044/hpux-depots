@@ -1,0 +1,504 @@
+recipes/parallel/hpux.patch: GNU Parallel 20261122 on HP-UX 11.11.
+A context diff for HP's patch: patch -p0 < hpux.patch in the source tree.
+
+src/parallel, src/niceload: the release starts "perl" by its bare name, in
+  ten places and in one, for work on this host. root may have no perl in
+  PATH, or HP's old one: each now uses the perl that runs the script. What
+  is sent to another host through ssh still says "perl".
+src/parsort: parallel and bash by full path, and one thread when the number
+  of threads is not known. The named pipes bash makes for <(...) go into a
+  directory of their own that is emptied afterwards.
+src/env_parallel, src/parset: --install writes the lines for the three
+  shells this depot has a file for, with the installed path.
+
+*** src/parallel.orig
+--- src/parallel
+***************
+*** 1304,1310 ****
+  	join "", map { (0..9,"a".."z","A".."Z")[rand(62)] } (1..20);
+      $opt::remove_rec_sep = 1;
+      my @filter;
+!     push @filter, "perl";
+      if($opt::groupby =~ /^[a-z0-9_]+(\s|$)/i) {
+  	# This is column number/name
+  	# Use -a (auto-split)
+--- 1304,1311 ----
+  	join "", map { (0..9,"a".."z","A".."Z")[rand(62)] } (1..20);
+      $opt::remove_rec_sep = 1;
+      my @filter;
+!     # HP-UX: the perl that runs this script, not the first perl in PATH
+!     push @filter, $^X;
+      if($opt::groupby =~ /^[a-z0-9_]+(\s|$)/i) {
+  	# This is column number/name
+  	# Use -a (auto-split)
+***************
+*** 7756,7763 ****
+  
+  	if(not %pid_parentpid_cmd) {
+  	    # Filter for SysV-style `ps`
+! 	    my $sysv = q( ps -ef |).
+! 		q(perl -ane '1..1 and /^(.*)CO?MM?A?N?D/ and $s=length $1;).
+  		q(s/^.{$s}//; print "@F[1,2] $_"' );
+  	    # Minix uses cols 2,3 and can have newlines in the command
+  	    # so lines not having numbers in cols 2,3 must be ignored
+--- 7757,7766 ----
+  
+  	if(not %pid_parentpid_cmd) {
+  	    # Filter for SysV-style `ps`
+! 	    # HP-UX: PATH may have no perl, or HP's old one: run this one.
+! 	    # ($::qperl is not set yet: the shell is looked for first.)
+! 	    my $sysv = q( ps -ef |).::shell_quote_scalar_default($^X).
+! 		q( -ane '1..1 and /^(.*)CO?MM?A?N?D/ and $s=length $1;).
+  		q(s/^.{$s}//; print "@F[1,2] $_"' );
+  	    # Minix uses cols 2,3 and can have newlines in the command
+  	    # so lines not having numbers in cols 2,3 must be ignored
+***************
+*** 8774,8780 ****
+  	    for my $os (keys %script_of) {
+  		$perlscript .= 'if($^O eq "'.$os.'") { '.$script_of{$os}.'}';
+  	    }
+! 	    $script = "perl -e " . ::Q(::spacefree(1,$perlscript));
+  	}
+  	return $script;
+      }
+--- 8777,8784 ----
+  	    for my $os (keys %script_of) {
+  		$perlscript .= 'if($^O eq "'.$os.'") { '.$script_of{$os}.'}';
+  	    }
+! 	    # HP-UX: only run on this host, so by this perl, not by PATH's
+! 	    $script = "$::qperl -e " . ::Q(::spacefree(1,$perlscript));
+  	}
+  	return $script;
+      }
+***************
+*** 8891,8896 ****
+--- 8895,8903 ----
+  	$swap_activity = swapactivityscript();
+  	if(not $self->local()) {
+  	    $swap_activity = $self->wrap($swap_activity);
++ 	} else {
++ 	    # HP-UX: on this host by this perl, not by the one in PATH
++ 	    $swap_activity =~ s/^perl /$::qperl /;
+  	}
+  	# Run swap_activity measuring.
+  	# As the command can take long to run if run remote
+***************
+*** 9196,9201 ****
+--- 9203,9210 ----
+  	    $cmd = $self->wrap(loadavg_cmd());
+  	} else {
+  	    $cmd .= loadavg_cmd();
++ 	    # HP-UX: on this host by this perl, not by the one in PATH
++ 	    $cmd =~ s/^perl /$::qperl /;
+  	}
+  	# As the command can take long to run if run remote
+  	# save it to a tmp file before moving it to the correct file
+***************
+*** 10889,10895 ****
+  	$self->set_fh($fdno,'wpid',$wpid);
+  	# Decompressor: open output; -s $comfile > 0: rm $comfile output;
+  	#		decompress output > stdout
+! 	my $rpid = open(my $fdr, "-|", "perl", "-e", $cattail, $comfile,
+  			$opt::decompress_program, $wpid,
+  			$self->fh($fdno,'name'),$self->fh($fdno,'unlink'))
+  	    || die $?;
+--- 10898,10905 ----
+  	$self->set_fh($fdno,'wpid',$wpid);
+  	# Decompressor: open output; -s $comfile > 0: rm $comfile output;
+  	#		decompress output > stdout
+! 	# HP-UX: $^X is the perl that runs this script; PATH may have none
+! 	my $rpid = open(my $fdr, "-|", $^X, "-e", $cattail, $comfile,
+  			$opt::decompress_program, $wpid,
+  			$self->fh($fdno,'name'),$self->fh($fdno,'unlink'))
+  	    || die $?;
+***************
+*** 11360,11366 ****
+  	    # Prepend "echo" (it is written in perl because
+  	    # quoting '-e' causes problem in some versions and
+  	    # csh's version does something wrong)
+! 	    $command = q(perl -e '$,=" "; print "@ARGV\n";' -- ) . ::Q($c);
+  	}
+  	if($Global::parallel_env) {
+  	    # If $PARALLEL_ENV set, put that in front of the command
+--- 11370,11378 ----
+  	    # Prepend "echo" (it is written in perl because
+  	    # quoting '-e' causes problem in some versions and
+  	    # csh's version does something wrong)
+! 	    # HP-UX: on this host by this perl, not by the one in PATH
+! 	    $command = ($self->sshlogin()->local() ? $::qperl : "perl").
+! 		q( -e '$,=" "; print "@ARGV\n";' -- ) . ::Q($c);
+  	}
+  	if($Global::parallel_env) {
+  	    # If $PARALLEL_ENV set, put that in front of the command
+***************
+*** 11822,11828 ****
+  		my $pipe_payload =
+  		    $sshlogin->pipewrap($perl_source) . SSHLogin::generate_padding();
+  		$self->{'sshlogin_pipe_payload'} = $pipe_payload;
+! 		$self->{'sshlogin_wrap'}{$command} = 'perl - $PARALLEL_SEQ';
+  	    } elsif(@opt::env) {
+  		# Prepend with environment setter, which sets functions in zsh
+  		my ($csh_friendly,$envset,$bashfuncset) = env_as_eval();
+--- 11834,11841 ----
+  		my $pipe_payload =
+  		    $sshlogin->pipewrap($perl_source) . SSHLogin::generate_padding();
+  		$self->{'sshlogin_pipe_payload'} = $pipe_payload;
+! 		# HP-UX: a local job, so by this perl, not by the one in PATH
+! 		$self->{'sshlogin_wrap'}{$command} = $::qperl.' - $PARALLEL_SEQ';
+  	    } elsif(@opt::env) {
+  		# Prepend with environment setter, which sets functions in zsh
+  		my ($csh_friendly,$envset,$bashfuncset) = env_as_eval();
+***************
+*** 12233,12240 ****
+  	open ERR, '>&', $stderr_fh or ::die_bug("Can't dup STDERR: $!");
+  
+  	my $pid;
+  	my @setpgrp_wrap =
+! 	    ('perl','-e',
+  	     "eval\{setpgrp\}\;eval\{setpriority\(0,0,$opt::nice\)\}\;".
+  	     "exec '$Global::shell', '-c', \@ARGV");
+  	# The eval is needed to catch exception from open3
+--- 12246,12254 ----
+  	open ERR, '>&', $stderr_fh or ::die_bug("Can't dup STDERR: $!");
+  
+  	my $pid;
++ 	# HP-UX: run for every job when bash is not in PATH; use this perl
+  	my @setpgrp_wrap =
+! 	    ($^X,'-e',
+  	     "eval\{setpgrp\}\;eval\{setpriority\(0,0,$opt::nice\)\}\;".
+  	     "exec '$Global::shell', '-c', \@ARGV");
+  	# The eval is needed to catch exception from open3
+***************
+*** 12387,12393 ****
+  	open ERR, '>&', $stderr_fh or ::die_bug("Can't dup STDERR: $!");
+  	*IN = $devtty_fh;
+  	# The eval is needed to catch exception from open3
+! 	my @wrap = ('perl','-e',
+  			    "eval\{setpriority\(0,0,$opt::nice\)\}\;".
+  			    "exec '$Global::shell', '-c', \@ARGV");
+  	eval {
+--- 12401,12408 ----
+  	open ERR, '>&', $stderr_fh or ::die_bug("Can't dup STDERR: $!");
+  	*IN = $devtty_fh;
+  	# The eval is needed to catch exception from open3
+! 	# HP-UX: by this perl, not by the one in PATH
+! 	my @wrap = ($^X,'-e',
+  			    "eval\{setpriority\(0,0,$opt::nice\)\}\;".
+  			    "exec '$Global::shell', '-c', \@ARGV");
+  	eval {
+*** src/niceload.orig
+--- src/niceload
+***************
+*** 150,156 ****
+  
+         	if(not %pid_parentpid_cmd) {
+  	    # Filter for SysV-style `ps`
+! 	    my $sysv = q( ps -ef | perl -ane '1..1 and /^(.*)CO?MM?A?N?D/ and $s=length $1;).
+  		q(s/^.{$s}//; print "@F[1,2] $_"' );
+  	    # Crazy msys: ' is not accepted on the cmd line, but " are treated as '
+  	    my $msys = q( ps -ef | perl -ane "1..1 and /^(.*)CO?MM?A?N?D/ and $s=length $1;).
+--- 150,158 ----
+  
+         	if(not %pid_parentpid_cmd) {
+  	    # Filter for SysV-style `ps`
+! 	    # HP-UX: PATH may have no perl, or HP's old one: run this one
+! 	    my $sysv = qq( ps -ef | $^X).
+! 		q( -ane '1..1 and /^(.*)CO?MM?A?N?D/ and $s=length $1;).
+  		q(s/^.{$s}//; print "@F[1,2] $_"' );
+  	    # Crazy msys: ' is not accepted on the cmd line, but " are treated as '
+  	    my $msys = q( ps -ef | perl -ane "1..1 and /^(.*)CO?MM?A?N?D/ and $s=length $1;).
+*** src/parsort.orig
+--- src/parsort
+***************
+*** 138,143 ****
+--- 138,151 ----
+      ) || exit(255);
+  $Global::progname = ($0 =~ m:(^|/)([^/]+)$:)[1];
+  $Global::version = 20261122;
++ # HP-UX: /usr/local/bin may not be in PATH (root's), and a bare name is then
++ # not found. parallel is the one beside this script, bash that of its depot.
++ use Cwd ();
++ my ($Global_bindir) = (Cwd::abs_path($0) || $0) =~ m:^(.*)/:;
++ $Global_bindir = "." if not defined $Global_bindir;
++ $Global::parallel = -x "$Global_bindir/parallel" ?
++     "$Global_bindir/parallel" : "parallel";
++ $Global::bash = -x "/opt/bash/bin/bash" ? "/opt/bash/bin/bash" : "bash";
+  if($opt::version) { version(); exit 0; }
+  # Remove -D and --parallel=N
+  my @s = (grep { ! /^-D$|^--parallel=\S+$/ }
+***************
+*** 189,195 ****
+      if($opt::parallel) { push @subopt, qw(--jobs), $opt::parallel; }
+      # $uniq is needed because @files could contain \n
+      my $uniq = join "", map { (0..9,"a".."z","A".."Z")[rand(62)] } (1..20);
+!     open(my $par,"-|",qw(parallel), @subopt,
+  	 qw(--pipepart --block -1 --dryrun -vv sort),
+  	 @Global::sortoptions, $uniq, '::::', @files) || die;
+      # Generated commands:
+--- 197,204 ----
+      if($opt::parallel) { push @subopt, qw(--jobs), $opt::parallel; }
+      # $uniq is needed because @files could contain \n
+      my $uniq = join "", map { (0..9,"a".."z","A".."Z")[rand(62)] } (1..20);
+!     # HP-UX: by full path, see the top
+!     open(my $par,"-|",$Global::parallel, @subopt,
+  	 qw(--pipepart --block -1 --dryrun -vv sort),
+  	 @Global::sortoptions, $uniq, '::::', @files) || die;
+      # Generated commands:
+***************
+*** 201,209 ****
+      close $par;
+      @cmd = merge(@cmd);
+      # The command uses <(...) so it is incompatible with /bin/sh
+!     open(my $bash,"|-","bash") || die;
+!     print $bash @cmd;
+!     close $bash;
+  }
+  
+  sub sort_stdin {
+--- 210,237 ----
+      close $par;
+      @cmd = merge(@cmd);
+      # The command uses <(...) so it is incompatible with /bin/sh
+!     # HP-UX: through run_bash, below
+!     run_bash(@cmd);
+! }
+! 
+! # HP-UX: there is no /dev/fd, so bash makes a named pipe in TMPDIR for each
+! # <(...), and it leaves the pipes of a <(...) inside another one behind. They
+! # go into a directory of their own, which is emptied when bash has ended.
+! sub run_bash {
+!     my $dir = tmpname("psort");
+!     mkdir($dir,0700) || die "parsort: $dir: $!\n";
+!     {
+! 	local $ENV{'TMPDIR'} = $dir;
+! 	open(my $bash,"|-",$Global::bash) || die;
+! 	print $bash @_;
+! 	close $bash;
+!     }
+!     if(opendir(my $dh,$dir)) {
+! 	my @pipes = grep { /^sh-np/ && -p "$dir/$_" } readdir $dh;
+! 	closedir $dh;
+! 	unlink map { "$dir/$_" } @pipes;
+!     }
+!     rmdir $dir;
+  }
+  
+  sub sort_stdin {
+***************
+*** 211,217 ****
+      # Spread the input between n processes that each sort
+      # n = number of CPU threads
+      my $numthreads;
+!     chomp($numthreads = $opt::parallel || `parallel --number-of-threads`);
+      my @fifos = map { tmpfifo() } 1..$numthreads;
+      map { mkfifo($_,0600) } @fifos;
+      # This trick removes the fifo as soon as it is connected in the other end
+--- 239,249 ----
+      # Spread the input between n processes that each sort
+      # n = number of CPU threads
+      my $numthreads;
+!     chomp($numthreads = $opt::parallel ||
+! 	  `$Global::parallel --number-of-threads`);
+!     # HP-UX: the answer is an empty line when mpsched does not tell, and
+!     # with no thread this script read all its input and printed nothing.
+!     $numthreads ||= 1;
+      my @fifos = map { tmpfifo() } 1..$numthreads;
+      map { mkfifo($_,0600) } @fifos;
+      # This trick removes the fifo as soon as it is connected in the other end
+***************
+*** 222,235 ****
+      if(fork) {
+      } else {
+  	my @subopt = $opt::zero_terminated ? qw(--recend "\0") : ();
+! 	exec(qw(parallel -0 -j), $numthreads, @subopt,
+  	     # 286k is the best mean value after testing 250..350
+  	     qw(--block 286k --pipe --roundrobin cat > {} :::),@fifos);
+      }
+      # The command uses <(...) so it is incompatible with /bin/sh
+!     open(my $bash,"|-","bash") || die;
+!     print $bash @cmd;
+!     close $bash;   
+  }
+  
+  sub tmpname {
+--- 254,267 ----
+      if(fork) {
+      } else {
+  	my @subopt = $opt::zero_terminated ? qw(--recend "\0") : ();
+! 	# HP-UX: by full path, see the top
+! 	exec($Global::parallel,qw(-0 -j), $numthreads, @subopt,
+  	     # 286k is the best mean value after testing 250..350
+  	     qw(--block 286k --pipe --roundrobin cat > {} :::),@fifos);
+      }
+      # The command uses <(...) so it is incompatible with /bin/sh
+!     # HP-UX: through run_bash, below
+!     run_bash(@cmd);
+  }
+  
+  sub tmpname {
+*** src/env_parallel.orig
+--- src/env_parallel
+***************
+*** 33,39 ****
+      if grepq $script "$into"; then
+  	true already installed
+      else
+! 	echo $source \`which $script\` >> "$into"
+      fi
+  }
+  
+--- 33,41 ----
+      if grepq $script "$into"; then
+  	true already installed
+      else
+! 	# HP-UX: the installed path; HP's which(1) prints "no x in ..." on
+! 	# standard output, and that would become the line
+! 	echo $source /opt/parallel/bin/$script >> "$into"
+      fi
+  }
+  
+***************
+*** 42,73 ****
+  
+    case $key in
+        -i|--install)
+! 	  installer . env_parallel.bash  "$HOME"/.bashrc
+! 	  installer . env_parallel.sh  "$HOME"/.shrc
+! 	  installer . env_parallel.zsh   "$HOME"/.zshenv
+! 	  installer source env_parallel.ksh "$HOME"/.kshrc
+! 	  installer source env_parallel.mksh "$HOME"/.mkshrc
+! 	  echo $SHELL | grepq /pdksh &&
+! 	      installer . env_parallel.pdksh "$HOME"/.profile
+! 	  echo $SHELL | grepq /ash &&
+! 	      installer . env_parallel.ash "$HOME"/.profile
+! 	  echo $SHELL | grepq /dash &&
+! 	      installer . env_parallel.dash "$HOME"/.profile
+! 	  installer source env_parallel.csh "$HOME"/.cshrc
+! 	  installer source env_parallel.tcsh "$HOME"/.tcshrc
+! 	  mkdir -p "$HOME"/.config/fish
+! 	  grepq env_parallel.fish "$HOME"/.config/fish/config.fish ||
+!   	    echo '. (which env_parallel.fish)' >> "$HOME"/.config/fish/config.fish
+    	  echo 'Installed env_parallel in:'
+    	  echo "    " "$HOME"/.bashrc
+-   	  echo "    " "$HOME"/.shrc
+    	  echo "    " "$HOME"/.zshenv
+-   	  echo "    " "$HOME"/.config/fish/config.fish
+-   	  echo "    " "$HOME"/.kshrc
+    	  echo "    " "$HOME"/.mkshrc
+-   	  echo "    " "$HOME"/.profile
+-   	  echo "    " "$HOME"/.cshrc
+-   	  echo "    " "$HOME"/.tcshrc
+    	  exit
+        ;;
+        *)
+--- 44,58 ----
+  
+    case $key in
+        -i|--install)
+! 	  # HP-UX: the three shells of this host the depot has a file for;
+! 	  # the release appends to the start files of nine shells.
+! 	  installer . env_parallel.bash "$HOME"/.bashrc
+! 	  installer . env_parallel.zsh "$HOME"/.zshenv
+! 	  installer . env_parallel.mksh "$HOME"/.mkshrc
+    	  echo 'Installed env_parallel in:'
+    	  echo "    " "$HOME"/.bashrc
+    	  echo "    " "$HOME"/.zshenv
+    	  echo "    " "$HOME"/.mkshrc
+    	  exit
+        ;;
+        *)
+***************
+*** 81,86 ****
+--- 66,74 ----
+  cat <<'_EOS'
+  You have called the dummy script "env_parallel".
+  
++ HP-UX: this depot has the files for bash, zsh and mksh, and no others:
++   /opt/parallel/bin/env_parallel.bash, .zsh and .mksh
++ 
+  env_parallel only works if it is a function.
+  
+  You need to do this and restart your shell:
+*** src/parset.orig
+--- src/parset
+***************
+*** 33,39 ****
+      if grepq $script $into; then
+  	true already installed
+      else
+! 	echo $source \`which $script\` >> $into
+      fi
+  }
+  
+--- 33,41 ----
+      if grepq $script $into; then
+  	true already installed
+      else
+! 	# HP-UX: the installed path; HP's which(1) prints "no x in ..." on
+! 	# standard output, and that would become the line
+! 	echo $source /opt/parallel/bin/$script >> "$into"
+      fi
+  }
+  
+***************
+*** 42,73 ****
+  
+    case $key in
+        -i|--install)
+! 	  installer . env_parallel.bash  $HOME/.bashrc
+! 	  installer . env_parallel.sh  $HOME/.shrc
+! 	  installer . env_parallel.zsh   $HOME/.zshenv
+! 	  installer source env_parallel.ksh $HOME/.kshrc
+! 	  installer source env_parallel.mksh $HOME/.kshrc
+! 	  echo $SHELL | grepq /pdksh &&
+! 	      installer . env_parallel.pdksh $HOME/.profile
+! 	  echo $SHELL | grepq /ash &&
+! 	      installer . env_parallel.ash $HOME/.profile
+! 	  echo $SHELL | grepq /dash &&
+! 	      installer . env_parallel.dash $HOME/.profile
+! 	  installer source env_parallel.csh $HOME/.cshrc
+! 	  installer source env_parallel.tcsh $HOME/.tcshrc
+! 	  mkdir -p $HOME/.config/fish
+! 	  grepq env_parallel.fish $HOME/.config/fish/config.fish ||
+!   	    echo '. (which env_parallel.fish)' >> $HOME/.config/fish/config.fish
+    	  echo 'Installed env_parallel in:'
+!   	  echo "    " $HOME/.bashrc
+!   	  echo "    " $HOME/.shrc
+!   	  echo "    " $HOME/.zshenv
+!   	  echo "    " $HOME/.config/fish/config.fish
+!   	  echo "    " $HOME/.kshrc
+!   	  echo "    " $HOME/.mkshrc
+!   	  echo "    " $HOME/.profile
+!   	  echo "    " $HOME/.cshrc
+!   	  echo "    " $HOME/.tcshrc
+    	  exit
+        ;;
+        *)
+--- 44,58 ----
+  
+    case $key in
+        -i|--install)
+! 	  # HP-UX: the three shells of this host the depot has a file for;
+! 	  # the release appends to the start files of nine shells.
+! 	  installer . env_parallel.bash "$HOME"/.bashrc
+! 	  installer . env_parallel.zsh "$HOME"/.zshenv
+! 	  installer . env_parallel.mksh "$HOME"/.mkshrc
+    	  echo 'Installed env_parallel in:'
+!   	  echo "    " "$HOME"/.bashrc
+!   	  echo "    " "$HOME"/.zshenv
+!   	  echo "    " "$HOME"/.mkshrc
+    	  exit
+        ;;
+        *)
+***************
+*** 80,85 ****
+--- 65,73 ----
+  
+  cat <<'_EOS'
+  
++ HP-UX: this depot has the files for bash, zsh and mksh, and no others:
++   /opt/parallel/bin/env_parallel.bash, .zsh and .mksh
++ 
+  parset only works if it is a function. The function is defined as part
+  of env_parallel.
+  

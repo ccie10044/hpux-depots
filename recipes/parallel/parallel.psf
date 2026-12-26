@@ -1,0 +1,23 @@
+product
+tag parallel
+revision 20261122
+title parallel
+description GNU Parallel 20261122 for HP-UX 11.11: runs a command for each of many arguments, files or hosts, several at a time. parallel, sem, niceload, parsort, sql, parset, and env_parallel for bash, zsh and mksh. Perl and shell scripts, nothing compiled. Needs the perl depot (/opt/perl/bin/perl) at run time; ssh for other hosts, bash for parsort. No parcat: it needs a perl with threads. Installs under /opt/parallel.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/parallel
+is_locatable false
+fileset
+tag RUN
+revision 20261122
+title parallel runtime
+configure /build/src/parallel.configure
+unconfigure /build/src/parallel.unconfigure
+directory /build/pkg/parallel-20261122/opt/parallel = /opt/parallel
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

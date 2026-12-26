@@ -1,0 +1,31 @@
+#!/usr/bin/sh
+# Link the programs of GNU Parallel and their manual pages into /usr/local.
+# HP-UX has no program of any of these names, so every link keeps its name.
+set -e
+PREFIX=/opt/parallel
+link_one() {
+  src="$1"; dst="$2"
+  [ -e "$src" ] || return 0
+  dstdir=$(dirname "$dst")
+  [ -d "$dstdir" ] || mkdir -p "$dstdir"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    [ "$cur" = "$src" ] && return 0
+    echo "ERROR: collision at $dst -> $cur (wanted $src)" >&2; return 1
+  elif [ -e "$dst" ]; then
+    echo "ERROR: collision at $dst (exists and is not a symlink)" >&2; return 1
+  fi
+  ln -s "$src" "$dst"
+}
+for n in parallel sem niceload parsort sql parset env_parallel \
+    env_parallel.bash env_parallel.zsh env_parallel.mksh; do
+  link_one "$PREFIX/bin/$n" "/usr/local/bin/$n"
+done
+for n in env_parallel niceload parallel parset parsort sem sql; do
+  link_one "$PREFIX/share/man/man1/$n.1" "/usr/local/man/man1/$n.1"
+done
+for n in parallel_alternatives parallel_book parallel_design \
+    parallel_examples parallel_tutorial; do
+  link_one "$PREFIX/share/man/man7/$n.7" "/usr/local/man/man7/$n.7"
+done
+exit 0

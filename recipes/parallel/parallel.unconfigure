@@ -1,0 +1,24 @@
+#!/usr/bin/sh
+# Take away the links parallel.configure made, and only those: a link that
+# points somewhere else is left alone.
+set -e
+PREFIX=/opt/parallel
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in "$PREFIX"/*) rm -f "$dst" ;; esac
+  fi
+}
+for n in parallel sem niceload parsort sql parset env_parallel \
+    env_parallel.bash env_parallel.zsh env_parallel.mksh; do
+  unlink_one "/usr/local/bin/$n"
+done
+for n in env_parallel niceload parallel parset parsort sem sql; do
+  unlink_one "/usr/local/man/man1/$n.1"
+done
+for n in parallel_alternatives parallel_book parallel_design \
+    parallel_examples parallel_tutorial; do
+  unlink_one "/usr/local/man/man7/$n.7"
+done
+exit 0
