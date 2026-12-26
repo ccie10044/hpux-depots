@@ -10,8 +10,9 @@
 # serves something else than the local file, 2 when nothing could be read.
 #
 # On 2026-12-26 sixteen releases of 2026-12-17 to 2026-12-23 were behind their
-# rebuilt depots, all but btop from before -fno-tree-sra (README, gcc 4.6.1),
-# and nothing said so.
+# rebuilt depots, most of them from before -fno-tree-sra (README, gcc 4.6.1),
+# and nothing said so. BEHIND means another file, not a better one: the newer
+# zsh 5.9 depot was from before the flag too.
 [ -d "$1" ] || { echo "usage: release-check.sh <directory with the depots> [tag...]" >&2; exit 2; }
 dir=$1; shift
 repo=ccie10044/hpux-depots
