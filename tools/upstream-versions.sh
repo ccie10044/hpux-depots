@@ -147,6 +147,7 @@ groff|`ver groff`|https://ftp.gnu.org/gnu/groff/|groff-[0-9]+\.[0-9]+(\.[0-9]+)?
 nmap|`ver nmap`|https://nmap.org/dist/|nmap-[0-9]+\.[0-9]+\.tar\.bz2|s/nmap-//;s/\.tar\.bz2//|
 nginx|`ver nginx`|https://nginx.org/en/download.html|nginx-1\.[0-9]*[02468]\.[0-9]+\.tar\.gz|s/nginx-//;s/\.tar\.gz//|
 parallel|`ver parallel`|https://ftp.gnu.org/gnu/parallel/|parallel-[0-9]{8}\.tar\.bz2|s/parallel-//;s/\.tar\.bz2//|
+screen|`ver screen`|$G/screen/|screen-[0-9.]+\.tar\.gz|s/screen-//;s/\.tar\.gz//|
 datamash|`ver datamash`|$G/datamash/|datamash-[0-9.]+\.tar\.gz|s/datamash-//;s/\.tar\.gz//|
 EOF
 }

@@ -1,0 +1,604 @@
+*** Makefile.in.orig
+--- Makefile.in
+***************
+*** 32,38 ****
+  SCREENENCODINGS = $(datadir)/screen/utf8encodings
+  
+  CC = @CC@
+! CFLAGS = @CFLAGS@ -Wall -Wextra -std=c17
+  CPPFLAGS = @CPPFLAGS@ -iquote. -iquote$(srcdir) -DSCREENENCODINGS='"$(SCREENENCODINGS)"' -DBUILD_DATE='"$(BUILD_DATE)"'
+  LDFLAGS = @LDFLAGS@
+  LIBS = @LIBS@
+--- 32,40 ----
+  SCREENENCODINGS = $(datadir)/screen/utf8encodings
+  
+  CC = @CC@
+! # HP-UX 11.11 trap: with -std=c17 gcc does not define _HPUX_SOURCE, and HP's
+! # headers then hide sigaction, poll, the termios extensions and much more.
+! CFLAGS = @CFLAGS@ -Wall -Wextra -std=gnu17
+  CPPFLAGS = @CPPFLAGS@ -iquote. -iquote$(srcdir) -DSCREENENCODINGS='"$(SCREENENCODINGS)"' -DBUILD_DATE='"$(BUILD_DATE)"'
+  LDFLAGS = @LDFLAGS@
+  LIBS = @LIBS@
+*** display.c.orig
+--- display.c
+***************
+*** 2328,2334 ****
+--- 2328,2339 ----
+  	if (n <= 0)
+  		return;
+  	if (!display) {
++ #ifdef __hpux
++ 		/* HP-UX 11.11 trap: usleep() of a second or more fails */
++ 		hpux_msleep(n);
++ #else
+  		usleep(1000 * n);
++ #endif
+  		return;
+  	}
+  
+***************
+*** 3040,3045 ****
+--- 3045,3059 ----
+  		close(2);
+  		if (open(m, O_RDWR))
+  			Panic(errno, "Cannot open %s", m);
++ #ifdef __hpux
++ 		/* HP-UX 11.11 trap: a slave needs its modules (see pty.c) */
++ 		if (slave != -1) {
++ 			close(slave);
++ 			slave = -1;
++ 		}
++ 		if (PushPTY(0) == -1)
++ 			Panic(errno, "Cannot set up %s", m);
++ #endif
+  		if (dup(0) < 0)
+  			Panic(errno, "Cannot dup() %s", m);
+  		if (dup(0) < 0)
+*** doc/screen.1.orig
+--- doc/screen.1
+***************
+*** 769,776 ****
+  C-a *;(displays);T{
+  Show a listing of all currently attached displays.
+  T}
+- _
+  .TE
+  
+  .SH CUSTOMIZATION
+  The \*Qsocket directory\*U defaults to $HOME/.screen. A global socket
+--- 769,778 ----
+  C-a *;(displays);T{
+  Show a listing of all currently attached displays.
+  T}
+  .TE
++ .\" HP-UX 11.11 trap: HP's tbl takes 62 text blocks in a table and this one
++ .\" has 73. tools/man-hpux.pl of the recipe cuts it in two, but not with a
++ .\" rule behind the last row, so that rule is gone.
+  
+  .SH CUSTOMIZATION
+  The \*Qsocket directory\*U defaults to $HOME/.screen. A global socket
+*** misc.c.orig
+--- misc.c
+***************
+*** 153,158 ****
+--- 153,174 ----
+  	(void)kill(pid, sig);
+  }
+  
++ #ifdef __hpux
++ /*
++  * HP-UX 11.11 trap: the code below trusts poll() to mark each descriptor
++  * that is not open with POLLNVAL. close() of one that is not open does no
++  * harm, so every descriptor is closed.
++  */
++ void closeallfiles(int except)
++ {
++ 	int fd, maxfd;
++ 
++ 	maxfd = getdtablesize();
++ 	for (fd = 3; fd < maxfd; fd++)
++ 		if (fd != except)
++ 			close(fd);
++ }
++ #else
+  void closeallfiles(int except)
+  {
+  	struct pollfd pfd[1024];
+***************
+*** 180,185 ****
+--- 196,202 ----
+  		i = fd;
+  	}
+  }
++ #endif
+  
+  /*
+   *  Security - switch to real uid
+*** os.h.orig
+--- os.h
+***************
+*** 43,48 ****
+--- 43,75 ----
+  #include <time.h>
+  #include <sys/time.h>
+  
++ #ifdef __hpux
++ /*
++  * HP-UX 11.11 trap: FILENAME_MAX is 14 in HP's <stdio.h>, the longest name
++  * in an old file system, and Screen takes it for the size of a path: the
++  * buffer for the name of a hardcopy would have 14 bytes, and the name of a
++  * session would be cut after 14.
++  *
++  * A master of /dev/ptmx has no packet mode. Where a header defines TIOCPKT
++  * all the same, every new window would stop at that ioctl, and without it
++  * the first byte of every read would be taken for a packet's.
++  *
++  * The non-blocking flag has to be the POSIX one, with which a read that has
++  * nothing to give fails with EAGAIN. With O_NDELAY it returns 0, and that
++  * is the end of a window here. hpux-compat.c has the calls that the libc
++  * does not have.
++  */
++ # include <sys/types.h>
++ # include <sys/ioctl.h>
++ # include <sys/file.h>
++ # undef TIOCPKT
++ # undef FNBLOCK
++ # define FNBLOCK O_NONBLOCK
++ # undef FILENAME_MAX
++ # define FILENAME_MAX 1024
++ # include "hpux-compat.h"
++ #endif
++ 
+  #if defined(HAVE_SETRESUID) && !defined(HAVE_SETREUID)
+  # define setreuid(ruid, euid) setresuid(ruid, euid, -1)
+  # define setregid(rgid, egid) setresgid(rgid, egid, -1)
+*** pty.c.orig
+--- pty.c
+***************
+*** 43,53 ****
+--- 43,97 ----
+  #if defined(HAVE_LIBUTIL_H)
+  # include <libutil.h>
+  #endif
++ #ifdef __hpux
++ # include <stropts.h>
++ #endif
+  
+  int pty_preopen = 0;
+  
+  /***************************************************************/
+  
++ #ifdef __hpux
++ /*
++  * HP-UX 11.11 trap: there is no openpty(). The slave is not opened here:
++  * when the last descriptor of a slave is closed, the next read on the
++  * master returns 0 once, and Screen would find that in a window it has not
++  * started yet. ForkWindow() and RunBlanker() open it before they fork.
++  */
++ int OpenPTY(char **ttyn)
++ {
++ 	static char TtyName[32];
++ 	char *name;
++ 	int f;
++ 
++ 	if ((f = open("/dev/ptmx", O_RDWR | O_NOCTTY)) == -1)
++ 		return -1;
++ 	if (grantpt(f) == -1 || unlockpt(f) == -1 ||
++ 	    (name = ptsname(f)) == NULL || strlen(name) >= sizeof(TtyName)) {
++ 		close(f);
++ 		return -1;
++ 	}
++ 	strcpy(TtyName, name);
++ 
++ 	pty_preopen = 1;
++ 	*ttyn = TtyName;
++ 	return f;
++ }
++ 
++ /*
++  * HP-UX 11.11 trap: there is no TIOCSCTTY. A slave becomes the controlling
++  * terminal of a new session when the terminal modules are pushed onto it,
++  * and only when it was opened without O_NOCTTY. A slave without them is no
++  * terminal at all: no tcsetattr(), no window size, no control-C. So the
++  * child calls this after setsid() and after its own open() of the slave.
++  */
++ int PushPTY(int fd)
++ {
++ 	if (ioctl(fd, I_PUSH, "ptem") == -1)
++ 		return -1;
++ 	return ioctl(fd, I_PUSH, "ldterm") == -1 ? -1 : 0;
++ }
++ #else
+  int OpenPTY(char **ttyn)
+  {
+  	static char TtyName[32];
+***************
+*** 66,71 ****
+--- 110,116 ----
+  	*ttyn = TtyName;
+  	return f;
+  }
++ #endif
+  
+  int ClosePTY(int fd)
+  {
+*** pty.h.orig
+--- pty.h
+***************
+*** 3,8 ****
+--- 3,11 ----
+  
+  int   OpenPTY (char **);
+  int  ClosePTY (int);
++ #ifdef __hpux
++ int   PushPTY (int);	/* HP-UX 11.11 trap: see pty.c */
++ #endif
+  
+  /* global variables */
+  
+*** socket.c.orig
+--- socket.c
+***************
+*** 58,64 ****
+     */
+    #if defined(__OpenBSD__)
+      #define PW_OPENBSD 1	/* getpwnam_shadow()    */
+!   #elif defined(__FreeBSD__) || defined(__NetBSD__) || defined(__APPLE__)
+      #define PW_BSDPWD  1	/* getpwnam() via pwd.h */
+    #else
+      #include <shadow.h>
+--- 58,65 ----
+     */
+    #if defined(__OpenBSD__)
+      #define PW_OPENBSD 1	/* getpwnam_shadow()    */
+!   #elif defined(__FreeBSD__) || defined(__NetBSD__) || defined(__APPLE__) || defined(__hpux)
+!     /* HP-UX 11.11 trap: there is no <shadow.h> */
+      #define PW_BSDPWD  1	/* getpwnam() via pwd.h */
+    #else
+      #include <shadow.h>
+***************
+*** 79,84 ****
+--- 80,95 ----
+  #define dirent direct
+  #endif
+  
++ #ifdef __hpux
++ /*
++  * HP-UX 11.11 trap: <sys/socket.h> has cmsghdr and CMSG_DATA but may be
++  * without the two macros below, and there is no _CMSG_DATA_ALIGN to make
++  * them from. The rounding is to a long, as in HP's CMSG_DATA.
++  */
++ # ifndef _CMSG_DATA_ALIGN
++ #  define _CMSG_DATA_ALIGN(n) (((n) + sizeof(long) - 1) & ~(sizeof(long) - 1))
++ # endif
++ #endif
+  #ifndef CMSG_LEN
+  #define CMSG_LEN(length) ((_CMSG_DATA_ALIGN(sizeof(struct cmsghdr))) + (length))
+  #endif
+***************
+*** 688,694 ****
+  			KillUnpriv(pid, SIG_BYE);
+  			return -1;
+  		}
+! 	} else if ((i = secopen(m->m_tty, O_RDWR | O_NONBLOCK, 0)) < 0) {
+  		Msg(errno, "Attach: Could not open %s!", m->m_tty);
+  		KillUnpriv(pid, SIG_BYE);
+  		return -1;
+--- 699,709 ----
+  			KillUnpriv(pid, SIG_BYE);
+  			return -1;
+  		}
+! 	/*
+! 	 * HP-UX 11.11 trap: this process leads a session and has no controlling
+! 	 * terminal, so a terminal it opens without O_NOCTTY becomes that.
+! 	 */
+! 	} else if ((i = secopen(m->m_tty, O_RDWR | O_NONBLOCK | O_NOCTTY, 0)) < 0) {
+  		Msg(errno, "Attach: Could not open %s!", m->m_tty);
+  		KillUnpriv(pid, SIG_BYE);
+  		return -1;
+***************
+*** 760,767 ****
+  	struct sockaddr_un a;
+  	struct msghdr msg;
+  	struct iovec iov;
+! 	char control[1024];
+  
+  	len = sizeof(a);
+  	if ((ns = accept(ns, (struct sockaddr *)&a, (socklen_t *) &len)) < 0) {
+  		Msg(errno, "accept");
+--- 775,784 ----
+  	struct sockaddr_un a;
+  	struct msghdr msg;
+  	struct iovec iov;
+! 	/* HP-UX 11.11 trap: a cmsghdr is read here, which wants a word address */
+! 	char control[1024] __attribute__((aligned(8)));
+  
++ 	memset(control, 0, sizeof(control));
+  	len = sizeof(a);
+  	if ((ns = accept(ns, (struct sockaddr *)&a, (socklen_t *) &len)) < 0) {
+  		Msg(errno, "accept");
+***************
+*** 788,794 ****
+--- 805,821 ----
+  		}
+  		if (msg.msg_controllen) {
+  			struct cmsghdr *cmsg;
++ #ifdef __hpux
++ 			/*
++ 			 * HP-UX 11.11 trap: CMSG_FIRSTHDR() is the buffer even
++ 			 * when nothing came, and CMSG_NXTHDR() steps by
++ 			 * cmsg_len, which is 0 then: a loop without end. One
++ 			 * header is all that SendAttachMsg() sends.
++ 			 */
++ 			for (cmsg = CMSG_FIRSTHDR(&msg); cmsg; cmsg = NULL) {
++ #else
+  			for (cmsg = CMSG_FIRSTHDR(&msg); cmsg; cmsg = CMSG_NXTHDR(&msg, cmsg)) {
++ #endif
+  				size_t cl;
+  				char *cp;
+  				if (cmsg->cmsg_level != SOL_SOCKET || cmsg->cmsg_type != SCM_RIGHTS)
+***************
+*** 1308,1318 ****
+--- 1335,1353 ----
+  	struct spwd *p;
+  #endif
+  
++ #ifndef __hpux
+  	gid_t gid = getegid();
+  	uid_t uid = geteuid();
+  
+  	if (seteuid(0) || setegid(0))
+  		Panic(0, "\r\ncan't get root uid/gid\r\n");
++ #endif
++ 	/*
++ 	 * HP-UX 11.11 trap: this screen has no setuid bit. For everybody but
++ 	 * root the Panic() above would end the server with all its windows, at
++ 	 * the first answer after "auth on". getpwnam() needs no privilege here,
++ 	 * and where the system keeps the hash elsewhere the answer is "no".
++ 	 */
+  
+  #ifdef PW_OPENBSD
+  	p = getpwnam_shadow(ppp->pw_name);
+***************
+*** 1335,1342 ****
+--- 1370,1379 ----
+  		stored = NULL;
+  #endif
+  
++ #ifndef __hpux
+  	if (setegid(gid) || seteuid(uid))
+  		Panic(0, "\r\ncan't restore uid/gid\r\n");
++ #endif
+  
+  	if (p == NULL) {
+  		AddStr("\r\ncan't open passwd file\r\n");
+***************
+*** 1539,1545 ****
+  {
+  	struct msghdr msg;
+  	struct iovec iov;
+! 	char buf[CMSG_SPACE(sizeof(int))];
+  	struct cmsghdr *cmsg;
+  
+  	iov.iov_base = (char *)m;
+--- 1576,1583 ----
+  {
+  	struct msghdr msg;
+  	struct iovec iov;
+! 	/* HP-UX 11.11 trap: a cmsghdr is written here, at a word address */
+! 	char buf[CMSG_SPACE(sizeof(int))] __attribute__((aligned(8)));
+  	struct cmsghdr *cmsg;
+  
+  	iov.iov_base = (char *)m;
+*** tty.c.orig
+--- tty.c
+***************
+*** 39,44 ****
+--- 39,49 ----
+  #include <sys/stat.h>
+  #include <sys/file.h>
+  #include <sys/ioctl.h>
++ /* HP-UX 11.11 trap: TIOCM_RTS and its like are MRTS and so on, and those are
++  * in a header that <sys/ioctl.h> does not include. */
++ #ifdef __hpux
++ # include <sys/modem.h>
++ #endif
+  #include <unistd.h>
+  
+  /* For SRIOCSREDIR on Solaris */
+***************
+*** 619,625 ****
+--- 624,634 ----
+  	if (separate_sids)
+  		setsid();	/* will break terminal affiliation */
+  
++ #ifdef TIOCSCTTY
+  	ioctl(fd, TIOCSCTTY, NULL);
++ #else
++ 	(void)fd;	/* HP-UX 11.11 trap: no such ioctl (see pty.c) */
++ #endif
+  }
+  
+  int fgtty(int fd)
+***************
+*** 628,634 ****
+--- 637,645 ----
+  
+  	mypid = getpid();
+  
++ #ifdef TIOCSCTTY	/* HP-UX 11.11 trap: no such ioctl (see pty.c) */
+  	ioctl(fd, TIOCSCTTY, NULL);
++ #endif
+  
+  	if (separate_sids)
+  		if (tcsetpgrp(fd, mypid))
+***************
+*** 712,718 ****
+--- 723,734 ----
+  			Msg(errno, "Can't send BREAK (TIOCSBRK)");
+  			return;
+  		}
++ #ifdef __hpux
++ 		/* HP-UX 11.11 trap: usleep() of a second or more fails */
++ 		hpux_msleep(n ? n * 250 : 250);
++ #else
+  		usleep(1000 * (n ? n * 250 : 250));
++ #endif
+  		if (ioctl(fd, TIOCCBRK, NULL) < 0) {
+  			Msg(errno, "BREAK stuck!!! -- HELP! (TIOCCBRK)");
+  			return;
+***************
+*** 756,762 ****
+--- 772,783 ----
+  #endif	/* TIOCEXCL && TIOCNXCL */
+  		close(wp->w_ptyfd);
+  
++ #ifdef __hpux
++ 		/* HP-UX 11.11 trap: usleep() of a second or more fails */
++ 		hpux_msleep(n ? n * 250 : 250);
++ #else
+  		usleep(1000 * (n ? n * 250 : 250));
++ #endif
+  		if ((wp->w_ptyfd = OpenTTY(wp->w_tty, wp->w_cmdargs[1])) < 1) {
+  			Msg(0, "Ouch, cannot reopen line %s, please try harder", wp->w_tty);
+  			return;
+***************
+*** 805,810 ****
+--- 826,846 ----
+  		WriteString(console_window, p, n - p);
+  }
+  
++ #ifdef __hpux
++ /*
++  * HP-UX 11.11 trap: the code below wants TIOCCONS on a slave that has no
++  * terminal modules, and it would take the messages of the machine's console
++  * away from it. The command "console" says that it is not there.
++  */
++ int TtyGrabConsole(int fd, bool on, char *rc_name)
++ {
++ 	(void)fd;
++ 	if (!on)
++ 		return 0;
++ 	Msg(0, "%s: not available on HP-UX", rc_name);
++ 	return -1;
++ }
++ #else
+  int TtyGrabConsole(int fd, bool on, char *rc_name)
+  {
+  	Display *d;
+***************
+*** 887,892 ****
+--- 923,929 ----
+  	evenq(&consredir_ev);
+  	return 0;
+  }
++ #endif
+  
+  /*
+   * Read modem control lines of a physical tty and write them to buf
+***************
+*** 1123,1135 ****
+  #if defined(B57600)
+  	{57600, B57600},
+  #endif
+! #if defined(EXTB)
+  	{38400, EXTB},
+  #endif
+  #if defined(B38400)
+  	{38400, B38400},
+  #endif
+! #if defined(EXTA)
+  	{19200, EXTA},
+  #endif
+  #if defined(B19200)
+--- 1160,1177 ----
+  #if defined(B57600)
+  	{57600, B57600},
+  #endif
+! /*
+!  * HP-UX 11.11 trap: EXTA and EXTB are speeds of their own in HP's headers,
+!  * the two external clocks, and not other names of B19200 and B38400. The
+!  * first line that matches wins, so "19200" would ask for a clock.
+!  */
+! #if defined(EXTB) && !defined(__hpux)
+  	{38400, EXTB},
+  #endif
+  #if defined(B38400)
+  	{38400, B38400},
+  #endif
+! #if defined(EXTA) && !defined(__hpux)
+  	{19200, EXTA},
+  #endif
+  #if defined(B19200)
+*** window.c.orig
+--- window.c
+***************
+*** 972,978 ****
+--- 972,987 ----
+  	 *
+  	 * 10.5.96 jw.
+  	 */
++ #ifdef __hpux
++ 	/*
++ 	 * HP-UX 11.11 trap: a new master is a stream with no slave open and
++ 	 * no terminal module that could answer a flush, and it is empty.
++ 	 * Only a real line is flushed.
++ 	 */
++ 	if (*typep == W_TYPE_PLAIN)
++ #else
+  	if (*typep == W_TYPE_PTY || *typep == W_TYPE_PLAIN)
++ #endif
+  		tcflush(fd, TCIOFLUSH);
+  
+  	if (*typep != W_TYPE_PTY)
+***************
+*** 1107,1112 ****
+--- 1116,1137 ----
+  #endif
+  					if (newfd < 0)
+  						Panic(errno, "Cannot open %s", ttyn);
++ #ifdef __hpux
++ 					/*
++ 					 * HP-UX 11.11 trap: the modules make
++ 					 * this descriptor a terminal, and the
++ 					 * controlling one (see pty.c). The
++ 					 * other descriptor was opened with
++ 					 * O_NOCTTY; it has kept the slave from
++ 					 * a last close until now.
++ 					 */
++ 					if (slave != -1) {
++ 						close(slave);
++ 						slave = -1;
++ 					}
++ 					if (PushPTY(newfd) == -1)
++ 						Panic(errno, "Cannot set up %s", ttyn);
++ #endif
+  				} else {
+  					if (dup(newfd) < 0)
+  						Panic(errno, "Cannot duplicate file descriptor");
+***************
+*** 1510,1515 ****
+--- 1535,1547 ----
+  		return;
+  	}
+  
++ 	/*
++ 	 * HP-UX 11.11 trap: after the last close of the slave exactly one read
++ 	 * returns 0, and a read that returns 0 leaves errno alone. With an old
++ 	 * EAGAIN in it the end of the window would be missed, and the window
++ 	 * would stay for the ten seconds of w_destroyev.
++ 	 */
++ 	errno = 0;
+  	if ((len = read(event->fd, buf, size)) <= 0) {
+  		if (errno == EINTR || errno == EAGAIN)
+  			return;
+***************
+*** 1625,1630 ****
+--- 1657,1663 ----
+  		return;
+  	}
+  
++ 	errno = 0;	/* HP-UX 11.11 trap: as in win_readev_fn() */
+  	if ((len = read(event->fd, buf, size)) <= 0) {
+  		if (errno == EINTR || errno == EAGAIN)
+  			return;

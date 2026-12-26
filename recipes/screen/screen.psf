@@ -1,0 +1,23 @@
+product
+tag screen
+revision 5.0.4
+title screen
+description GNU Screen 5.0.4, a terminal multiplexer with sessions that can be left and taken up again, built on HP-UX 11.11 with GCC 9.5.0; ncurses 6.6 linked in. No setuid bit, no utmp, no PAM. Installs under /opt/screen.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/screen
+is_locatable false
+fileset
+tag RUN
+revision 5.0.4
+title screen runtime
+configure /build/src/screen.configure
+unconfigure /build/src/screen.unconfigure
+directory /build/pkg/screen-5.0.4/opt/screen = /opt/screen
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

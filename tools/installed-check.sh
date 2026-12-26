@@ -424,6 +424,18 @@ out=$(parallel -j2 -k 'echo {}-{#}' ::: a 'b c' 2>&1 | tr '\n' '|')
 chk parallel "a-1|b c-2|" "$out"
 out=$(printf 'pear\napple\nfig\n' | parsort 2>&1 | tr '\n' ' ')
 chk parsort "apple fig pear" "$out"
+# GNU Screen: a detached session of its own socket directory, listed and ended.
+mkdir screen-dir && chmod 700 screen-dir
+SCREENDIR=$V/screen-dir; export SCREENDIR
+screen -c /dev/null -dmS verify /usr/bin/sh -c 'echo "in a window, TERM $TERM" > screen.txt; sleep 60' 2>&1
+i=0
+while [ ! -s screen.txt ] && [ $i -lt 20 ]; do sleep 1; i=$((i + 1)); done
+out="$(cat screen.txt 2>&1) $(screen -ls | grep -c '\.verify')"
+screen -S verify -X quit
+i=0
+while screen -ls | grep '\.verify' > /dev/null && [ $i -lt 20 ]; do sleep 1; i=$((i + 1)); done
+chk screen "in a window, TERM screen 1 0" "$out $(screen -ls | grep -c '\.verify')"
+unset SCREENDIR
 echo "$n checks, $bad failed; scratch $V"
 echo VERIFY-DONE
 [ $bad = 0 ]
