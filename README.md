@@ -181,6 +181,30 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | `ldns-1.9.2` | `/opt/ldns/bin/drill`, `ldns-read-zone`, `ldns-compare-zones`, `ldns-keygen`, `ldns-signzone`, `ldns-verify-zone`, `ldns-key2ds`, `ldns-nsec3-hash` (ldns 1.9.2; OpenSSL linked in; a 52 MB depot) |
 | `autossh-1.4g` | `/opt/autossh/bin/autossh` (autossh 1.4g) |
 | `llmc-1.0` | `/opt/llmc/bin/llmc` (llmc 1.0, a perl script that asks an OpenAI-compatible LLM gateway; needs `/opt/perl/bin/perl` and a curl, `/opt/curl/bin/curl` or one on `PATH`) |
+| `coreutils-9.13` | `/opt/coreutils/bin`: 101 programs, each linked with a `g` in front, `gls`, `gdate`, `gstat`, `gtimeout`, `gsha256sum` among them (GNU coreutils 9.13; `/usr/bin` stays HP's) |
+| `whois-5.6.6` | `/opt/whois/bin/whois`, linked as `mwhois` (whois 5.6.6, Marco d'Itri's client; `/usr/bin/whois` stays HP's) |
+| `net-snmp-5.9.5.2` | `/opt/net-snmp/bin/snmpget`, `snmpgetnext`, `snmpwalk`, `snmpbulkwalk`, `snmpset`, `snmptable`, `snmptranslate`, `snmptrap`, `snmpinform`, `/opt/net-snmp/sbin/snmptrapd` and the MIB files (net-snmp 5.9.5.2, no agent; OpenSSL 3.5.10 linked in; a 61 MB depot) |
+| `pcre2-10.50` | `/opt/pcre2/bin/pcre2grep`, `pcre2test`, `pcre2-config`, with the static libraries and the headers (PCRE2 10.50, no JIT) |
+| `tcpdump-4.99.7` | `/opt/tcpdump/bin/tcpdump`, with `libpcap.a` and its headers (tcpdump 4.99.7 with libpcap 1.11.1 linked in; capture is for root) |
+| `wget-1.25.0` | `/opt/wget/bin/wget` (GNU Wget 1.25.0; OpenSSL 3.5.10 linked in; no CA certificates in the depot) |
+| `lynx-2.9.3` | `/opt/lynx/bin/lynx` (Lynx 2.9.3; OpenSSL 3.5.10 linked in, no DirEd; reads its terminal database from `/opt/ncurses/share/terminfo`; no CA certificates in the depot) |
+| `fping-5.6` | `/opt/fping/sbin/fping` (fping 5.6, IPv4, for root) |
+| `ckermit-10.0.416b12` | `/opt/ckermit/bin/kermit`, linked as `ckermit` (C-Kermit 10.0.416 Beta.12; `/usr/bin/kermit` stays HP's) |
+| `expect-5.45.4` | `/opt/expect/bin/expect`, `tclsh8.6`, `unbuffer`, `autoexpect` (Expect 5.45.4 with Tcl 8.6.19 inside) |
+| `logrotate-3.22.0` | `/opt/logrotate/sbin/logrotate` (logrotate 3.22.0; no configuration and no cron entry) |
+| `stunnel-5.83` | `/opt/stunnel/bin/stunnel` (stunnel 5.83; OpenSSL 3.5.10 linked in, IPv4; no configuration and no certificate; needs prngd) |
+| `libxml2-2.15.4` | `/opt/libxml2/bin/xmllint`, `xmlcatalog`, `xml2-config`, with `libxml2.a` and the headers (libxml2 2.15.4; a program linked with it needs `/opt/libiconv` at link time) |
+| `gnupg-1.4.23` | `/opt/gnupg/bin/gpg`, `gpgv` (GnuPG 1.4.23, the classic branch; needs prngd for random bytes) |
+| `autoconf-2.73` | `/opt/autoconf/bin/autoconf`, `autoheader`, `autom4te`, `autoreconf`, `autoscan`, `autoupdate`, `ifnames` (GNU Autoconf 2.73; needs `/opt/perl` and `/opt/gm4`) |
+| `libxslt-1.1.45` | `/opt/libxslt/bin/xsltproc`, `xslt-config`, with `libxslt.a`, `libexslt.a` and the headers (libxslt 1.1.45) |
+| `tig-2.6.1` | `/opt/tig/bin/tig` (tig 2.6.1; needs a `git` on `PATH`, and reads its terminal database from `/opt/ncurses/share/terminfo`) |
+| `uctags-6.2.1` | `/opt/uctags/bin/ctags`, linked as `uctags`, and `readtags`, `optscript` (Universal Ctags 6.2.1; `/usr/bin/ctags` stays HP's) |
+| `automake-1.20` | `/opt/automake/bin/automake`, `aclocal` (GNU Automake 1.20; needs `/opt/perl`, `/opt/autoconf` and `/opt/gm4`) |
+| `libtool-2.6.2` | `/opt/libtool/bin/libtool`, `libtoolize`, with libltdl (GNU Libtool 2.6.2, set up for `/opt/gcc95`; `libtoolize` needs `/opt/gm4`) |
+| `nrpe-4.2.0` | `/opt/nrpe/sbin/nrpe`, `/opt/nrpe/bin/check_nrpe` (NRPE 4.2.0; OpenSSL 3.5.10 linked in, IPv4; no plugins, no configuration in effect; needs prngd for TLS) |
+| `cscope-15.9` | `/opt/cscope/bin/cscope` (cscope 15.9; reads its terminal database from `/opt/ncurses/share/terminfo`) |
+| `texinfo-7.3` | `/opt/texinfo/bin/info`, `install-info`, `texi2any`, `makeinfo`, `pod2texi`, `texindex` (GNU Texinfo 7.3; needs `/opt/perl`, and `/opt/ncurses/share/terminfo` for `info`; `texi2dvi` needs a TeX that is not in the depot) |
+| `mutt-2.5.0` | `/opt/mutt/bin/mutt`, `mutt_dotlock`, `mutt_pgpring`, `pgpewrap`, `smime_keys` (Mutt 2.5.0 with IMAP, POP and SMTP; OpenSSL 3.5.10 linked in; reads its terminal database from `/opt/ncurses/share/terminfo`; no CA certificates in the depot) |
 
 ## Run a build
 
