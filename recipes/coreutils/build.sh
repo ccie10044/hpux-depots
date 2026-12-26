@@ -64,6 +64,11 @@ grep "HP-UX 11.11 has no O_NOFOLLOW" src/ln.c > /dev/null
 /usr/bin/patch -p0 < /sd/xfer/recipes/coreutils-unicodeio-hpux.patch
 [ ! -f lib/unicodeio.c.rej ]
 grep "HP-UX 11.11 iconv() inserts a SUB" lib/unicodeio.c > /dev/null
+# gnulib names "vxfs" among the file systems of other hosts. On HP-UX it is
+# the local one, and "gdf -l" showed /stand (hfs) and none of the others.
+[ "$(grep -c '^ *|| streq (fs_type, "vxfs")$' lib/filesystem-remote.c)" = 1 ]
+perl -ni -e 'print unless /^ *\|\| streq \(fs_type, "vxfs"\)$/' lib/filesystem-remote.c
+[ "$(grep -c vxfs lib/filesystem-remote.c || true)" = 0 ]
 
 # FORCE_UNSAFE_CONFIGURE: configure stops when root runs it, because its mknod
 # test cannot tell anything as root (m4/mknod.m4). With the variable set it
@@ -215,6 +220,12 @@ case "$# $2 $6" in
   *) bad "df -P -k /build: got [$*]" ;;
 esac
 echo "df -P -k /build: $*"
+# -l leaves out the file systems of other hosts and no local one.
+"$X/gdf" -l --output=fstype,source > "$T/df-l.txt"
+eq "$("$X/gtail" -n +2 "$T/df-l.txt" | grep -c "^vxfs")" \
+  "$(awk '$3 == "vxfs" { n++ } END { print n + 0 }' /etc/mnttab)" "the vxfs file systems df -l shows"
+eq "$(grep -c "^nfs" "$T/df-l.txt" || true)" "0" "the NFS file systems df -l shows"
+rm -f "${T:?}/df-l.txt"
 echo "file system type of /build: $("$X/gstat" -f -c %T /build)"
 eq "$("$X/gdu" -b "$T/seq" | "$X/gcut" -f1)" "3893" "du -b"
 kb=$("$X/gdu" -sk "$STAGE" | "$X/gcut" -f1)

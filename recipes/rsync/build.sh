@@ -75,6 +75,12 @@ grep '^S\["CFLAGS"\]=.*-fno-tree-sra' config.status > /dev/null
 "$MAKE" -j1
 "$MAKE" install DESTDIR="$STAGE"
 
+# The manual pages, for HP's man: filtered in place, and each printed once
+# the way HP's man does it. rsync.1 has a line of text that starts with
+# \fB.del-*\fP, which HP's nroff reads as ".de": the last third of the page
+# went into a macro.
+sh /sd/xfer/tools/man-stage.sh "$P"
+
 # Smoke test from the staged tree: copy a small tree, then confirm a second
 # pass finds nothing to send.
 X="$P/bin/rsync"

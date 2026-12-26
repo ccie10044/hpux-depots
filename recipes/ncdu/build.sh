@@ -150,6 +150,10 @@ grep '^LIBS = .*-lncursesw' Makefile > /dev/null
 "$MAKE" install DESTDIR="$STAGE"
 test -f "$P/share/man/man1/ncdu.1"
 
+# The manual page, for HP's man: from the mdoc macros its nroff does not have
+# to the man macros, and printed once the way HP's man does it.
+sh /sd/xfer/tools/man-stage.sh "$P"
+
 # A failed check says which one, and what the program printed.
 eq() {
   if [ "$1" != "$2" ]; then

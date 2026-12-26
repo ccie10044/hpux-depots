@@ -87,6 +87,10 @@ cp README CHANGES "$P/share/doc/autossh/"
 cp autossh.host rscreen "$P/share/examples/autossh/"
 chmod 644 "$P/share/man/man1/autossh.1" "$P"/share/doc/autossh/* "$P"/share/examples/autossh/*
 
+# The manual page, for HP's man: from the mdoc macros its nroff does not have
+# to the man macros, and printed once the way HP's man does it.
+sh /sd/xfer/tools/man-stage.sh "$P"
+
 # Smoke test from the staged tree.
 A="$P/bin/autossh"
 mkdir -p "$T"

@@ -339,6 +339,39 @@ chk ncurses-tmux "tmux 3" "$out"
 # A page whose tail HP's man lost until 2026-12-26: its last heading.
 out=$(tbl -TX /opt/git/share/man/man1/git-reset.1 2>&1 | neqn 2>&1 | nroff -h -man 2>&1 | col -bx | grep -c '^ *GIT *$')
 chk git-page "1" "$out"
+# Until 2026-12-26 gdf -l and gdu took vxfs for a file system of another host.
+out=$(gdf -l --output=fstype 2>&1 | grep -c '^vxfs')
+chk gdf-local "[$(awk '$3 == "vxfs" { n++ } END { print n + 0 }' /etc/mnttab)]" "[$out]"
+out=$(printf 'b\na\n' | gsort | gsha256sum | cut -c1-16)
+chk gsort+gsha256sum "911169ddaaf146af" "$out"
+mkdir -p rs/src rs/dst
+cp a.txt b.txt rs/src/
+out=$(rsync -a --stats rs/src/ rs/dst/ 2>&1 | grep 'files transferred'; cmp rs/src/b.txt rs/dst/b.txt && echo same)
+chk rsync "transferred: 2
+same" "$out"
+# --iconv: the first depot of rsync ended with a memory fault here. The name
+# is an e-acute in ISO 8859-1, and the "remote shell" runs the command here.
+printf '#!/usr/bin/sh\nshift\nexec "$@"\n' > rs/rsh.sh
+chmod 755 rs/rsh.sh
+N=$(printf 'caf\351.txt')
+cp a.txt "rs/src/$N"
+out=$(rsync -a -e "$V/rs/rsh.sh" --rsync-path=/opt/rsync/bin/rsync --iconv=iso88591 rs/src/ "localhost:$V/rs/dst/" 2>&1; echo "status $?"; cmp "rs/src/$N" "rs/dst/$N" && echo same)
+chk rsync-iconv "status 0
+same" "$out"
+# The last third of rsync.1 was missing until 2026-12-26: its last heading.
+out=$(tbl -TX /opt/rsync/share/man/man1/rsync.1 2>&1 | neqn 2>&1 | nroff -h -man 2>&1 | col -bx | grep -c '^ *AUTHOR')
+chk rsync-page "1" "$out"
+# Three things that zsh 5.9 got wrong: a \u escape, unset of the array of a
+# tied pair (a memory fault), and modules that were not linked in.
+out=$(zsh --version)
+chk zsh "zsh 5.9.3" "$out"
+out=$(LC_ALL=en_US.utf8 zsh -f -c 'print -n "\u00e9"' 2>&1 | od -An -tx1 | tr -cd '0-9a-f')
+chk zsh-escape "[c3a9]" "[$out]"
+out=$(zsh -f -c 'typeset -T FOO foo; foo=(a b); unset foo; print alive' 2>&1; echo "status $?")
+chk zsh-tied "alive
+status 0" "$out"
+out=$(zsh -f -c 'zmodload zsh/mathfunc zsh/zpty && zmodload -F zsh/stat b:zstat && print $((int(sqrt(16)))) $(zstat +size a.txt)' 2>&1)
+chk zsh-modules "4 6" "$out"
 echo "$n checks, $bad failed; scratch $V"
 echo VERIFY-DONE
 [ $bad = 0 ]
