@@ -62,17 +62,21 @@ grep 'in the environment with an empty value' util.c > /dev/null
 # at load time, a call of adler32_combine() ended the program, and so did
 # opening a file with the :mmap layer. Every arithmetic function of libgcc is
 # linked into the program here, so a module finds whichever one it needs.
+# Each function is a linker option of its own. As one option of 1,204
+# characters the list failed lib/perlbug.t: perlbug prints ccdlflags in its
+# report and folds lines at spaces, and the test wants every line under
+# 1,000 characters.
 LIBGCC=$("$CC" -print-libgcc-file-name)
 U=
 for s in $(/usr/bin/nm "$LIBGCC" | grep '|extern|' |
     grep -E '\|(code|entry) ' | cut -d'|' -f1 | tr -d ' ' | sort -u |
     grep -E '^_[_A-Za-z0-9]*$' |
     grep -v -E '^(_Unwind_|__(de)?register_frame|__frame_state_for|__gcc_personality|__emutls|__gthread|__gnat|__do_global_|__main)'); do
-  U="$U,-u,$s"
+  U="$U -Wl,-u,$s"
 done
-n=$(echo "$U" | tr ',' '\n' | grep -c '^_')
+n=$(echo "$U" | tr ' ' '\n' | grep -c '^-Wl,-u,_')
 echo "libgcc functions linked into the program: $n"
-n=$(echo "$U" | tr ',' '\n' | grep -c -E '^__(moddi3|divdi3|udivdi3|umoddi3)$')
+n=$(echo "$U" | tr ' ' '\n' | grep -c -E '^-Wl,-u,__(moddi3|divdi3|udivdi3|umoddi3)$')
 [ "$n" = 4 ]
 # gcc 4.6.1 above -O0 turns a memcpy() from a byte pointer into a word load,
 # which is a bus error on PA-RISC when the pointer is odd. -fno-tree-sra
@@ -86,7 +90,7 @@ sh /sd/xfer/tools/cc-unaligned.sh "$CC" $OPT
   -Dusemymalloc=n \
   -Uusenm \
   -Dusedl \
-  -Dccdlflags="-Wl,-E -Wl,-B,deferred -Wl$U" \
+  -Dccdlflags="-Wl,-E -Wl,-B,deferred$U" \
   -Dpager=/usr/bin/more \
   -Dmake="$MAKE"
 # Configure cuts the directory off every program it has found, make among
@@ -104,7 +108,8 @@ mv config.sh.new config.sh
 (
   . ./config.sh
   case "$ccdlflags" in
-    "-Wl,-E -Wl,-B,deferred -Wl,-u,"*",-u,__moddi3,"*) ;;
+    "-Wl,-E -Wl,-B,deferred -Wl,-u,"*" -Wl,-u,__moddi3 "*) ;;
+    "-Wl,-E -Wl,-B,deferred -Wl,-u,"*" -Wl,-u,__moddi3") ;;
     *) echo "ccdlflags: $ccdlflags"; exit 1 ;;
   esac
   case "$optimize" in
@@ -148,7 +153,7 @@ echo ":mmap layer: $out"
 [ "$out" = read ]
 # KEPT shows that env ran: without it, a perl that died in the delete would
 # print nothing, which reads the same as both variables gone.
-out=$(WASSET=1 KEPT=1 ./perl -Ilib -e 'delete $ENV{WASSET}; delete $ENV{NEVERSET}; exec "/usr/bin/env"' | grep -E '^(WASSET|NEVERSET|KEPT)=' || true)
+out=$(WASSET=1 KEPT=1 ./perl -Ilib -e 'delete $ENV{WASSET}; delete $ENV{NEVERSET}; exec "/usr/bin/env"' | grep -E '^(WASSET|NEVERSET|KEPT)=' || true)  # perl-delenv: ok (this is the test of the patch)
 echo "of WASSET, NEVERSET and KEPT a child still has: $out"
 [ "$out" = "KEPT=1" ]
 "$MAKE" install DESTDIR="$STAGE"

@@ -1,0 +1,21 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/expect
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in
+      "$PREFIX"/*) rm -f "$dst" ;;
+    esac
+  fi
+}
+unlink_one "/usr/local/bin/expect"
+unlink_one "/usr/local/bin/tclsh8.6"
+unlink_one "/usr/local/bin/unbuffer"
+unlink_one "/usr/local/bin/autoexpect"
+unlink_one "/usr/local/man/man1/expect.1"
+unlink_one "/usr/local/man/man1/tclsh.1"
+unlink_one "/usr/local/man/man1/unbuffer.1"
+unlink_one "/usr/local/man/man1/autoexpect.1"
+exit 0

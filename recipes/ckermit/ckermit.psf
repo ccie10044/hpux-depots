@@ -1,0 +1,23 @@
+product
+tag ckermit
+revision 10.0.416b12
+title ckermit
+description C-Kermit 10.0.416 Beta.12 built on HP-UX 11.11 with GCC 9.5.0, linked as ckermit beside the kermit of HP-UX. Installs under /opt/ckermit.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/ckermit
+is_locatable false
+fileset
+tag RUN
+revision 10.0.416b12
+title ckermit runtime
+configure /build/src/ckermit.configure
+unconfigure /build/src/ckermit.unconfigure
+directory /build/pkg/ckermit-10.0.416b12/opt/ckermit = /opt/ckermit
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

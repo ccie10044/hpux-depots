@@ -1,0 +1,29 @@
+*** tta/perl/texi2any.pl.orig
+--- tta/perl/texi2any.pl
+***************
+*** 239,244 ****
+--- 239,262 ----
+    my $langinfo_locale_encoding
+      = I18N::Langinfo::langinfo(I18N::Langinfo::CODESET());
+  
++   # HP-UX: the codeset of the C locale is "roman8". Encode has that
++   # encoding as "hp-roman8" only, and its alias for the short name leads
++   # to a name it does not have, so find_encoding("roman8") is undef.
++   # set_translations_encoding() below calls a method on that result and
++   # _decode_input() and _encode_message() hand the name to decode() and
++   # encode(): each of them ends texi2any. Take the hp- name when Encode
++   # has one, and no locale encoding at all (as on a perl without
++   # I18N::Langinfo) for a codeset Encode does not know.
++   if (defined($langinfo_locale_encoding)
++       and $langinfo_locale_encoding ne ''
++       and !defined(find_encoding($langinfo_locale_encoding))) {
++     if (defined(find_encoding('hp-'.$langinfo_locale_encoding))) {
++       $langinfo_locale_encoding = 'hp-'.$langinfo_locale_encoding;
++     } else {
++       $langinfo_locale_encoding = undef;
++     }
++   }
++ 
+    if (defined($langinfo_locale_encoding)
+        and $langinfo_locale_encoding ne '') {
+      $locale_encoding = $langinfo_locale_encoding;

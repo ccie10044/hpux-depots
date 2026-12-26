@@ -1,0 +1,23 @@
+product
+tag fping
+revision 5.6
+title fping
+description fping 5.6: sends ICMP echo requests to many targets in one run and reports which answer, with round-trip times and loss. IPv4 only, for root (no setuid bit). Installs under /opt/fping.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/fping
+is_locatable false
+fileset
+tag RUN
+revision 5.6
+title fping runtime
+configure /build/src/fping.configure
+unconfigure /build/src/fping.unconfigure
+directory /build/pkg/fping-5.6/opt/fping = /opt/fping
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

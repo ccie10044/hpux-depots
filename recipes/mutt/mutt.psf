@@ -1,0 +1,23 @@
+product
+  tag mutt
+  revision 2.5.0
+  title Mutt
+  description Mutt 2.5.0 mail user agent with IMAP, POP and SMTP over a static OpenSSL 3.5.10 (HP-UX 11.11 PA-RISC, built with GCC 9.5.0)
+  architecture HP-UX_B.11.11_32
+  machine_type *
+  os_name HP-UX
+  os_release ?.11.11
+  os_version *
+  directory /opt/mutt
+  is_locatable false
+  fileset
+    tag RUN
+    revision 2.5.0
+    title Mutt runtime
+    configure /build/src/mutt.configure
+    unconfigure /build/src/mutt.unconfigure
+    directory /build/pkg/mutt-2.5.0/opt/mutt = /opt/mutt
+    file_permissions -u 022 -o bin -g bin
+    file *
+  end
+end

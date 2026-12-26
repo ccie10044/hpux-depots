@@ -1,0 +1,23 @@
+product
+tag libtool
+revision 2.6.2
+title libtool
+description GNU Libtool 2.6.2 for HP-UX 11.11: libtool and libtoolize, the m4 macros (share/aclocal), ltmain.sh and the auxiliary scripts (share/libtool), and libltdl as a static and a shared library with its headers. libtool is configured for GCC 9.5 (/opt/gcc95/bin/gcc and g++) with HP's ld, ar, nm, sed and grep, and builds shared (.sl) and static libraries. libtoolize needs GNU m4 (the gm4 depot); the gcc95 depot is needed to compile. Installs under /opt/libtool.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/libtool
+is_locatable false
+fileset
+tag RUN
+revision 2.6.2
+title libtool runtime
+configure /build/src/libtool.configure
+unconfigure /build/src/libtool.unconfigure
+directory /build/pkg/libtool-2.6.2/opt/libtool = /opt/libtool
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

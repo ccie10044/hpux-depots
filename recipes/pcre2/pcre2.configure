@@ -1,0 +1,28 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/pcre2
+link_one() {
+  src="$1"
+  dst="$2"
+  [ -e "$src" ] || return 0
+  dstdir=$(dirname "$dst")
+  [ -d "$dstdir" ] || mkdir -p "$dstdir"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    [ "$cur" = "$src" ] && return 0
+    echo "ERROR: collision at $dst -> $cur (wanted $src)" >&2
+    return 1
+  elif [ -e "$dst" ]; then
+    echo "ERROR: collision at $dst (exists and is not a symlink)" >&2
+    return 1
+  fi
+  ln -s "$src" "$dst"
+}
+
+link_one "$PREFIX/bin/pcre2grep" "/usr/local/bin/pcre2grep"
+link_one "$PREFIX/bin/pcre2test" "/usr/local/bin/pcre2test"
+link_one "$PREFIX/bin/pcre2-config" "/usr/local/bin/pcre2-config"
+link_one "$PREFIX/share/man/man1/pcre2grep.1" "/usr/local/man/man1/pcre2grep.1"
+link_one "$PREFIX/share/man/man1/pcre2test.1" "/usr/local/man/man1/pcre2test.1"
+link_one "$PREFIX/share/man/man1/pcre2-config.1" "/usr/local/man/man1/pcre2-config.1"
+exit 0

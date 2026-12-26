@@ -1,0 +1,23 @@
+product
+tag expect
+revision 5.45.4
+title Expect
+description Expect 5.45.4 with Tcl 8.6.19 inside, for HP-UX 11.11 PA-RISC, static (expect and tclsh8.6 load only libraries of HP-UX; the Tcl script library is in /opt/expect/lib/tcl8.6)
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/expect
+is_locatable false
+fileset
+tag RUN
+revision 5.45.4
+title Expect runtime
+configure /build/src/expect.configure
+unconfigure /build/src/expect.unconfigure
+directory /build/pkg/expect-5.45.4/opt/expect = /opt/expect
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

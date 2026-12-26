@@ -1,0 +1,23 @@
+product
+tag lynx
+revision 2.9.3
+title lynx
+description Lynx 2.9.3, the text web browser, built on HP-UX 11.11 with GCC 9.5.0; OpenSSL 3.5.10, ncurses 6.6 and zlib linked in, DirEd compiled out. Installs under /opt/lynx.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/lynx
+is_locatable false
+fileset
+tag RUN
+revision 2.9.3
+title lynx runtime
+configure /build/src/lynx.configure
+unconfigure /build/src/lynx.unconfigure
+directory /build/pkg/lynx-2.9.3/opt/lynx = /opt/lynx
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

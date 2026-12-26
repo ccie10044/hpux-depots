@@ -1,0 +1,17 @@
+#!/usr/bin/sh
+# Take away the links autoconf.configure made, and only those: a link that
+# points somewhere else is left alone.
+set -e
+PREFIX=/opt/autoconf
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in "$PREFIX"/*) rm -f "$dst" ;; esac
+  fi
+}
+for n in autoconf autoheader autom4te autoreconf autoscan autoupdate ifnames; do
+  unlink_one "/usr/local/bin/$n"
+  unlink_one "/usr/local/man/man1/$n.1"
+done
+exit 0

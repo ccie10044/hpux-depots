@@ -1,0 +1,20 @@
+*** src/popt.c.orig
+--- src/popt.c
+***************
+*** 10,15 ****
+--- 10,24 ----
+  
+  #include "system.h"
+  
++ #ifdef __hpux
++ /* HP-UX 11.11: the libc has no strtoll(), which poptParseInteger() below
++  * reads every numeric option argument with. strtoimax() of <inttypes.h>
++  * is the libc's __strtoll(), and intmax_t is long long. (recipes/rsync
++  * did the same to its bundled popt.) */
++ #include <inttypes.h>
++ #define strtoll(s, e, b) strtoimax((s), (e), (b))
++ #endif
++ 
+  #include <float.h>
+  #include <math.h>
+  #include <unistd.h>

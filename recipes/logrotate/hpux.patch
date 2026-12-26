@@ -1,0 +1,480 @@
+*** config.c.orig
+--- config.c
+***************
+*** 36,47 ****
+  #define REALLOC_STEP            10
+  #define GLOB_STR_REALLOC_STEP   0x100
+  
+! #if defined(SunOS) && !defined(isblank)
+  #define isblank(c) ( ( (c) == ' ' || (c) == '\t' ) ? 1 : 0 )
+  #endif
+  
+  #ifdef __hpux
+! #include "asprintf.c"
+  #endif
+  
+  #if !defined(HAVE_SECURE_GETENV)
+--- 36,63 ----
+  #define REALLOC_STEP            10
+  #define GLOB_STR_REALLOC_STEP   0x100
+  
+! /* HP-UX 11.11: isblank() and iswblank() are C99, and whether the libc and
+!  * the headers of 11.11 have them is not known to recipes/logrotate. The
+!  * macro SunOS gets here asks nothing of either: a blank is a space or a
+!  * tab, which is what both functions answer in the C locale. */
+! #if (defined(SunOS) || defined(__hpux)) && !defined(isblank)
+  #define isblank(c) ( ( (c) == ' ' || (c) == '\t' ) ? 1 : 0 )
+  #endif
++ #if defined(__hpux) && !defined(iswblank)
++ #define iswblank(c) ( ( (c) == L' ' || (c) == L'\t' ) ? 1 : 0 )
++ #endif
+  
+  #ifdef __hpux
+! /* HP-UX 11.11. This block included "asprintf.c", a file the 3.22.0 archive
+!  * does not have: the compile stopped here. The asprintf() below, the one
+!  * every system without HAVE_ASPRINTF gets, asks vsnprintf() for the length
+!  * first; the vsnprintf() of the 11.11 libc answers -1 to that, the one of
+!  * tools/hpuxc99.c, which the recipe compiles this file with, answers the
+!  * length.
+!  * The libc has no strtoull() either. strtoumax() of <inttypes.h> is its
+!  * __strtoull(), and uintmax_t is unsigned long long. */
+! #include <inttypes.h>
+! #define strtoull(s, e, b) strtoumax((s), (e), (b))
+  #endif
+  
+  #if !defined(HAVE_SECURE_GETENV)
+***************
+*** 479,485 ****
+--- 495,509 ----
+          int fd;
+  
+          /* newly created directory, set the owner and permissions */
++ #ifdef __hpux
++         /* HP-UX 11.11: <fcntl.h> has neither O_DIRECTORY nor O_NOFOLLOW.
++          * hpux_open_nolink() of logrotate.c refuses a symbolic link and
++          * anything that is not a directory with lstat() before the open()
++          * and fstat() after it. */
++         fd = hpux_open_nolink(path, O_RDONLY, 1);
++ #else
+          fd = open(path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW);
++ #endif
+          if (fd < 0) {
+              message(MESS_ERROR, "error opening %s after creation: %s\n",
+                      path, strerror(errno));
+***************
+*** 756,762 ****
+--- 780,792 ----
+          unsigned files_count = 0, i;
+          DIR *dirp;
+  
++ #ifdef O_DIRECTORY
+          if ((here = open(".", O_RDONLY | O_DIRECTORY)) == -1) {
++ #else
++         /* HP-UX 11.11: <fcntl.h> has no O_DIRECTORY. The name opened here
++          * is ".", a directory whatever the flag says: opened without it. */
++         if ((here = open(".", O_RDONLY)) == -1) {
++ #endif
+              message(MESS_ERROR, "cannot open current directory: %s\n",
+                      strerror(errno));
+              return 1;
+***************
+*** 1198,1203 ****
+--- 1228,1251 ----
+              MAP_PRIVATE, fd, (off_t) 0);
+  #endif /* MAP_POPULATE */
+  
++ #ifdef __hpux
++     /* HP-UX 11.11: a kernel that keeps record locks and mappings of one
++      * file apart refuses the mmap() above, because of the read lock taken
++      * a few lines up. That lock is advisory and only keeps a writer away
++      * that asks for a lock of its own; the mapping is how the file is
++      * read at all. So after a refusal the lock is given back and the file
++      * is mapped without it. Where the first mmap() succeeds, nothing here
++      * runs. */
++     if (buf == MAP_FAILED) {
++         fd_lock.l_type = F_UNLCK;
++         fcntl(fd, F_SETLK, &fd_lock);
++         buf = mmap(NULL, length, PROT_READ, MAP_PRIVATE, fd, (off_t) 0);
++         if (buf != MAP_FAILED)
++             message(MESS_DEBUG, "mapped %s after giving back the read lock\n",
++                     configFile);
++     }
++ #endif
++ 
+      if (buf == MAP_FAILED) {
+          message(MESS_ERROR, "Error mapping config file %s: %s\n",
+                  configFile, strerror(errno));
+*** log.c.orig
+--- log.c
+***************
+*** 2,8 ****
+  #include <stdio.h>
+  #include <stdlib.h>
+  #include <unistd.h>
+! #ifdef HAVE_VSYSLOG
+  #include <syslog.h>
+  #endif
+  
+--- 2,11 ----
+  #include <stdio.h>
+  #include <stdlib.h>
+  #include <unistd.h>
+! /* HP-UX 11.11: the three blocks that log to syslog are compiled on HP-UX
+!  * whether configure found a vsyslog() or not, and the line is formatted
+!  * here (see message() below). */
+! #if defined(HAVE_VSYSLOG) || defined(__hpux)
+  #include <syslog.h>
+  #endif
+  
+***************
+*** 25,31 ****
+  void logToSyslog(int enable) {
+      _logToSyslog = enable;
+  
+! #ifdef HAVE_VSYSLOG
+      if (_logToSyslog) {
+          openlog("logrotate", 0, LOG_USER);
+      }
+--- 28,35 ----
+  void logToSyslog(int enable) {
+      _logToSyslog = enable;
+  
+! /* HP-UX 11.11: compiled there too, see the head of this file */
+! #if defined(HAVE_VSYSLOG) || defined(__hpux)
+      if (_logToSyslog) {
+          openlog("logrotate", 0, LOG_USER);
+      }
+***************
+*** 72,78 ****
+          va_end(args);
+      }
+  
+! #ifdef HAVE_VSYSLOG
+      if (_logToSyslog) {
+          int priority = LOG_USER;
+  
+--- 76,83 ----
+          va_end(args);
+      }
+  
+! /* HP-UX 11.11: compiled there too, see the head of this file */
+! #if defined(HAVE_VSYSLOG) || defined(__hpux)
+      if (_logToSyslog) {
+          int priority = LOG_USER;
+  
+***************
+*** 98,104 ****
+--- 103,125 ----
+          }
+  
+          va_start(args, format);
++ #ifdef __hpux
++         {
++             /* HP-UX 11.11: a vsyslog() of the libc would format the line
++              * with the libc's own printf code, which prints the "%jd" and
++              * "%zu" of logrotate's messages as text. vsnprintf() is the
++              * C99 one of tools/hpuxc99.c here (the recipe compiles this
++              * file with tools/hpuxc99.h), and syslog() gets the finished
++              * line. A message longer than the buffer is cut. */
++             char line[1024];
++ 
++             vsnprintf(line, sizeof(line), format, args);
++             line[sizeof(line) - 1] = '\0';
++             syslog(priority, "%s", line);
++         }
++ #else
+          vsyslog(priority, format, args);
++ #endif
+          va_end(args);
+      }
+  #endif
+*** logrotate.c.orig
+--- logrotate.c
+***************
+*** 27,32 ****
+--- 27,104 ----
+  #include "log.h"
+  #include "logrotate.h"
+  
++ #ifdef __hpux
++ /* HP-UX 11.11: the libc has no seteuid() and no setegid(). setresuid() and
++  * setresgid() with -1 for the real and for the saved id change the
++  * effective id alone, which is what the two calls do. They are what the
++  * "su" directive switches ids with. */
++ #define seteuid(u) setresuid((uid_t)-1, (u), (uid_t)-1)
++ #define setegid(g) setresgid((gid_t)-1, (g), (gid_t)-1)
++ 
++ /* HP-UX 11.11: whether <errno.h> has ENOTSUP is not known to
++  * recipes/logrotate; EOPNOTSUPP is a BSD name every HP-UX has. The value
++  * is only what open_logfile() below reports for a log that is not a
++  * regular file or that has a second hard link. */
++ #ifndef ENOTSUP
++ #define ENOTSUP EOPNOTSUPP
++ #endif
++ 
++ /* HP-UX 11.11: the strptime() of the libc gives NULL for two numbers with
++  * nothing between them ("%Y%m%d"), and compGlobResult() below does not
++  * look at what strptime() returns: the old logs of a "dateformat" would
++  * all compare equal, and the one removed would be the first by name, not
++  * the oldest. hpux-time.c is the strptime() that recipes/jq wrote for
++  * 11.11; the recipe puts a copy beside this file. It ends with
++  * "#define strptime hpux_strptime". Its timegm() is not used here. */
++ #include "hpux-time.c"
++ 
++ /* HP-UX 11.11: <fcntl.h> has no O_NOFOLLOW (and no O_DIRECTORY), the flags
++  * upstream opens a log, a rotated log and a new "olddir" with, so that a
++  * name somebody replaced with a symbolic link is refused by the kernel.
++  * This function is what the build has for it: lstat() the name, refuse a
++  * symbolic link (ELOOP, the error O_NOFOLLOW gives), open it, and take the
++  * descriptor only when fstat() shows the file lstat() saw. dir_only asks
++  * for a directory as O_DIRECTORY does (ENOTDIR).
++  * What is lost against O_NOFOLLOW: a name changed into a link between the
++  * lstat() and the open() is opened and closed again before it is refused.
++  * Nothing is read from it, written to it or changed on it, but an open()
++  * alone can act on a device or a FIFO. README.hpux of the depot says so. */
++ int hpux_open_nolink(const char *path, int flags, int dir_only)
++ {
++     struct stat before, after;
++     int fd, saved;
++ 
++     if (lstat(path, &before) != 0)
++         return -1;
++     if (S_ISLNK(before.st_mode)) {
++         errno = ELOOP;
++         return -1;
++     }
++     if (dir_only && !S_ISDIR(before.st_mode)) {
++         errno = ENOTDIR;
++         return -1;
++     }
++ 
++     fd = open(path, flags);
++     if (fd < 0)
++         return -1;
++ 
++     if (fstat(fd, &after) != 0) {
++         saved = errno;
++         close(fd);
++         errno = saved;
++         return -1;
++     }
++     if (after.st_dev != before.st_dev || after.st_ino != before.st_ino) {
++         close(fd);
++         errno = ELOOP;
++         return -1;
++     }
++ 
++     return fd;
++ }
++ #endif
++ 
+  static char *prev_context;
+  #ifdef WITH_SELINUX
+  #include <selinux/selinux.h>
+***************
+*** 224,230 ****
+--- 296,307 ----
+      int fd, flags;
+      struct stat sb;
+  
++ #ifdef __hpux
++     /* HP-UX 11.11: no O_NOFOLLOW, see hpux_open_nolink() above. */
++     fd = hpux_open_nolink(path, O_NOCTTY | O_NONBLOCK | (write_access ? O_RDWR : O_RDONLY), 0);
++ #else
+      fd = open(path, O_NOFOLLOW | O_NOCTTY | O_NONBLOCK | (write_access ? O_RDWR : O_RDONLY));
++ #endif
+      if (fd < 0)
+          return fd;
+  
+***************
+*** 577,584 ****
+--- 654,672 ----
+          size_t fileName_size, buf_size;
+          char *backupName, *ptr;
+  
++ #ifdef __hpux
++         /* HP-UX 11.11: no O_NOFOLLOW. Nothing is lost in this call: with
++          * O_CREAT | O_EXCL an open() does not follow a symbolic link in
++          * the last part of the name, it fails with EEXIST (POSIX; the
++          * recipe's probe.c asks the kernel of the build host), and the
++          * code below then renames the link away like any other file that
++          * is in the way. */
++         fd = open(fileName, (flags | O_CREAT | O_EXCL),
++                 (S_IRUSR | S_IWUSR) & sb->st_mode);
++ #else
+          fd = open(fileName, (flags | O_CREAT | O_EXCL | O_NOFOLLOW),
+                  (S_IRUSR | S_IWUSR) & sb->st_mode);
++ #endif
+  
+          if ((fd >= 0) || (errno != EEXIST))
+              break;
+***************
+*** 3072,3088 ****
+--- 3160,3262 ----
+      return 0;
+  }
+  
++ #ifdef __hpux
++ /* HP-UX 11.11: the libc has no flock(). What upstream's flock() on the
++  * state file protects: a second logrotate started on the same state file
++  * is turned away (or waits, with --wait-for-state-lock) from before the
++  * state is read until the first one ends, so that two runs never rotate
++  * the same logs at once or write the state one over the other.
++  * A lock of fcntl() or lockf() on the state file itself cannot keep that:
++  * such a lock belongs to the process, and it is dropped when the process
++  * closes any descriptor of that file, which readState() does right after
++  * lockState() and writeState() does again. So the lock is taken on a file
++  * of its own beside the state file, "<state file>.lock", which nothing
++  * else in logrotate opens: a write lock on the whole file, held until the
++  * process ends. The file is created with mode 0600 and is never removed.
++  * The messages and the exit status 3 of upstream stay. The lock is not
++  * passed on by fork(), and a script that logrotate starts does not need
++  * it. Returns 0 with the lock held, 1 after a message. */
++ static int hpux_lock_state(const char *stateFilename, int wait_for_state_lock)
++ {
++     char *lockName;
++     struct flock fl;
++     struct stat sb;
++     int fd;
++ 
++     if (asprintf(&lockName, "%s.lock", stateFilename) < 0) {
++         message_OOM();
++         return 1;
++     }
++ 
++     fd = open(lockName, O_WRONLY | O_CREAT | O_EXCL, S_IRUSR | S_IWUSR);
++     if (fd == -1 && errno == EEXIST)
++         fd = hpux_open_nolink(lockName, O_WRONLY | O_NOCTTY | O_NONBLOCK, 0);
++     if (fd == -1) {
++         message(MESS_ERROR, "error opening lock file %s: %s\n",
++                 lockName, strerror(errno));
++         free(lockName);
++         return 1;
++     }
++     if (fstat(fd, &sb) == -1 || !S_ISREG(sb.st_mode)) {
++         message(MESS_ERROR, "lock file %s is not a regular file\n", lockName);
++         close(fd);
++         free(lockName);
++         return 1;
++     }
++     free(lockName);
++ 
++     /* no script and no compress program gets the descriptor */
++     fcntl(fd, F_SETFD, FD_CLOEXEC);
++ 
++     if (wait_for_state_lock)
++         message(MESS_DEBUG, "waiting for lock on state file %s\n", stateFilename);
++ 
++     memset(&fl, 0, sizeof(fl));
++     fl.l_type = F_WRLCK;
++     fl.l_whence = SEEK_SET;
++     fl.l_start = 0;
++     fl.l_len = 0;
++ 
++     if (fcntl(fd, wait_for_state_lock ? F_SETLKW : F_SETLK, &fl) == -1) {
++         /* POSIX lets a refused F_SETLK answer EACCES or EAGAIN */
++         if (errno == EACCES || errno == EAGAIN) {
++             message(MESS_ERROR, "state file %s is already locked\n"
++                     "logrotate does not support parallel execution on the"
++                     " same set of logfiles.\n", stateFilename);
++         } else {
++             message(MESS_ERROR, "error acquiring lock on state file %s: %s\n",
++                     stateFilename, strerror(errno));
++         }
++         close(fd);
++         return 1;
++     }
++ 
++     /* the descriptor stays open till we terminate */
++     return 0;
++ }
++ #endif
++ 
+  static int lockState(const char *stateFilename, int skip_state_lock, int wait_for_state_lock)
+  {
+      int lockFd;
++ #ifndef __hpux
+      int lockFlags;
++ #endif
+      struct stat sb;
+  
+      if (!strcmp(stateFilename, "/dev/null")) {
+          return 0;
+      }
+  
++ #ifdef O_CLOEXEC
+      lockFd = open(stateFilename, O_RDWR | O_CLOEXEC);
++ #else
++     /* HP-UX 11.11: <fcntl.h> has no O_CLOEXEC; the flag is set with a
++      * second call. */
++     lockFd = open(stateFilename, O_RDWR);
++     if (lockFd != -1)
++         fcntl(lockFd, F_SETFD, FD_CLOEXEC);
++ #endif
+      if (lockFd == -1) {
+          if (errno == ENOENT) {
+              message(MESS_DEBUG, "Creating stub state file: %s\n",
+***************
+*** 3126,3131 ****
+--- 3300,3313 ----
+          return 0;
+      }
+  
++ #ifdef __hpux
++     /* HP-UX 11.11: no flock(). The lock is taken on "<state file>.lock",
++      * see hpux_lock_state() above; the descriptor of the state file is not
++      * needed for it. */
++     close(lockFd);
++     if (hpux_lock_state(stateFilename, wait_for_state_lock))
++         return 1;
++ #else
+      lockFlags = LOCK_EX;
+      if (wait_for_state_lock)
+          message(MESS_DEBUG, "waiting for lock on state file %s\n", stateFilename);
+***************
+*** 3144,3149 ****
+--- 3326,3332 ----
+          close(lockFd);
+          return 1;
+      }
++ #endif /* HP-UX 11.11: the fcntl() lock above in place of this flock() */
+  
+      message(MESS_DEBUG, "acquired lock on state file %s\n", stateFilename);
+  
+***************
+*** 3186,3191 ****
+--- 3369,3385 ----
+  
+      logSetLevel(MESS_WARN);
+      setlocale (LC_ALL, "");
++ #ifdef __hpux
++     /* HP-UX 11.11: the fnmatch() of the libc is wrong when LC_COLLATE is a
++      * locale other than C, POSIX or univ.utf8: a "?" or a "[!x]" at the end
++      * of a pattern then also matches no character at all, so "app.lo?"
++      * takes the file "app.lo" (tools/depot-fnmatch.sh of hpux-depots). This
++      * program matches file names, with fnmatch() and with glob(): collation
++      * stays in the C locale, the rest of the locale is the user's. What
++      * that changes: the files of an "include" directory are read in byte
++      * order (strcoll() in config.c). */
++     setlocale(LC_COLLATE, "C");
++ #endif
+  
+      optCon = poptGetContext("logrotate", argc, argv, options, 0);
+      poptReadDefaultConfig(optCon, 1);
+*** logrotate.h.orig
+--- logrotate.h
+***************
+*** 98,103 ****
+--- 98,109 ----
+  int switch_user(uid_t user, gid_t group);
+  int switch_user_back(void);
+  int readAllConfigPaths(const char **paths);
++ #ifdef __hpux
++ /* HP-UX 11.11: <fcntl.h> has no O_NOFOLLOW. This function of logrotate.c
++  * is what config.c and logrotate.c call where upstream passes that flag
++  * to an open() without O_CREAT. */
++ int hpux_open_nolink(const char *path, int flags, int dir_only);
++ #endif
+  #if !defined(asprintf) && !defined(_FORTIFY_SOURCE)
+  int asprintf(char **string_ptr, const char *format, ...);
+  #endif

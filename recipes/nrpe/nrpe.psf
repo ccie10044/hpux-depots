@@ -1,0 +1,23 @@
+product
+tag nrpe
+revision 4.2.0
+title NRPE
+description NRPE 4.2.0 (Nagios Remote Plugin Executor: the nrpe daemon and the check_nrpe client) built on HP-UX 11.11 with GCC 9.5.0, with OpenSSL 3.5.10 linked in. IPv4 only, no TCP wrappers, no command arguments. Installs under /opt/nrpe; ships no configuration file in effect, no key, no certificate and no plugin, creates no account and starts nothing. Read /opt/nrpe/share/doc/nrpe/README.hpux.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/nrpe
+is_locatable false
+fileset
+tag RUN
+revision 4.2.0
+title NRPE runtime
+configure /build/src/nrpe.configure
+unconfigure /build/src/nrpe.unconfigure
+directory /build/pkg/nrpe-4.2.0/opt/nrpe = /opt/nrpe
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

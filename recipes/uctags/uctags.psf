@@ -1,0 +1,23 @@
+product
+tag uctags
+revision 6.2.1
+title uctags
+description Universal Ctags 6.2.1 built on HP-UX 11.11 with GCC 9.5.0. The programs ctags, readtags and optscript with the manual pages of the release. Internal sort, the regex and fnmatch of gnulib, GNU libiconv linked in; no XML, YAML, JSON or PCRE2 support. Installs under /opt/uctags and links the tag generator into /usr/local/bin as uctags, beside readtags. /usr/bin/ctags stays the HP one.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/uctags
+is_locatable false
+fileset
+tag RUN
+revision 6.2.1
+title Universal Ctags programs and manual pages
+configure /build/src/uctags.configure
+unconfigure /build/src/uctags.unconfigure
+directory /build/pkg/uctags-6.2.1/opt/uctags = /opt/uctags
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

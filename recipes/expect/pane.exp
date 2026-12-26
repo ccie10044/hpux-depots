@@ -1,0 +1,81 @@
+# The staged expect at a terminal: recipes/expect/build.sh starts this in a
+# pane of a tmux server of its own and types into the pane.
+#
+#   expect pane.exp <scratch dir>
+#
+# What it finds goes to pane.txt in the scratch directory, one fact a line;
+# the screen gets only the markers the recipe waits for.
+#
+#   ctty 0|1                 this process can open /dev/tty
+#   size R C r c             rows and columns of the pane, and of the pty
+#                            of a child (copied from the pane at spawn);
+#                            -1 -1 when the child did not say
+#   interact returned        after the child ended
+#   wait N                   exit status of the child
+#   end
+#
+# With no controlling terminal (the tmux 3.8a that was published first
+# gives its panes none) it writes "ctty 0" and ends: interact needs one.
+set dir [lindex $argv 0]
+set res [open [file join $dir pane.txt] w]
+proc note {line} {
+    global res
+    puts $res $line
+    flush $res
+}
+set timeout 8
+set rc [catch {open /dev/tty r+} ch]
+if {$rc != 0} {
+    note "ctty 0"
+    note "end"
+    close $res
+    puts "PANE-no-ctty"
+    exit 0
+}
+close $ch
+note "ctty 1"
+
+proc keep {pid} {
+    global dir
+    set f [open [file join $dir pids.txt] a]
+    puts $f $pid
+    close $f
+}
+
+# The size of a child's pty, told by the child: a second expect that asks
+# for the size of its own terminal. Not "stty rows < $spawn_out(slave,name)"
+# here: in Expect 5.45.4 that form returns without closing the slave it
+# opened (exp_tty.c, the two "goto done" of Exp_SttyCmd), and with the slave
+# held open in this process the end of the child is never seen.
+set crows -1
+set ccols -1
+log_user 0
+keep [spawn -noecho [info nameofexecutable] -c {puts "SIZE [stty rows] [stty columns]"; exit 0}]
+expect {
+    -re {SIZE ([0-9]+) ([0-9]+)} {
+        set crows $expect_out(1,string)
+        set ccols $expect_out(2,string)
+        exp_continue
+    }
+    timeout { }
+    eof { }
+}
+catch {close}
+catch {wait}
+log_user 1
+note "size [stty rows] [stty columns] $crows $ccols"
+
+keep [spawn -noecho /usr/bin/cat]
+
+# The keys typed into the pane go to cat, and what cat's terminal echoes
+# and what cat writes comes to the pane. ^D on an empty line is the end of
+# cat's input; interact returns when cat is gone.
+puts "PANE-ready"
+interact
+note "interact returned"
+set w [wait]
+note "wait [lindex $w 3]"
+note "end"
+close $res
+puts "PANE-done"
+exit 0

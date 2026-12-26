@@ -1,0 +1,23 @@
+product
+tag libxml2
+revision 2.15.4
+title libxml2
+description libxml2 2.15.4 built on HP-UX 11.11 with GCC 9.5.0. The XML library as the static archive libxml2.a with its headers, and the programs xmllint, xmlcatalog and xml2-config. No shared library, no threads, no zlib; GNU libiconv is linked in. Installs under /opt/libxml2 and links xmllint and xmlcatalog into /usr/local/bin.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/libxml2
+is_locatable false
+fileset
+tag RUN
+revision 2.15.4
+title libxml2 library, programs and headers
+configure /build/src/libxml2.configure
+unconfigure /build/src/libxml2.unconfigure
+directory /build/pkg/libxml2-2.15.4/opt/libxml2 = /opt/libxml2
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

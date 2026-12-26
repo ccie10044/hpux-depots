@@ -1,0 +1,23 @@
+product
+tag cscope
+revision 15.9
+title cscope
+description cscope 15.9, an interactive browser for C source (symbols, definitions, callers, text), built with GCC 9.5.0 with ncurses 6.6 linked in
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/cscope
+is_locatable false
+fileset
+tag RUN
+revision 15.9
+title cscope runtime
+configure /build/src/cscope.configure
+unconfigure /build/src/cscope.unconfigure
+directory /build/pkg/cscope-15.9/opt/cscope = /opt/cscope
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

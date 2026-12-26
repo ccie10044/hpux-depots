@@ -1,0 +1,71 @@
+*** dlpisubs.c.orig
+--- dlpisubs.c
+***************
+*** 62,68 ****
+--- 62,71 ----
+  
+  #include <sys/ioctl.h>
+  #include <sys/socket.h>
++ #ifndef __hpux
++ /* HP-UX 11 has no <sys/sockio.h>; its <sys/ioctl.h> defines SIOCGIFFLAGS. */
+  #include <sys/sockio.h>
++ #endif
+  
+  #include <net/if.h>
+  
+***************
+*** 444,450 ****
+  		/*
+  		 * The name is too long, so it can't possibly exist.
+  		 */
+! 		strlcpy(errbuf, "", PCAP_ERRBUF_SIZE);
+  		return (PCAP_ERROR_NO_SUCH_DEVICE);
+  	}
+  
+--- 447,454 ----
+  		/*
+  		 * The name is too long, so it can't possibly exist.
+  		 */
+! 		/* The HP-UX 11.11 libc has no strlcpy; this one is libpcap's own. */
+! 		pcapint_strlcpy(errbuf, "", PCAP_ERRBUF_SIZE);
+  		return (PCAP_ERROR_NO_SUCH_DEVICE);
+  	}
+  
+***************
+*** 474,480 ****
+  			 * macOS, *BSD, and Solaris return one of
+  			 * those two errors if the device doesn't exist.
+  			 */
+! 			strlcpy(errbuf, "", PCAP_ERRBUF_SIZE);
+  			close(fd);
+  			return (PCAP_ERROR_NO_SUCH_DEVICE);
+  		}
+--- 478,485 ----
+  			 * macOS, *BSD, and Solaris return one of
+  			 * those two errors if the device doesn't exist.
+  			 */
+! 			/* No strlcpy in the 11.11 libc, as above. */
+! 			pcapint_strlcpy(errbuf, "", PCAP_ERRBUF_SIZE);
+  			close(fd);
+  			return (PCAP_ERROR_NO_SUCH_DEVICE);
+  		}
+*** pcap-dlpi.c.orig
+--- pcap-dlpi.c
+***************
+*** 80,85 ****
+--- 80,94 ----
+  #include <sys/stat.h>
+  #endif
+  #include <sys/stream.h>
++ #ifdef __hpux
++ /*
++  * handle_dev_dlpi_open_error() below, which only HP-UX compiles, uses
++  * struct ifreq and SIOCGIFFLAGS.
++  */
++ #include <sys/ioctl.h>
++ #include <sys/socket.h>
++ #include <net/if.h>
++ #endif
+  #if defined(HAVE_SOLARIS) && defined(HAVE_SYS_BUFMOD_H)
+  #include <sys/systeminfo.h>
+  #endif

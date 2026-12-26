@@ -1,0 +1,32 @@
+#!/usr/bin/sh
+# Link the programs of Automake and their manual pages into /usr/local.
+# HP-UX has no program of either name, so every link keeps its name.
+#
+# The versioned names automake-1.20 and aclocal-1.20 stay in
+# /opt/automake/bin and get no link here: recipes/autoconf links no
+# versioned name either (Autoconf has none). A Makefile.in that automake
+# writes starts the two programs by their versioned names when a
+# Makefile.am or configure.ac has changed ("AUTOMAKE = ${SHELL}
+# .../missing automake-1.20"); README.hpux tells the user to have
+# /opt/automake/bin on PATH for that.
+set -e
+PREFIX=/opt/automake
+link_one() {
+  src="$1"; dst="$2"
+  [ -e "$src" ] || return 0
+  dstdir=$(dirname "$dst")
+  [ -d "$dstdir" ] || mkdir -p "$dstdir"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    [ "$cur" = "$src" ] && return 0
+    echo "ERROR: collision at $dst -> $cur (wanted $src)" >&2; return 1
+  elif [ -e "$dst" ]; then
+    echo "ERROR: collision at $dst (exists and is not a symlink)" >&2; return 1
+  fi
+  ln -s "$src" "$dst"
+}
+for n in automake aclocal; do
+  link_one "$PREFIX/bin/$n" "/usr/local/bin/$n"
+  link_one "$PREFIX/share/man/man1/$n.1" "/usr/local/man/man1/$n.1"
+done
+exit 0

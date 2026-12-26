@@ -1,0 +1,177 @@
+# Checks of the staged expect on ptys (recipes/expect/build.sh).
+#
+#   expect pty.exp <scratch dir> <staged autoexpect>
+#
+# Every check prints one line, "PASS <name>" or "FAIL <name>: <why>". The
+# recipe counts the PASS lines and wants no FAIL line. "INFO" lines are for
+# the reader of the build log. The dialogue with the children is not shown
+# (log_user 0); it is written to dialogue.log in the scratch directory, and
+# the last check reads it back.
+#
+# Every child is written down with its process id in pids.txt; the recipe
+# looks for each of them after the run. The children are cat, sh, sleep and
+# one more expect, and each ends by itself when its terminal goes away.
+set dir [lindex $argv 0]
+set autoexpect [lindex $argv 1]
+set fails 0
+proc check {name got want} {
+    global fails
+    if {$got eq $want} {
+        puts "PASS $name"
+    } else {
+        puts "FAIL $name: got \[$got\], want \[$want\]"
+        incr fails
+    }
+}
+proc pass {name} {
+    puts "PASS $name"
+}
+proc fail {name why} {
+    global fails
+    puts "FAIL $name: $why"
+    incr fails
+}
+set pidfile [open [file join $dir pids.txt] a]
+proc child {pid} {
+    global pidfile
+    puts $pidfile $pid
+    flush $pidfile
+}
+
+log_user 0
+set timeout 8
+log_file -a -noappend [file join $dir dialogue.log]
+
+# 1. What this program is.
+check "expect version" [exp_version] 5.45.4
+check "Tcl inside" [info patchlevel] 8.6.19
+check "package Expect" [package require Expect] 5.45.4
+
+# 2. cat on a pty: the terminal echoes the line and cat repeats it.
+child [spawn /usr/bin/cat]
+set catpid [exp_pid]
+set slave $spawn_out(slave,name)
+puts "INFO slave of the pty: $slave"
+check "the pty is a STREAMS pty" [string match /dev/pts/* $slave] 1
+send "hello pty\r"
+expect {
+    -re "hello pty.*hello pty" { pass "a line comes back twice (echo, cat)" }
+    timeout { fail "a line comes back twice (echo, cat)" "timeout" }
+    eof { fail "a line comes back twice (echo, cat)" "cat ended" }
+}
+
+# 3. stty on the terminal of the child. Without echo the line comes back
+#    once, from cat; a second copy within three seconds would be the echo.
+stty -echo < $slave
+send "quiet one\r"
+expect {
+    -re "quiet one" {
+        set timeout 3
+        expect {
+            -re "quiet one" { fail "stty -echo" "the line came back twice" }
+            timeout { pass "stty -echo: the line comes back once" }
+            eof { fail "stty -echo" "cat ended" }
+        }
+        set timeout 8
+    }
+    timeout { fail "stty -echo" "the line did not come back" }
+    eof { fail "stty -echo" "cat ended" }
+}
+stty echo < $slave
+send "loud two\r"
+expect {
+    -re "loud two.*loud two" { pass "stty echo: the line comes back twice" }
+    timeout { fail "stty echo" "timeout" }
+    eof { fail "stty echo" "cat ended" }
+}
+
+# 4. close and wait.
+close
+set w [wait]
+puts "INFO wait after close: $w"
+check "wait after close names the child" [lindex $w 0] $catpid
+
+# 5. The exit status of a child, after its output and its end.
+child [spawn /usr/bin/sh -c {echo MARK-one; exit 7}]
+expect {
+    -re "MARK-one" { pass "the output of sh -c" }
+    timeout { fail "the output of sh -c" "timeout" }
+    eof { fail "the output of sh -c" "end of file before the marker" }
+}
+expect {
+    eof { pass "end of file after the child ended" }
+    timeout { fail "end of file after the child ended" "none within $timeout seconds" }
+}
+set w [wait]
+puts "INFO wait after exit 7: $w"
+check "exit status in the fourth element of wait" [lindex $w 3] 7
+
+# 6. A regular expression with captures.
+child [spawn /usr/bin/sh -c {echo "value=4711 unit=ms"}]
+set got "no match"
+expect {
+    -re {value=([0-9]+) unit=([a-z]+)} {
+        set got "$expect_out(0,string)|$expect_out(1,string)|$expect_out(2,string)"
+    }
+    timeout { set got timeout }
+    eof { set got eof }
+}
+check "expect -re captures" $got "value=4711 unit=ms|4711|ms"
+expect {
+    eof { }
+    timeout { }
+}
+wait
+
+# 7. The timeout branch, with a child that prints nothing.
+child [spawn /usr/bin/sleep 20]
+set timeout 2
+set t0 [clock seconds]
+set got "nothing"
+expect {
+    timeout { set got timeout }
+    eof { set got eof }
+    -re . { set got output }
+}
+set dt [expr {[clock seconds] - $t0}]
+set timeout 8
+check "the timeout branch" $got timeout
+check "the timeout came after about two seconds" [expr {$dt >= 1 && $dt <= 10}] 1
+close
+wait
+
+# 8. autoexpect, run by this expect on a pty, watches a command and writes
+#    a script that starts the same command.
+set script [file join $dir auto.exp]
+child [spawn [info nameofexecutable] -- $autoexpect -f $script /usr/bin/echo auto-MARK]
+expect {
+    -re "auto-MARK" { pass "autoexpect shows the output of the command" }
+    timeout { fail "autoexpect shows the output of the command" "timeout" }
+    eof { fail "autoexpect shows the output of the command" "end of file before the marker" }
+}
+expect {
+    eof { pass "autoexpect ends with the command" }
+    timeout { fail "autoexpect ends with the command" "it is still running" }
+}
+set w [wait]
+puts "INFO wait after autoexpect: $w"
+set text ""
+if {[file exists $script]} {
+    set f [open $script r]
+    set text [read $f]
+    close $f
+}
+check "the script autoexpect wrote starts the command" \
+    [regexp -line {^spawn /usr/bin/echo auto-MARK$} $text] 1
+
+# 9. The log file holds the dialogue.
+log_file
+set f [open [file join $dir dialogue.log] r]
+set log [read $f]
+close $f
+check "log_file holds the dialogue" \
+    "[regexp {hello pty} $log] [regexp {MARK-one} $log] [regexp {value=4711} $log]" "1 1 1"
+
+close $pidfile
+puts "DONE fails=$fails"
+exit [expr {$fails != 0}]

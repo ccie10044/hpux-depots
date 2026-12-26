@@ -1,0 +1,23 @@
+product
+tag pcre2
+revision 10.50
+title PCRE2
+description PCRE2 10.50 built on HP-UX 11.11 with GCC 9.5.0. Perl-compatible regular expressions: pcre2grep, pcre2test and pcre2-config, and the static libraries libpcre2-8.a, libpcre2-16.a, libpcre2-32.a and libpcre2-posix.a with their headers. Installs under /opt/pcre2. No JIT on PA-RISC, and pcre2grep does not start programs from a callout string.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/pcre2
+is_locatable false
+fileset
+tag RUN
+revision 10.50
+title PCRE2 runtime
+configure /build/src/pcre2.configure
+unconfigure /build/src/pcre2.unconfigure
+directory /build/pkg/pcre2-10.50/opt/pcre2 = /opt/pcre2
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

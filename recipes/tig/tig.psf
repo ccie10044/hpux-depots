@@ -1,0 +1,23 @@
+product
+tag tig
+revision 2.6.1
+title tig
+description tig 2.6.1, the text-mode interface for git, built on HP-UX 11.11 with GCC 9.5.0; ncurses 6.6, readline 8.3 and GNU libiconv linked in. Runs the git that PATH finds (the git depot), which it does not contain. Installs under /opt/tig.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/tig
+is_locatable false
+fileset
+tag RUN
+revision 2.6.1
+title tig runtime
+configure /build/src/tig.configure
+unconfigure /build/src/tig.unconfigure
+directory /build/pkg/tig-2.6.1/opt/tig = /opt/tig
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

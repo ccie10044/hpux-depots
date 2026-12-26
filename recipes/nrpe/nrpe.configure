@@ -1,0 +1,28 @@
+#!/usr/bin/sh
+# The client only. The daemon is not linked into /usr/local, and this
+# script writes no configuration file, no line in /etc/services or
+# /etc/inetd.conf, no file under /sbin/init.d or /etc/rc.config.d, and
+# makes no user and no group: /opt/nrpe/share/doc/nrpe/README.hpux says
+# what the owner of the host does for each.
+set -e
+PREFIX=/opt/nrpe
+link_one() {
+  src="$1"
+  dst="$2"
+  [ -e "$src" ] || return 0
+  dstdir=$(dirname "$dst")
+  [ -d "$dstdir" ] || mkdir -p "$dstdir"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    [ "$cur" = "$src" ] && return 0
+    echo "ERROR: collision at $dst -> $cur (wanted $src)" >&2
+    return 1
+  elif [ -e "$dst" ]; then
+    echo "ERROR: collision at $dst (exists and is not a symlink)" >&2
+    return 1
+  fi
+  ln -s "$src" "$dst"
+}
+
+link_one "$PREFIX/bin/check_nrpe" "/usr/local/bin/check_nrpe"
+exit 0

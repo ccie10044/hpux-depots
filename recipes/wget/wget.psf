@@ -1,0 +1,23 @@
+product
+tag wget
+revision 1.25.0
+title wget
+description GNU Wget 1.25.0 built on HP-UX 11.11 with GCC 9.5.0, with OpenSSL 3.5.10 and zlib linked in. Installs under /opt/wget.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/wget
+is_locatable false
+fileset
+tag RUN
+revision 1.25.0
+title wget runtime
+configure /build/src/wget.configure
+unconfigure /build/src/wget.unconfigure
+directory /build/pkg/wget-1.25.0/opt/wget = /opt/wget
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

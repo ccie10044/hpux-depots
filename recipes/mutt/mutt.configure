@@ -1,0 +1,37 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/mutt
+link_one() {
+  src="$1"
+  dst="$2"
+  [ -e "$src" ] || return 0
+  dstdir=$(dirname "$dst")
+  [ -d "$dstdir" ] || mkdir -p "$dstdir"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    [ "$cur" = "$src" ] && return 0
+    echo "ERROR: collision at $dst -> $cur (wanted $src)" >&2
+    return 1
+  elif [ -e "$dst" ]; then
+    echo "ERROR: collision at $dst (exists and is not a symlink)" >&2
+    return 1
+  fi
+  ln -s "$src" "$dst"
+}
+
+# The five programs and the eight manual pages. The sample files under
+# share/doc/mutt/samples start pgpewrap, mutt_pgpring and smime_keys by
+# their bare names, so those get a link too. Nothing is linked under the
+# name of a program of the system: no "mail", no "mailx", no "sendmail".
+# mutt_dotlock is linked as it is installed, mode 755 and without a setgid
+# bit; README.hpux says what that means for /var/mail.
+for p in mutt mutt_dotlock mutt_pgpring pgpewrap smime_keys; do
+  link_one "$PREFIX/bin/$p" "/usr/local/bin/$p"
+done
+for m in mutt mutt_dotlock mutt_pgpring pgpewrap smime_keys; do
+  link_one "$PREFIX/share/man/man1/$m.1" "/usr/local/man/man1/$m.1"
+done
+for m in muttrc mbox mmdf; do
+  link_one "$PREFIX/share/man/man5/$m.5" "/usr/local/man/man5/$m.5"
+done
+exit 0

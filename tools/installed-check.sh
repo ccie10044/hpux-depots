@@ -1,13 +1,15 @@
 #!/usr/bin/sh
-# Use each depot that was swinstalled on 2026-12-24 once from its installed
-# path: every program is started through its link in /usr/local/bin, and each
+# Use each depot that was swinstalled on 2026-12-24 and 2026-12-26 once from
+# its installed path: every program is started through its link in
+# /usr/local/bin, and each
 # check has one known answer. A version line alone proves little, so most
 # checks give the program something to do. readline has no program: its check
 # compiles and links one against /opt/readline with /opt/gcc95.
 #   sh installed-check.sh
 # Run as root on ama-hpux00. It reads and writes only a scratch directory of
-# its own under /build/tmp, opens no network connection, and removes nothing:
-# the directory is left in place and named in the last line but one.
+# its own under /build/tmp and removes nothing: the directory is left in place
+# and named in the last line but one. The only network traffic is to 127.0.0.1:
+# one echo request (fping) and connections to port 1, where nothing listens.
 # Prints "ok" or "FAIL" for each check, then the counts. The exit status is 1
 # when a check failed.
 PATH=/usr/local/bin:/usr/bin:/usr/sbin:/sbin
@@ -17,6 +19,7 @@ mkdir -p $V && cd $V || exit 1
 HOME=$V
 export HOME
 ulimit -c 0
+umask 022
 n=0
 bad=0
 # name, the substring wanted, what came out
@@ -147,6 +150,159 @@ out=$(ldns-nsec3-hash -t 12 -s aabbccdd example 2>&1)
 chk ldns-nsec3-hash "0p9mhaveqvm6t7vbl5lop2u3t2rp3tom." "$out"
 out=$(autossh -V 2>&1)
 chk autossh "autossh 1.4g" "$out"
+
+# The 25 depots of 2026-12-26.
+PERL=/opt/perl/bin/perl
+out=$(gsha256sum a.txt 2>&1)
+chk gsha256sum "5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03" "$out"
+out=$(gdate -u -d @86400 +%F 2>&1)
+chk gdate "1970-01-02" "$out"
+out=$(mwhois -h 127.0.0.1 -p 1 example 2>&1; echo "exit $?")
+chk mwhois "refused|exit 2" "$(echo "$out" | tr '\n' '|')"
+out=$(snmptranslate -On SNMPv2-MIB::sysDescr.0 2>&1)
+chk snmptranslate ".1.3.6.1.2.1.1.1.0" "$out"
+out=$(echo 'abc123def' | pcre2grep -o '(?<=c)\d+' 2>&1)
+chk pcre2grep "123" "$out"
+# one packet in a capture file of link type 101 (raw IP)
+$PERL -e 'print pack("H*", join("",
+  "a1b2c3d4", "00020004", "00000000", "00000000", "0000ffff", "00000065",
+  "00000000", "00000000", "0000001c", "0000001c",
+  "4500001c000000004001f6ddc0000201c0000202", "0800f7fd00010001"))' > icmp.cap
+out=$(tcpdump -n -r icmp.cap 2>/dev/null)
+chk tcpdump "IP 192.0.2.1 > 192.0.2.2: ICMP echo request, id 1, seq 1, length 8" "$out"
+out=$(wget --version 2>&1 | head -1)
+chk wget-version "GNU Wget 1.25.0" "$out"
+out=$(wget -q -t 1 -O - http://127.0.0.1:1/ 2>&1; echo "exit $?")
+chk wget "exit 4" "$out"
+echo '<html><body><p>one &amp; <b>two</b></p></body></html>' > page.html
+out=$(lynx -dump "file://localhost$V/page.html" 2>&1 | grep one)
+chk lynx "one & two" "$out"
+out=$(fping 127.0.0.1 2>&1)
+chk fping "127.0.0.1 is alive" "$out"
+# Not --version, which prints 10.0, nor \v(version), which is 1000415 in the
+# source of 10.0.416 (ck_l_ver in ckcmai.c).
+out=$(ckermit -Y -C 'echo {\v(fullversion) \feval(6*7)}, exit' < /dev/null 2>&1 | tail -1)
+chk ckermit "10.0.416 Beta.12 42" "$out"
+out=$(echo 'puts [expr {2**64}]' | tclsh8.6 2>&1)
+chk tclsh8.6 "18446744073709551616" "$out"
+out=$(expect -c 'log_user 0; spawn cat; send "ping\r"; expect -re "ping\r\nping\r\n" { puts matched }' 2>&1)
+chk expect "matched" "$out"
+echo 'first' > app.log
+printf '%s {\n  rotate 2\n  create\n}\n' "$V/app.log" > rotate.conf
+out=$(logrotate -f -s "$V/rotate.state" rotate.conf 2>&1; cat app.log.1; wc -c < app.log | tr -d ' ')
+chk logrotate "first|0|" "$(echo "$out" | tr '\n' '|')"
+out=$(stunnel -version 2>&1 | grep '^stunnel ')
+chk stunnel "stunnel 5.83 on " "$out"
+echo '<a><b>1</b><b>2</b></a>' > a.xml
+out=$(xmllint --xpath 'sum(//b)' a.xml 2>&1)
+chk xmllint "3" "$out"
+cat > a.xsl << 'EOF'
+<xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+<xsl:output method="text"/>
+<xsl:template match="/"><xsl:value-of select="count(//b)"/> elements</xsl:template>
+</xsl:stylesheet>
+EOF
+out=$(xsltproc a.xsl a.xml 2>&1)
+chk xsltproc "2 elements" "$out"
+mkdir gnupg.home
+chmod 700 gnupg.home
+out=$(gpg --homedir "$V/gnupg.home" --no-options --batch --with-colons --print-md SHA256 a.txt 2>&1)
+chk gpg "5891B5B522D5DF086D0FF0B110FBD9D21BB4FC7163AF34D08286A2E846F6BE03" "$out"
+out=$(msmtp -C /dev/null --pretend --host=127.0.0.1 --port=1 --from=a@example.invalid b@example.invalid < a.txt 2>&1 | grep -E '^(host|port) ')
+chk msmtp "host = 127.0.0.1|port = 1|" "$(echo "$out" | tr '\n' '|')"
+# a small project taken through aclocal, autoconf, automake and configure
+mkdir proj
+cd proj
+printf 'AC_INIT([hello],[1.0])\nAM_INIT_AUTOMAKE([foreign])\nAC_CONFIG_FILES([Makefile])\nAC_OUTPUT\n' > configure.ac
+printf 'dist_data_DATA = a.txt\n' > Makefile.am
+cp ../a.txt a.txt
+out=$(aclocal 2>&1 && autoconf 2>&1 && automake --add-missing --copy 2>&1; sh ./configure --version 2>&1 | head -2 | tr '\n' '|')
+chk autoconf "hello configure 1.0|generated by GNU Autoconf 2.73|" "$out"
+out=$(head -1 Makefile.in 2>&1)
+chk automake "Makefile.in generated by automake 1.20 from Makefile.am." "$out"
+cd $V
+echo 'int f(int a) { return a + 1; }' > f.c
+out=$(libtool --mode=compile /opt/gcc95/bin/gcc -c f.c 2>&1 | tail -1; sed -n "s/^pic_object=//p" f.lo)
+chk libtool "'.libs/f.o'" "$out"
+out=$(uctags -f - f.c 2>&1)
+chk uctags "f	f.c	/^int f(int a)" "$out"
+uctags -f f.tags f.c 2> /dev/null
+out=$(readtags -t f.tags f 2>&1)
+chk readtags "f	f.c	/^int f(int a)" "$out"
+out=$(cscope -b -k f.c rl.c 2>&1 < /dev/null; cscope -d -k -L -1 main 2>&1 < /dev/null)
+# "(void )": cscope prints a blank behind a keyword of its table.
+chk cscope "rl.c main 3 int main(void ) {" "$out"
+out=$(check_nrpe -V 2>&1 | grep '^Version')
+chk check_nrpe-version "Version: 4.2.0" "$out"
+out=$(check_nrpe -n -H 127.0.0.1 -p 1 -t 10 2>&1)
+chk check_nrpe "refused" "$out"
+# tig on a terminal of its own (expect gives it one), with the repository made
+# above. An expect block has to begin with a new line: written on one line,
+# expect takes all of it for one pattern.
+cat > tig.exp << 'EOF'
+log_user 0
+set timeout 30
+set env(TERM) vt100
+cd repo
+spawn tig
+expect {
+  -re "first" {
+    send "q"
+    expect {
+      eof { puts "commit shown, ended" }
+      timeout { puts "no end" }
+    }
+  }
+  timeout { puts "no commit on the screen" }
+  eof { puts "ended early" }
+}
+EOF
+out=$(expect tig.exp 2>&1)
+chk tig "commit shown, ended" "$out"
+printf '@settitle T\n@node Top\n@top T\n@itemize\n@item one\n@end itemize\n@bye\n' > t.texi
+out=$(makeinfo --plaintext t.texi 2>&1 | grep one)
+chk makeinfo "one" "$out"
+makeinfo --no-split -o t.info t.texi > makeinfo.out 2>&1
+out=$(info -f ./t.info -o - 2>/dev/null | grep -c one)
+chk info "1" "$out"
+out=$(mutt -v 2>&1 | head -1)
+chk mutt-version "Mutt 2.5.0" "$out"
+# mutt opens a mailbox of one message, read-only, on a terminal of its own.
+# The terminal gets a size: mutt 2.5.0 with ncurses 6.6 refuses one that
+# reports 0 by 0, on any system (it calls use_env(0)). With a hostname in its
+# configuration it asks no name service.
+printf 'set hostname="mutt.example.invalid"\nset folder="%s"\n' "$V" > mutt.rc
+cat > inbox << 'EOF'
+From sender@example.invalid Sat Dec 19 10:00:00 2026
+Date: Sat, 19 Dec 2026 10:00:00 +0000
+From: Sender Example <sender@example.invalid>
+To: reader@example.invalid
+Subject: installed check
+Message-ID: <installed-check@example.invalid>
+
+hello
+
+EOF
+cat > mutt.exp << 'EOF'
+log_user 0
+set timeout 30
+set env(TERM) vt100
+set stty_init "rows 24 columns 80"
+spawn mutt -n -F mutt.rc -R -f inbox
+expect {
+  -re "installed check" {
+    send "x"
+    expect {
+      eof { puts "message shown, ended" }
+      timeout { puts "no end" }
+    }
+  }
+  timeout { puts "no message on the screen" }
+  eof { puts "ended early" }
+}
+EOF
+out=$(expect mutt.exp 2>&1)
+chk mutt "message shown, ended" "$out"
 echo "$n checks, $bad failed; scratch $V"
 echo VERIFY-DONE
 [ $bad = 0 ]

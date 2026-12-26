@@ -1,0 +1,154 @@
+*** src/fping.h.orig
+--- src/fping.h
+***************
+*** 18,24 ****
+  /* macOS defines IP_PKTINFO, but XNU ignores it on ICMP IPv4 sockets
+   * (both SOCK_RAW and SOCK_DGRAM delegate to rip_send() in raw_ip.c;
+   * only UDP honors IP_PKTINFO in udp_usrreq.c). */
+! #if defined(IP_PKTINFO) && !defined(__APPLE__)
+  #define HAVE_OIFACE_IPV4 1
+  #else
+  #define HAVE_OIFACE_IPV4 0
+--- 18,28 ----
+  /* macOS defines IP_PKTINFO, but XNU ignores it on ICMP IPv4 sockets
+   * (both SOCK_RAW and SOCK_DGRAM delegate to rip_send() in raw_ip.c;
+   * only UDP honors IP_PKTINFO in udp_usrreq.c). */
+! /* HP-UX 11.11: the code behind HAVE_OIFACE_IPV4 calls if_nametoindex(),
+!  * which the libc has not and <net/if.h> does not declare. <netinet/in.h>
+!  * should define no IP_PKTINFO there; should a patched one do so, --oiface
+!  * still answers "not supported". */
+! #if defined(IP_PKTINFO) && !defined(__APPLE__) && !defined(__hpux)
+  #define HAVE_OIFACE_IPV4 1
+  #else
+  #define HAVE_OIFACE_IPV4 0
+*** src/fping.c.orig
+--- src/fping.c
+***************
+*** 90,95 ****
+--- 90,104 ----
+  
+  /*** compatibility ***/
+  
++ #ifdef __hpux
++ /* The HP-UX 11.11 libc has no seteuid() and no setlinebuf(), and
++  * <unistd.h> and <stdio.h> declare neither. setresuid() with -1 for the
++  * real and the saved id changes the effective id alone; setvbuf() with
++  * _IOLBF is the line buffering setlinebuf() asks for. */
++ #define seteuid(e) setresuid((uid_t)-1, (e), (uid_t)-1)
++ #define setlinebuf(f) setvbuf((f), (char *)0, _IOLBF, BUFSIZ)
++ #endif
++ 
+  /* Mac OS X's getaddrinfo() does not fail if we use an invalid combination,
+   * e.g. AF_INET6 with "127.0.0.1". If we pass AI_UNUSABLE to flags, it behaves
+   * like other platforms. But AI_UNUSABLE isn't available on other platforms,
+***************
+*** 2290,2295 ****
+--- 2299,2307 ----
+      return -1;
+  }
+  
++ #ifndef __hpux
++ /* HP-UX 11.11 hands this program no ancillary data (see receive_packet()),
++  * so the function would be defined and never used there. */
+  /* Kernels pass TOS/TTL/TCLASS/HOPLIMIT cmsgs in host byte order either widened
+   * to C `int` (RFC 3542, Linux IP_TTL) or as a single `uint8_t` byte (Linux
+   * IP_TOS, BSD IP_RECVTTL/IP_RECVTOS).
+***************
+*** 2304,2309 ****
+--- 2316,2322 ----
+          *out = *(uint8_t *)CMSG_DATA(cmsg);
+      }
+  }
++ #endif /* not __hpux: no ancillary data on HP-UX 11.11 */
+  
+  static int receive_packet(int64_t wait_time,
+      FPING_MAYBE_UNUSED int64_t *reply_timestamp,
+***************
+*** 2321,2331 ****
+--- 2334,2351 ----
+      struct timeval to;
+      int s = 0;
+      int recv_len;
++ #ifndef __hpux
++     /* HP-UX 11.11: no control buffer is given to recvmsg(). <sys/socket.h>
++      * has no SO_TIMESTAMP, the TOS and TTL messages are asked for only on a
++      * socket that strips the IP header (the raw socket used here hands the
++      * header over, and decode_icmp_ipv4() reads both from it), and IPv6 is
++      * off: nothing would ever be put into the buffer. */
+      /* Room for concurrent timestamp + TOS/TCLASS + TTL/HOPLIMIT + IPV6_PKTINFO cmsgs */
+      static union {
+          unsigned char buf[256];
+          struct cmsghdr align;
+      } msg_control;
++ #endif
+      struct iovec msg_iov = {
+          reply_buf,
+          reply_buf_len
+***************
+*** 2335,2343 ****
+--- 2355,2368 ----
+      recv_msghdr.msg_namelen = reply_src_addr_len;
+      recv_msghdr.msg_iov = &msg_iov;
+      recv_msghdr.msg_iovlen = 1;
++ #ifndef __hpux
++     /* HP-UX 11.11: the message header keeps the null control pointer and
++      * the zero length "= {0}" gave it, in the X/Open form of struct msghdr
++      * (msg_control) and in the BSD form (msg_accrights) alike. */
+      recv_msghdr.msg_control = msg_control.buf;
+      recv_msghdr.msg_controllen = sizeof(msg_control.buf);
+      struct cmsghdr *cmsg;
++ #endif
+  
+      /* Wait for a socket to become ready */
+  #ifdef HAVE_MSG_DONTWAIT
+***************
+*** 2372,2377 ****
+--- 2397,2410 ----
+  #ifdef HAVE_MSG_DONTWAIT
+  packet_received:
+  #endif
++ #ifdef __hpux
++     /* HP-UX 11.11: no walk over ancillary data. CMSG_FIRSTHDR() of
++      * <sys/socket.h> is the control pointer itself, whatever msg_controllen
++      * says after the call, and CMSG_NXTHDR() steps by cmsg_len: over a
++      * buffer the kernel did not fill, with a length it did not set to zero,
++      * the loop below would stay on one header for ever. */
++     (void)ip_header_ttl;
++ #else
+      /* ancilliary data */
+      {
+  #ifdef HAVE_SO_TIMESTAMPNS
+***************
+*** 2430,2435 ****
+--- 2463,2469 ----
+  #endif
+          }
+      }
++ #endif /* __hpux: no walk over ancillary data on HP-UX 11.11, see above */
+  
+  #if defined(DEBUG) || defined(_DEBUG)
+      if (dbg_opt.randomly_lose_on) {
+***************
+*** 3039,3045 ****
+--- 3073,3093 ----
+          hints.ai_socktype = SOCK_STREAM;
+          hints.ai_protocol = 0;
+      }
++ #ifdef __hpux
++     /* HP-UX 11.11: a numeric address is asked for with AI_NUMERICHOST
++      * first, which getaddrinfo() has to answer without any name service.
++      * Whether this libc would otherwise send the text "127.0.0.1" down the
++      * "hosts: files dns" line of /etc/nsswitch.conf cannot be read from
++      * here. Anything that is not a numeric address goes to the lookup
++      * below, as before. */
++     hints.ai_flags = AI_NUMERICHOST;
+      ret_ga = getaddrinfo(name, NULL, &hints, &res0);
++     hints.ai_flags = AI_UNUSABLE;
++     if (ret_ga != 0)
++         ret_ga = getaddrinfo(name, NULL, &hints, &res0);
++ #else
++     ret_ga = getaddrinfo(name, NULL, &hints, &res0);
++ #endif
+      if (ret_ga) {
+          if (!opt.quiet_on)
+              print_warning("%s: %s\n", name, gai_strerror(ret_ga));

@@ -1,0 +1,39 @@
+*** pty_termios.c.orig
+--- pty_termios.c
+***************
+*** 327,332 ****
+--- 327,360 ----
+  /* Maybe someday they will fix stty? */
+  /*			expDiagLogPtrStr("exp_getptyslave: (default) stty %s\n",DFLT_STTY);*/
+  			pty_stty(DFLT_STTY,slave_name);
++ #if defined(__hpux) && defined(HAVE_TCSETATTR)
++ 			/*
++ 			 * HP-UX 11.11 (README, "Pseudo-terminals"): a new pty
++ 			 * has erase '#', kill '@', interrupt DEL, no suspend
++ 			 * key and ISTRIP set, and the "stty sane kill ^U"
++ 			 * above is not known to change more of that than the
++ 			 * kill character. When nothing was copied from a
++ 			 * terminal (expect has none: cron, a queue, setsid),
++ 			 * a '#' sent to the child would erase the character
++ 			 * before it and ^C would interrupt nothing. Set what
++ 			 * a terminal has; the user's stty_init comes after
++ 			 * this and still wins.
++ 			 */
++ 			if (!(ttycopy && knew_dev_tty)) {
++ 				struct termios hpt;
++ 
++ 				if (tcgetattr(fd, &hpt) == 0) {
++ 					hpt.c_iflag &= ~ISTRIP;
++ 					hpt.c_cc[VINTR] = '\003';
++ 					hpt.c_cc[VERASE] = '\177';
++ 					hpt.c_cc[VKILL] = '\025';
++ #ifdef VSUSP
++ 					hpt.c_cc[VSUSP] = '\032';
++ #endif
++ 					(void) tcsetattr(fd, TCSANOW, &hpt);
++ 				}
++ 			}
++ #endif
+  		}
+  #endif
+  

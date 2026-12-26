@@ -1,0 +1,16 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/stunnel
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in
+      "$PREFIX"/*) rm -f "$dst" ;;
+    esac
+  fi
+}
+
+unlink_one "/usr/local/bin/stunnel"
+unlink_one "/usr/local/man/man8/stunnel.8"
+exit 0

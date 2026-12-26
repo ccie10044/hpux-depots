@@ -1,0 +1,141 @@
+*** configure.orig
+--- configure
+***************
+*** 14725,14731 ****
+  fi
+  { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: $gl_cv_elf" >&5
+  printf '%s\n' "$gl_cv_elf" >&6; }
+!   if test $gl_cv_elf; then
+      # Extract the ELF class of a file (5th byte) in decimal.
+      # Cf. https://en.wikipedia.org/wiki/Executable_and_Linkable_Format#File_header
+      if od -A x < /dev/null >/dev/null 2>/dev/null; then
+--- 14725,14737 ----
+  fi
+  { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: $gl_cv_elf" >&5
+  printf '%s\n' "$gl_cv_elf" >&6; }
+!   # HP-UX 11.11 (recipes/mutt/hpux.patch): the line of the release is
+!   # "if test $gl_cv_elf; then", which is true for the answer "no" as well.
+!   # On a host whose objects are not ELF (SOM here) every library found
+!   # under --with-libiconv-prefix was then turned down for its fifth byte,
+!   # the option did nothing, and mutt was linked with the iconv of the
+!   # libc. Later copies of lib-prefix.m4 have the line below.
+!   if test $gl_cv_elf = yes; then
+      # Extract the ELF class of a file (5th byte) in decimal.
+      # Cf. https://en.wikipedia.org/wiki/Executable_and_Linkable_Format#File_header
+      if od -A x < /dev/null >/dev/null 2>/dev/null; then
+*** getdomain.c.orig
+--- getdomain.c
+***************
+*** 46,53 ****
+--- 46,61 ----
+    hints.ai_family = AF_UNSPEC;
+  
+    /* A DNS name can actually be only 253 octets, string is 256 */
++ #ifdef _SC_HOST_NAME_MAX
+    if ((node_len = sysconf(_SC_HOST_NAME_MAX)) == -1)
+      node_len = STRING;
++ #else
++   /* HP-UX 11.11 (recipes/mutt/hpux.patch): <unistd.h> of that release may
++    * be older than the name _SC_HOST_NAME_MAX. Without it the length is the
++    * one the line above falls back to, which is longer than any name
++    * gethostname() gives there (MAXHOSTNAMELEN is 64). */
++   node_len = STRING;
++ #endif
+    node = safe_malloc(node_len + 1);
+    if (gethostname(node, node_len))
+      ret = -1;
+*** lib.c.orig
+--- lib.c
+***************
+*** 52,57 ****
+--- 52,68 ----
+  
+  #include "lib.h"
+  
++ #ifdef __hpux
++ /* HP-UX 11.11 (recipes/mutt/hpux.patch): the libc has no strtoll() and no
++  * strtoull(). A call without a declaration would be compiled as a function
++  * that returns int, and the link would then fail. <inttypes.h> of 11.11
++  * has strtoimax() and strtoumax(), the same conversions for its 64-bit
++  * intmax_t; mutt_atoll() and mutt_atoull() below are the only callers. */
++ # include <inttypes.h>
++ # define strtoll(s, e, b) strtoimax(s, e, b)
++ # define strtoull(s, e, b) strtoumax(s, e, b)
++ #endif
++ 
+  
+  static const struct sysexits
+  {
+*** mutt.h.orig
+--- mutt.h
+***************
+*** 22,27 ****
+--- 22,37 ----
+  
+  #include <stdio.h>
+  #include <stdlib.h>
++ #ifdef __hpux
++ /* HP-UX 11.11 (recipes/mutt/hpux.patch): with _FILE_OFFSET_BITS=64 the
++  * <fcntl.h> of that release has "#define open __open64". struct mx_ops
++  * below has a member named open: a file that reads <fcntl.h> after this
++  * header (mbox.c, mh.c, mx.c) then sets a member __open64, which the
++  * structure it has read does not have, and does not compile. Read here,
++  * in front of the structure, the macro renames the member in every file
++  * alike. */
++ #include <fcntl.h>
++ #endif
+  #include <unistd.h> /* needed for SEEK_SET */
+  #ifdef HAVE_UNIX_H
+  # include <unix.h>   /* needed for snprintf on QNX. */
+*** mutt_socket.c.orig
+--- mutt_socket.c
+***************
+*** 606,612 ****
+--- 606,628 ----
+    if (!option(OPTNOCURSES))
+      mutt_message(_("Looking up %s..."), NONULL(conn->account.host));
+  
++ #ifdef __hpux
++   /* HP-UX 11.11 (recipes/mutt/hpux.patch): a host written as an address is
++    * turned into that address here, with AI_NUMERICHOST, and no name service
++    * is asked for it ("hosts: files dns" on the build host: the plain call
++    * may go to a name server for a string of digits and dots, and the test
++    * of the recipe may ask none). Only a host that is not an address gets
++    * the call upstream makes. */
++   hints.ai_flags = AI_NUMERICHOST;
+    rc = getaddrinfo(host_idna, port, &hints, &res);
++   if (rc)
++   {
++     hints.ai_flags = 0;
++     rc = getaddrinfo(host_idna, port, &hints, &res);
++   }
++ #else
++   rc = getaddrinfo(host_idna, port, &hints, &res);
++ #endif
+  
+  # if defined(HAVE_LIBIDN) || defined(HAVE_LIBIDN2)
+    FREE(&host_idna);
+*** signal.c.orig
+--- signal.c
+***************
+*** 197,205 ****
+--- 197,215 ----
+    sigaction(SIGPIPE, &act, NULL);
+  
+    act.sa_handler = exit_handler;
++ #ifdef __hpux
++   /* HP-UX 11.11 (recipes/mutt/hpux.patch): the kill of HP's sh sends a
++    * SIGCONT behind every SIGTERM and SIGHUP. It arrived while
++    * exit_handler() was on its way out, and the handler of SIGCONT drew the
++    * screen again and left the terminal in raw mode. */
++   sigaddset(&act.sa_mask, SIGCONT);
++ #endif
+    sigaction(SIGTERM, &act, NULL);
+    sigaction(SIGHUP, &act, NULL);
+    sigaction(SIGQUIT, &act, NULL);
++ #ifdef __hpux
++   sigdelset(&act.sa_mask, SIGCONT);
++ #endif
+  
+    /* we want to avoid race conditions */
+    sigaddset(&act.sa_mask, SIGTSTP);

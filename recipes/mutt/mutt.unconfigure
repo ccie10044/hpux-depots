@@ -1,0 +1,23 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/mutt
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in
+      "$PREFIX"/*) rm -f "$dst" ;;
+    esac
+  fi
+}
+
+for p in mutt mutt_dotlock mutt_pgpring pgpewrap smime_keys; do
+  unlink_one "/usr/local/bin/$p"
+done
+for m in mutt mutt_dotlock mutt_pgpring pgpewrap smime_keys; do
+  unlink_one "/usr/local/man/man1/$m.1"
+done
+for m in muttrc mbox mmdf; do
+  unlink_one "/usr/local/man/man5/$m.5"
+done
+exit 0

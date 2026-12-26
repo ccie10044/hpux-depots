@@ -118,6 +118,31 @@ autossh|`ver autossh`|https://www.harding.motd.ca/autossh/|autossh-[0-9.]+[a-z]*
 whois|`ver whois`|$H/rfc1036/whois/tags|"name": *"v[0-9.]+"|s/.*"v//;s/"//|
 net-snmp|`ver net-snmp`|$H/net-snmp/net-snmp/tags|"name": *"v[0-9.]+"|s/.*"v//;s/"//|
 flex|`ver flex`|$H/westes/flex/releases/latest|"tag_name": *"v[0-9.]+"|s/.*"v//;s/"//|2.6.4 kept: the 2.7 line is days old
+pcre2|`ver pcre2`|$H/PCRE2Project/pcre2/releases/latest|"tag_name": *"pcre2-[0-9.]+"|s/.*"pcre2-//;s/"//|
+tcpdump|`ver tcpdump`|https://www.tcpdump.org/release/|tcpdump-[0-9.]+\.tar\.xz|s/tcpdump-//;s/\.tar\.xz//|
+libpcap|`sed -n 's/^PCAPVER=//p' "$R/tcpdump/build.sh"`|https://www.tcpdump.org/release/|libpcap-[0-9.]+\.tar\.xz|s/libpcap-//;s/\.tar\.xz//|inside the tcpdump depot
+wget|`ver wget`|$G/wget/|wget-[0-9.]+\.tar\.gz|s/wget-//;s/\.tar\.gz//|
+lynx|`ver lynx`|https://invisible-mirror.net/archives/lynx/tarballs/|lynx[0-9.]+\.tar\.bz2|s/lynx//;s/\.tar\.bz2//|
+fping|`ver fping`|$H/schweikert/fping/releases/latest|"tag_name": *"v[0-9.]+"|s/.*"v//;s/"//|
+ckermit|`ver ckermit`|https://www.kermitproject.org/ftp/kermit/test/tar/|cku[0-9]+-beta[0-9]+\.tar\.gz|s/cku\([0-9]*\)-beta\([0-9]*\)\.tar\.gz/10.0.\1b\2/|the test versions of 10.0
+expect|`ver expect`|https://sourceforge.net/projects/expect/files/Expect/|/Expect/[0-9.]+/|s,/Expect/,,;s,/,,|
+tcl|`sed -n 's/^TCLVER=//p' "$R/expect/build.sh"`|https://sourceforge.net/projects/tcl/files/Tcl/|/Tcl/8\.6\.[0-9]+/|s,/Tcl/,,;s,/,,|inside the expect depot, the 8.6 series
+stunnel|`ver stunnel`|https://www.stunnel.org/downloads.html|stunnel-[0-9.]+\.tar\.gz|s/stunnel-//;s/\.tar\.gz//|
+logrotate|`ver logrotate`|$H/logrotate/logrotate/releases/latest|"tag_name": *"[0-9.]+"|s/.*: *"//;s/"//|
+popt|`sed -n 's/^POPTVER=//p' "$R/logrotate/build.sh"`|$H/rpm-software-management/popt/releases/latest|"tag_name": *"popt-[0-9.]+-release"|s/.*"popt-//;s/-release"//|inside the logrotate depot
+libxml2|`ver libxml2`|https://download.gnome.org/sources/libxml2/cache.json|libxml2-[0-9]+\.[0-9]+\.[0-9]+\.tar\.xz|s/libxml2-//;s/\.tar\.xz//|
+libxslt|`ver libxslt`|https://download.gnome.org/sources/libxslt/cache.json|libxslt-[0-9]+\.[0-9]+\.[0-9]+\.tar\.xz|s/libxslt-//;s/\.tar\.xz//|
+autoconf|`ver autoconf`|https://ftp.gnu.org/gnu/autoconf/|autoconf-[0-9]+\.[0-9]+\.tar\.xz|s/autoconf-//;s/\.tar\.xz//|
+gnupg|`ver gnupg`|https://gnupg.org/ftp/gcrypt/gnupg/|gnupg-1\.4\.[0-9]+\.tar\.bz2|s/gnupg-//;s/\.tar\.bz2//|1.4 series only
+msmtp|`ver msmtp`|https://marlam.de/msmtp/download/|msmtp-[0-9]+\.[0-9]+\.[0-9]+\.tar\.xz|s/msmtp-//;s/\.tar\.xz//|
+tig|`ver tig`|$H/jonas/tig/releases/latest|"tag_name": *"tig-[0-9.]+"|s/.*"tig-//;s/"//|
+uctags|`ver uctags`|$H/universal-ctags/ctags/releases/latest|"tag_name": *"v[0-9.]+"|s/.*"v//;s/"//|the numbered releases, not the weekly p tags
+automake|`ver automake`|https://ftp.gnu.org/gnu/automake/|automake-[0-9]+\.[0-9]+(\.[0-9]+)?\.tar\.xz|s/automake-//;s/\.tar\.xz//|
+libtool|`ver libtool`|https://ftp.gnu.org/gnu/libtool/|libtool-[0-9]+\.[0-9]+(\.[0-9]+)?\.tar\.xz|s/libtool-//;s/\.tar\.xz//|
+nrpe|`ver nrpe`|$H/NagiosEnterprises/nrpe/releases/latest|"tag_name": *"nrpe-[0-9.]+"|s/.*"nrpe-//;s/"//|
+cscope|`ver cscope`|https://sourceforge.net/projects/cscope/files/cscope/|/cscope/v?[0-9.]+[a-z]?/|s,/cscope/v*,,;s,/,,|
+texinfo|`ver texinfo`|https://ftp.gnu.org/gnu/texinfo/|texinfo-[0-9]+\.[0-9]+(\.[0-9]+)?\.tar\.xz|s/texinfo-//;s/\.tar\.xz//|
+mutt|`ver mutt`|http://ftp.mutt.org/pub/mutt/|mutt-[0-9]+\.[0-9]+\.[0-9]+\.tar\.gz|s/mutt-//;s/\.tar\.gz//|
 EOF
 }
 

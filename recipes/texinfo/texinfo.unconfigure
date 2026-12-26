@@ -1,0 +1,21 @@
+#!/usr/bin/sh
+# Take away the links texinfo.configure made, and only those: a link that
+# points somewhere else is left alone. No install-info is run and no "dir"
+# file is touched.
+set -e
+PREFIX=/opt/texinfo
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in "$PREFIX"/*) rm -f "$dst" ;; esac
+  fi
+}
+for n in texi2any makeinfo info install-info pod2texi texindex; do
+  unlink_one "/usr/local/bin/$n"
+  unlink_one "/usr/local/man/man1/$n.1"
+done
+for n in info texinfo; do
+  unlink_one "/usr/local/man/man5/$n.5"
+done
+exit 0

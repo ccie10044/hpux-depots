@@ -1,0 +1,23 @@
+product
+tag texinfo
+revision 7.3
+title texinfo
+description GNU Texinfo 7.3 for HP-UX 11.11: info (the reader of Info manuals, with the wide ncurses 6.6 and GNU libiconv linked in), install-info, texi2any with makeinfo as a link to it (the pure perl converter, no XS modules, with the libintl-perl, Text::Unidecode and Unicode::EastAsianWidth the release brings), pod2texi, texindex, and the shell scripts texi2dvi, texi2pdf and pdftexi2dvi, which need a TeX this depot does not have. The four manuals of the release as Info files with a dir file, manual pages, document strings for 21 languages. Needs the perl depot (/opt/perl/bin/perl) for texi2any and pod2texi and the terminfo files of the ncurses depot (/opt/ncurses/share/terminfo) for info at run time; neither is in this depot. Installs under /opt/texinfo.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/texinfo
+is_locatable false
+fileset
+tag RUN
+revision 7.3
+title texinfo runtime
+configure /build/src/texinfo.configure
+unconfigure /build/src/texinfo.unconfigure
+directory /build/pkg/texinfo-7.3/opt/texinfo = /opt/texinfo
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

@@ -1,0 +1,327 @@
+*** configure.orig
+--- configure
+***************
+*** 8196,8203 ****
+  				{ $as_echo "$as_me:${as_lineno-$LINENO}: checking for Kerberos include files" >&5
+  $as_echo_n "checking for Kerberos include files... " >&6; }
+  	found_kerberos=no
+! 	for dir in $kerberos_inc_dir /usr/kerberos/include /usr/include/krb5 \
+! 				/usr/include; do
+  		kerbdir="$dir"
+  		if test -f "$dir/krb5.h"; then
+  			found_kerberos=yes
+--- 8196,8206 ----
+  				{ $as_echo "$as_me:${as_lineno-$LINENO}: checking for Kerberos include files" >&5
+  $as_echo_n "checking for Kerberos include files... " >&6; }
+  	found_kerberos=no
+! 	# HP-UX 11.11 (recipes/nrpe/hpux.patch): only where --with-kerberos-inc
+! 	# says. A krb5.h found in /usr/include would put -I/usr/include into
+! 	# CFLAGS, in front of the headers GCC fixed for this system, and
+! 	# config.h would include a header that OpenSSL 3.5 does not ask for.
+! 	for dir in $kerberos_inc_dir; do
+  		kerbdir="$dir"
+  		if test -f "$dir/krb5.h"; then
+  			found_kerberos=yes
+***************
+*** 8326,8332 ****
+  		LIBS="$LIBS -l`echo $ssl_lib | sed -e 's/^lib//'` -lcrypto";
+  	fi
+  
+! 		if test "x_$found_ssl" != "x_yes" && test "x$ssl_inc_dir" == "x" && test "x$ssl_lib_dir" == "x"; then
+  
+  	tmp_prefix=""
+  	if test -n "$SSL_INC_PREFIX" ; then
+--- 8329,8337 ----
+  		LIBS="$LIBS -l`echo $ssl_lib | sed -e 's/^lib//'` -lcrypto";
+  	fi
+  
+! 		# HP-UX 11.11 (recipes/nrpe/hpux.patch): "==" is not an operator of
+! 		# test in POSIX, and nothing says HP's sh takes it; "=" is.
+! 		if test "x_$found_ssl" != "x_yes" && test "x$ssl_inc_dir" = "x" && test "x$ssl_lib_dir" = "x"; then
+  
+  	tmp_prefix=""
+  	if test -n "$SSL_INC_PREFIX" ; then
+***************
+*** 8475,8481 ****
+  				if test x$arch = "xia64"; then
+  					soext="so"
+  				else
+! 					soext="sl"
+  				fi
+  			elif test "`uname -s`" = "AIX" ; then
+  				soext="a"
+--- 8480,8492 ----
+  				if test x$arch = "xia64"; then
+  					soext="so"
+  				else
+! 					# HP-UX 11.11 (recipes/nrpe/hpux.patch): the archive,
+! 					# not the shared library. The depot links OpenSSL
+! 					# statically from a directory that holds libssl.a and
+! 					# libcrypto.a; with "sl" that directory was passed
+! 					# over and the search ended at /opt/openssl/lib, the
+! 					# shared library of whatever OpenSSL is installed.
+! 					soext="a"
+  				fi
+  			elif test "`uname -s`" = "AIX" ; then
+  				soext="a"
+***************
+*** 8491,8497 ****
+  						break
+  					fi
+  				done
+! 				if test x_$found_ssl == x_yes; then
+  					break
+  				fi
+  			done
+--- 8502,8511 ----
+  						break
+  					fi
+  				done
+! 				# HP-UX 11.11 (recipes/nrpe/hpux.patch): "=" for "==", as
+! 				# above. Without the break the last directory that has
+! 				# the library would win, not the first.
+! 				if test x_$found_ssl = x_yes; then
+  					break
+  				fi
+  			done
+***************
+*** 8518,8524 ****
+  
+  				LDFLAGS="$LDFLAGS -L$SSL_LIB_DIR";
+  
+! 				if test x$RPATH == xyes ; then
+  					# Do we need to add rpath?
+  					{ $as_echo "$as_me:${as_lineno-$LINENO}: checking checking if rpath is required..." >&5
+  $as_echo_n "checking checking if rpath is required...... " >&6; }
+--- 8532,8540 ----
+  
+  				LDFLAGS="$LDFLAGS -L$SSL_LIB_DIR";
+  
+! 				# HP-UX 11.11 (recipes/nrpe/hpux.patch): "=" for "==", as
+! 				# above.
+! 				if test x$RPATH = xyes ; then
+  					# Do we need to add rpath?
+  					{ $as_echo "$as_me:${as_lineno-$LINENO}: checking checking if rpath is required..." >&5
+  $as_echo_n "checking checking if rpath is required...... " >&6; }
+***************
+*** 8792,8798 ****
+  NAGIOS_INSTALL_OPTS="-o $nagios_user -g $nagios_group"
+  
+  				if test "`uname -s`" = "HP-UX" ; then
+! 		LDFLAGS="$LDFLAGS -Wl,+allowdups";
+  	fi
+  
+  # Check whether --enable-command-args was given.
+--- 8808,8818 ----
+  NAGIOS_INSTALL_OPTS="-o $nagios_user -g $nagios_group"
+  
+  				if test "`uname -s`" = "HP-UX" ; then
+! 		# HP-UX 11.11 (recipes/nrpe/hpux.patch): no -Wl,+allowdups. With
+! 		# it ld takes the first of two definitions of a symbol and says
+! 		# nothing. This build links two archives and an object of its
+! 		# own beside OpenSSL's, and a second definition has to stop it.
+! 		:
+  	fi
+  
+  # Check whether --enable-command-args was given.
+*** src/nrpe.c.orig
+--- src/nrpe.c
+***************
+*** 276,282 ****
+  void init_ssl(void)
+  {
+  #ifdef HAVE_SSL
+! 	char          seedfile[FILENAME_MAX];
+  	char          errstr[256] = { "" };
+  	int           i, x, vrfy;
+  	unsigned long c, ssl_opts = SSL_OP_ALL | SSL_OP_SINGLE_DH_USE;
+--- 276,285 ----
+  void init_ssl(void)
+  {
+  #ifdef HAVE_SSL
+! 	/* HP-UX 11.11 (recipes/nrpe/hpux.patch): FILENAME_MAX is 14 in HP's
+! 	 * <stdio.h>, the length of a file name and not of a path, so
+! 	 * RAND_file_name() below had no room for "$HOME/.rnd". */
+! 	char          seedfile[MAX_FILENAME_LENGTH];
+  	char          errstr[256] = { "" };
+  	int           i, x, vrfy;
+  	unsigned long c, ssl_opts = SSL_OP_ALL | SSL_OP_SINGLE_DH_USE;
+***************
+*** 314,321 ****
+  				   "Warning: SSL/TLS uses a weak random seed which is highly discouraged");
+  			srand(time(NULL));
+  			for (i = 0; i < 500 && RAND_status() == 0; i++) {
+! 				for (c = 0; c < sizeof(seedfile); c += sizeof(int)) {
+! 					*((int *)(seedfile + c)) = rand();
+  				}
+  				RAND_seed(seedfile, sizeof(seedfile));
+  			}
+--- 317,330 ----
+  				   "Warning: SSL/TLS uses a weak random seed which is highly discouraged");
+  			srand(time(NULL));
+  			for (i = 0; i < 500 && RAND_status() == 0; i++) {
+! 				/* HP-UX 11.11 (recipes/nrpe/hpux.patch): no store
+! 				 * through an int pointer into a char array (PA-RISC
+! 				 * faults on a word store at an odd address), and
+! 				 * none past the end of it. */
+! 				for (c = 0; c + sizeof(int) <= sizeof(seedfile); c += sizeof(int)) {
+! 					int word = rand();
+! 
+! 					memcpy(seedfile + c, &word, sizeof(int));
+  				}
+  				RAND_seed(seedfile, sizeof(seedfile));
+  			}
+***************
+*** 584,590 ****
+--- 593,609 ----
+  	sig_action.sa_sigaction = NULL;
+  	sig_action.sa_handler = sighandler;
+  	sigfillset(&sig_action.sa_mask);
++ #ifdef __hpux
++ 	/* HP-UX 11.11 (recipes/nrpe/hpux.patch): after a handler set with
++ 	 * SA_RESTART has returned, select() on a set of descriptors is
++ 	 * started again and does not come back with EINTR, so
++ 	 * wait_for_connections() would read sigshutdown or sigrestart only
++ 	 * at the next connection: a daemon sent SIGTERM logged "Caught
++ 	 * SIGTERM" and went on listening. */
++ 	sig_action.sa_flags = SA_NODEFER;
++ #else
+  	sig_action.sa_flags = SA_NODEFER | SA_RESTART;
++ #endif
+  	sigaction(SIGQUIT, &sig_action, NULL);
+  	sigaction(SIGTERM, &sig_action, NULL);
+  	sigaction(SIGHUP, &sig_action, NULL);
+***************
+*** 1481,1487 ****
+  
+  	if (pid > 0) {
+  		close(sock);			/* parent doesn't need the new connection */
+! 		waitpid(pid, NULL, 0);	/* parent waits for first child to exit */
+  		return TRUE;			/* tell caller this is the parent process */
+  	}
+  
+--- 1500,1511 ----
+  
+  	if (pid > 0) {
+  		close(sock);			/* parent doesn't need the new connection */
+! 		/* recipes/nrpe/hpux.patch: the daemon's handlers have no
+! 		 * SA_RESTART on HP-UX (set_stdio_sigs), so a signal can end
+! 		 * this wait before the first child has ended. Wait again, so
+! 		 * that the child is not left as a zombie. */
+! 		while (waitpid(pid, NULL, 0) == -1 && errno == EINTR)
+! 			;				/* parent waits for first child to exit */
+  		return TRUE;			/* tell caller this is the parent process */
+  	}
+  
+*** src/utils.c.orig
+--- src/utils.c
+***************
+*** 63,68 ****
+--- 63,89 ----
+  
+  static int my_create_socket(struct addrinfo *ai, const char *bind_address, int redirect_stderr);
+  
++ /* HP-UX 11.11 (recipes/nrpe/hpux.patch): an address written in digits is
++  * asked for with AI_NUMERICHOST first, so that "127.0.0.1" never depends on
++  * what this libc's getaddrinfo() does with such a text under "hosts: files
++  * dns". A name, and a call without a host, go on as before. */
++ static int hpux_getaddrinfo(const char *host, const char *port, struct addrinfo *hints, struct addrinfo **res)
++ {
++ #ifdef AI_NUMERICHOST
++ 	if (host != NULL) {
++ 		int flags = hints->ai_flags;
++ 		int rc;
++ 
++ 		hints->ai_flags = flags | AI_NUMERICHOST;
++ 		rc = getaddrinfo(host, port, hints, res);
++ 		hints->ai_flags = flags;
++ 		if (rc == 0)
++ 			return 0;
++ 	}
++ #endif
++ 	return getaddrinfo(host, port, hints, res);
++ }
++ 
+  
+  /* build the crc table - must be called before calculating the crc value */
+  void generate_crc32_table(void)
+***************
+*** 106,111 ****
+--- 127,149 ----
+  	FILE *fp;
+  	int x;
+  	int seed;
++ #ifdef HAVE_SSL
++ 	extern int use_ssl;
++ 
++ 	/* HP-UX 11.11 (recipes/nrpe/hpux.patch): there is no /dev/urandom, so
++ 	 * the code below seeds rand() with the second on the clock. A run
++ 	 * with SSL/TLS has OpenSSL's generator, seeded for the handshake
++ 	 * that came before this call, and takes the filler from there. A run
++ 	 * without it (-n) must not start that generator for the filler of
++ 	 * one packet: each start takes a seed from prngd, which this host's
++ 	 * sshd needs as well. It keeps the code below. */
++ 	if (use_ssl == TRUE && buffer_size > 0
++ 		&& RAND_bytes((unsigned char *)buffer, buffer_size) == 1) {
++ 		for (x = 0; x < buffer_size; x++)
++ 			buffer[x] = (int)'0' + (int)((unsigned char)buffer[x] % 72);
++ 		return;
++ 	}
++ #endif
+  
+  	/**** FILL BUFFER WITH RANDOM ALPHA-NUMERIC CHARACTERS ****/
+  
+***************
+*** 156,162 ****
+  	hints.ai_family = address_family;
+  	hints.ai_socktype = SOCK_STREAM;
+  	snprintf(strport, sizeof strport, "%u", port);
+! 	if ((gaierr = getaddrinfo(host, strport, &hints, &aitop)) != 0) {
+  		fprintf(output, "Could not resolve hostname %.100s: %s\n", host, gai_strerror(gaierr));
+  		exit(1);
+  	}
+--- 194,201 ----
+  	hints.ai_family = address_family;
+  	hints.ai_socktype = SOCK_STREAM;
+  	snprintf(strport, sizeof strport, "%u", port);
+! 	/* HP-UX 11.11 (recipes/nrpe/hpux.patch): digits first, see above. */
+! 	if ((gaierr = hpux_getaddrinfo(host, strport, &hints, &aitop)) != 0) {
+  		fprintf(output, "Could not resolve hostname %.100s: %s\n", host, gai_strerror(gaierr));
+  		exit(1);
+  	}
+***************
+*** 224,230 ****
+  	hints.ai_socktype = ai->ai_socktype;
+  	hints.ai_protocol = ai->ai_protocol;
+  	hints.ai_flags = AI_PASSIVE;
+! 	gaierr = getaddrinfo(bind_address, NULL, &hints, &res);
+  	if (gaierr) {
+  		fprintf(output, "getaddrinfo: %s: %s\n", bind_address, gai_strerror(gaierr));
+  		close(sock);
+--- 263,270 ----
+  	hints.ai_socktype = ai->ai_socktype;
+  	hints.ai_protocol = ai->ai_protocol;
+  	hints.ai_flags = AI_PASSIVE;
+! 	/* HP-UX 11.11 (recipes/nrpe/hpux.patch): digits first, see above. */
+! 	gaierr = hpux_getaddrinfo(bind_address, NULL, &hints, &res);
+  	if (gaierr) {
+  		fprintf(output, "getaddrinfo: %s: %s\n", bind_address, gai_strerror(gaierr));
+  		close(sock);
+***************
+*** 251,257 ****
+  	hints.ai_socktype = SOCK_STREAM;
+  	hints.ai_flags = (addr == NULL) ? AI_PASSIVE : 0;
+  	snprintf(strport, sizeof strport, "%d", port);
+! 	if ((gaierr = getaddrinfo(addr, strport, &hints, &aitop)) != 0) {
+  		logit(LOG_ERR, "bad addr or host: %s (%s)\n", addr ? addr : "<NULL>",
+  			   gai_strerror(gaierr));
+  		exit(1);
+--- 291,298 ----
+  	hints.ai_socktype = SOCK_STREAM;
+  	hints.ai_flags = (addr == NULL) ? AI_PASSIVE : 0;
+  	snprintf(strport, sizeof strport, "%d", port);
+! 	/* HP-UX 11.11 (recipes/nrpe/hpux.patch): digits first, see above. */
+! 	if ((gaierr = hpux_getaddrinfo(addr, strport, &hints, &aitop)) != 0) {
+  		logit(LOG_ERR, "bad addr or host: %s (%s)\n", addr ? addr : "<NULL>",
+  			   gai_strerror(gaierr));
+  		exit(1);

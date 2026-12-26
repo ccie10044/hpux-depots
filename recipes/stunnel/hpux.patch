@@ -1,0 +1,72 @@
+*** src/common.h.orig
+--- src/common.h
+***************
+*** 47,53 ****
+  #define LIBWRAP_CLIENTS 5
+  
+  /* CPU stack size */
+! #if defined(__ILP32__) && !defined(__NetBSD__)
+  #define DEFAULT_STACK_SIZE 65536
+  #else
+  #define DEFAULT_STACK_SIZE 131072
+--- 47,61 ----
+  #define LIBWRAP_CLIENTS 5
+  
+  /* CPU stack size */
+! #if defined(__hpux)
+! /* HP-UX 11.11 on PA-RISC: every connection is a thread with a stack of this
+!  * size, and the handshake of OpenSSL 3.5 (ML-KEM, and curves computed in C
+!  * with the large stack frames of PA-RISC) was not measured in the 64 or 128
+!  * kilobytes below. A thread that runs out of stack ends the whole process,
+!  * with every connection it carries. "stack = bytes" in a service section
+!  * still sets another size. */
+! #define DEFAULT_STACK_SIZE 262144
+! #elif defined(__ILP32__) && !defined(__NetBSD__)
+  #define DEFAULT_STACK_SIZE 65536
+  #else
+  #define DEFAULT_STACK_SIZE 131072
+*** src/resolver.c.orig
+--- src/resolver.c
+***************
+*** 191,196 ****
+--- 191,205 ----
+      struct addrinfo hints, *res, *cur;
+      int err, retry=0;
+      unsigned num;
++ #if defined(__hpux) && defined(AI_NUMERICHOST)
++     /* HP-UX 11.11: an address is tried as a numeric one first, with
++      * AI_NUMERICHOST, which keeps the name services of the host ("hosts:
++      * files dns") out of it. Whether the getaddrinfo() of this libc asks
++      * them about a string like "127.0.0.1" was not seen, and a stunnel
++      * that is given numbers only has to start with the name server down.
++      * A string that is not a numeric address goes on to the lookup below. */
++     int numeric=host_name!=NULL;
++ #endif
+  
+      (void)memset(&hints, 0, sizeof hints);
+  #if defined(USE_IPV6) || defined(USE_WIN32)
+***************
+*** 208,213 ****
+--- 217,238 ----
+  #endif
+      for(;;) {
+          res=NULL;
++ #if defined(__hpux) && defined(AI_NUMERICHOST)
++         if(numeric) { /* HP-UX 11.11: as a number first, no name service asked */
++             int flags=hints.ai_flags;
++ 
++             numeric=0;
++             hints.ai_flags=AI_NUMERICHOST|(flags&AI_PASSIVE);
++             err=getaddrinfo(host_name, port_name, &hints, &res);
++             hints.ai_flags=flags;
++             if(!err) {
++                 s_log(LOG_DEBUG, "getaddrinfo: \"%s\" taken as a numeric address",
++                     host_name);
++                 break;
++             }
++             continue;
++         }
++ #endif
+          err=getaddrinfo(host_name, port_name, &hints, &res);
+          if(!err) /* success */
+              break;

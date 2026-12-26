@@ -1,0 +1,18 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/gnupg
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in
+      "$PREFIX"/*) rm -f "$dst" ;;
+    esac
+  fi
+}
+
+unlink_one "/usr/local/bin/gpg"
+unlink_one "/usr/local/bin/gpgv"
+unlink_one "/usr/local/man/man1/gpg.1"
+unlink_one "/usr/local/man/man1/gpgv.1"
+exit 0

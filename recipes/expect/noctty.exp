@@ -1,0 +1,120 @@
+# Checks of the staged expect when it has no controlling terminal
+# (recipes/expect/build.sh starts it through "run.pl nosess": setsid, and
+# standard input from /dev/null). That is how cron and a build queue start
+# it. Nothing is copied from a terminal then, and the pty of a child has
+# the settings recipes/expect/pty-hpux.patch gives it after "stty sane".
+#
+#   expect noctty.exp <scratch dir>
+#
+# The lines it prints are those of pty.exp: PASS, FAIL, INFO, DONE.
+set dir [lindex $argv 0]
+set fails 0
+proc check {name got want} {
+    global fails
+    if {$got eq $want} {
+        puts "PASS $name"
+    } else {
+        puts "FAIL $name: got \[$got\], want \[$want\]"
+        incr fails
+    }
+}
+proc pass {name} {
+    puts "PASS $name"
+}
+proc fail {name why} {
+    global fails
+    puts "FAIL $name: $why"
+    incr fails
+}
+set pidfile [open [file join $dir pids.txt] a]
+proc child {pid} {
+    global pidfile
+    puts $pidfile $pid
+    flush $pidfile
+}
+
+log_user 0
+set timeout 8
+log_file -a -noappend [file join $dir noctty.log]
+
+# 1. This process has no controlling terminal.
+set rc [catch {open /dev/tty r+} ch]
+if {$rc == 0} {
+    close $ch
+}
+check "expect has no controlling terminal" $rc 1
+
+# 2. Its child has one all the same: the pty.
+child [spawn /usr/bin/sh -c {( : < /dev/tty ) 2> /dev/null && echo CTTY-yes || echo CTTY-no}]
+expect {
+    -re "CTTY-yes" { pass "the child has a controlling terminal" }
+    -re "CTTY-no" { fail "the child has a controlling terminal" "it cannot open /dev/tty" }
+    timeout { fail "the child has a controlling terminal" "timeout" }
+    eof { fail "the child has a controlling terminal" "end of file before an answer" }
+}
+expect {
+    eof { }
+    timeout { }
+}
+wait
+
+# 3. '#' and '@' are plain characters. A new pty of HP-UX has them as the
+#    erase and kill characters: cat would get "c" for this line.
+child [spawn /usr/bin/cat]
+set slave $spawn_out(slave,name)
+puts "INFO slave of the pty: $slave"
+send "a#b@c\r"
+expect {
+    -re "a#b@c.*a#b@c" { pass "a line with # and @ comes back whole, twice" }
+    timeout { fail "a line with # and @ comes back whole, twice" "timeout; noctty.log has what came back" }
+    eof { fail "a line with # and @ comes back whole, twice" "cat ended" }
+}
+
+# Information: a byte with the eighth bit set, through the terminal and
+# through cat. 69 in place of e9 is ISTRIP.
+send "caf\u00e9\r"
+expect {
+    -re {caf(.)[\r\n]+caf(.)} {
+        binary scan [encoding convertto iso8859-1 "$expect_out(1,string)$expect_out(2,string)"] H* hex
+        puts "INFO byte e9 came back (echo, cat) as: $hex"
+    }
+    timeout { puts "INFO byte e9: no two copies came back" }
+    eof { puts "INFO byte e9: cat ended" }
+}
+
+# 4. ^C is the interrupt character, and cat is in the foreground of a
+#    terminal that is its controlling terminal: it dies of SIGINT.
+send "\003"
+set ended 0
+expect {
+    eof { set ended 1 }
+    timeout { }
+}
+if {$ended} {
+    pass "^C ends cat"
+    set w [wait]
+    puts "INFO wait after ^C: $w"
+    check "wait names SIGINT" [expr {[lsearch -exact $w SIGINT] >= 0}] 1
+} else {
+    fail "^C ends cat" "cat is still running; noctty.log has what came back"
+    close
+    wait
+}
+
+# Information: the settings of a new pty in this state, as HP's stty
+# prints them.
+child [spawn /usr/bin/cat]
+set slave $spawn_out(slave,name)
+if {[catch {exec /usr/bin/stty -a < $slave} out]} {
+    puts "INFO stty -a of a new pty failed: $out"
+} else {
+    puts "INFO stty -a of a new pty, expect without a terminal:"
+    puts $out
+}
+close
+wait
+
+log_file
+close $pidfile
+puts "DONE fails=$fails"
+exit [expr {$fails != 0}]

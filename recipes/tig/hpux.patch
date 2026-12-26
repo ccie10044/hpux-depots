@@ -1,0 +1,127 @@
+*** src/view.c.orig
+--- src/view.c
+***************
+*** 709,718 ****
+  	if (!view_has_flags(view, VIEW_CUSTOM_STATUS) && view->line != NULL) {
+  		struct line *line = &view->line[view->pos.lineno];
+  		if (view_has_line(view, line) && line->lineno) {
+! 			wprintw(window, " - %s %u of %zu",
+  						   view->ops->type,
+  						   line->lineno,
+! 						   MAX(line->lineno,
+  						       view->pipe
+  						       ? update_increment *
+  							 (size_t) ((view->lines - view->custom_lines) / update_increment)
+--- 709,722 ----
+  	if (!view_has_flags(view, VIEW_CUSTOM_STATUS) && view->line != NULL) {
+  		struct line *line = &view->line[view->pos.lineno];
+  		if (view_has_line(view, line) && line->lineno) {
+! 			/* HP-UX 11.11 trap: wprintw() formats with the vsnprintf() of
+! 			 * the libc, called from inside libncursesw.a, where the C99
+! 			 * printf of the build (tools/hpuxc99.h) does not reach. That
+! 			 * vsnprintf() knows no "%zu" and would print "zu". */
+! 			wprintw(window, " - %s %u of %lu",
+  						   view->ops->type,
+  						   line->lineno,
+! 						   (unsigned long) MAX(line->lineno,
+  						       view->pipe
+  						       ? update_increment *
+  							 (size_t) ((view->lines - view->custom_lines) / update_increment)
+*** src/ui.c.orig
+--- src/ui.c
+***************
+*** 166,172 ****
+  
+  	wmove(finder->win, finder->height - 1, 0);
+  	wbkgdset(finder->win, get_line_attr(NULL, LINE_TITLE_FOCUS));
+! 	wprintw(finder->win, "[finder] file %lu of %zu", pos->lineno + 1, finder->lines);
+  	wclrtoeol(finder->win);
+  	wrefresh(finder->win);
+  }
+--- 166,175 ----
+  
+  	wmove(finder->win, finder->height - 1, 0);
+  	wbkgdset(finder->win, get_line_attr(NULL, LINE_TITLE_FOCUS));
+! 	/* HP-UX 11.11 trap: wprintw() formats with the vsnprintf() of the
+! 	 * libc, called from inside libncursesw.a, where the C99 printf of
+! 	 * the build (tools/hpuxc99.h) does not reach: no "%zu" there. */
+! 	wprintw(finder->win, "[finder] file %lu of %lu", pos->lineno + 1, (unsigned long) finder->lines);
+  	wclrtoeol(finder->win);
+  	wrefresh(finder->win);
+  }
+*** src/io.c.orig
+--- src/io.c
+***************
+*** 303,308 ****
+--- 303,330 ----
+  	return true;
+  }
+  
++ #ifdef __hpux
++ /* HP-UX 11.11 trap: the libc has no flock(), and <sys/file.h> may or may
++  * not have LOCK_EX and LOCK_UN. The lock on the whole trace file is taken
++  * with fcntl() here: F_SETLKW waits as flock() does, and a lock of fcntl()
++  * belongs to the process as this one must (it is taken before the fork). */
++ static int
++ hpux_flock(int fd, int type)
++ {
++ 	struct flock lock;
++ 
++ 	memset(&lock, 0, sizeof(lock));
++ 	lock.l_type = type;
++ 	lock.l_whence = SEEK_SET;
++ 	return fcntl(fd, F_SETLKW, &lock);
++ }
++ #undef LOCK_EX
++ #undef LOCK_UN
++ #define LOCK_EX F_WRLCK
++ #define LOCK_UN F_UNLCK
++ #define flock(fd, type) hpux_flock(fd, type)
++ #endif
++ 
+  static int
+  open_trace(int devnull, const char *argv[])
+  {
+*** src/tig.c.orig
+--- src/tig.c
+***************
+*** 831,836 ****
+--- 831,844 ----
+  
+  	if (setlocale(LC_ALL, "")) {
+  		codeset = nl_langinfo(CODESET);
++ #ifdef __hpux
++ 		/* HP-UX 11.11 trap: nl_langinfo(CODESET) of the UTF-8 locales
++ 		 * (en_US.utf8, ...) is "utf8". Left as it is, tig would open a
++ 		 * conversion from UTF-8 to "utf8//TRANSLIT" and pass every line
++ 		 * it draws through it. */
++ 		if (codeset && !strcmp(codeset, "utf8"))
++ 			codeset = ENCODING_UTF8;
++ #endif
+  	}
+  
+  	die_if_failed(handle_git_prefix(), "Failed to handle GIT_PREFIX");
+*** compat/setenv.c.orig
+--- compat/setenv.c
+***************
+*** 64,70 ****
+  #endif
+  
+  #define __environ	environ
+! #ifndef HAVE_DECL_ENVIRON
+  extern char **environ;
+  #endif
+  
+--- 64,75 ----
+  #endif
+  
+  #define __environ	environ
+! /* HP-UX 11.11 trap: configure's AC_CHECK_DECLS([environ]) always defines
+!  * HAVE_DECL_ENVIRON, as 0 where no header declares environ and as 1 where
+!  * one does, so "#ifndef" never declared it. <unistd.h> of 11.11 declares
+!  * it only for some of the feature macros; a second declaration of the same
+!  * type is harmless where it does. */
+! #if !defined(HAVE_DECL_ENVIRON) || !HAVE_DECL_ENVIRON || defined(__hpux)
+  extern char **environ;
+  #endif
+  

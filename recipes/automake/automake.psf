@@ -1,0 +1,23 @@
+product
+tag automake
+revision 1.20
+title automake
+description GNU Automake 1.20 for HP-UX 11.11: automake and aclocal (also as automake-1.20 and aclocal-1.20), their perl modules, the am fragments, the auxiliary scripts (compile, config.guess, config.sub, depcomp, install-sh, missing, test-driver and others) and the m4 macros. Perl scripts and data, nothing compiled. Needs the perl depot (/opt/perl/bin/perl), the autoconf depot (/opt/autoconf/bin/autoconf and autom4te) and the gm4 depot at run time; none of them is in this depot. Installs under /opt/automake.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/automake
+is_locatable false
+fileset
+tag RUN
+revision 1.20
+title automake runtime
+configure /build/src/automake.configure
+unconfigure /build/src/automake.unconfigure
+directory /build/pkg/automake-1.20/opt/automake = /opt/automake
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

@@ -1,0 +1,26 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/cscope
+link_one() {
+  src="$1"
+  dst="$2"
+  [ -e "$src" ] || return 0
+  dstdir=$(dirname "$dst")
+  [ -d "$dstdir" ] || mkdir -p "$dstdir"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    [ "$cur" = "$src" ] && return 0
+    echo "ERROR: collision at $dst -> $cur (wanted $src)" >&2
+    return 1
+  elif [ -e "$dst" ]; then
+    echo "ERROR: collision at $dst (exists and is not a symlink)" >&2
+    return 1
+  fi
+  ln -s "$src" "$dst"
+}
+# The plain name. HP's C bundles put their own, older cscope and cscope(1)
+# into /usr/ccs/bin and /usr/share/man; nothing there is touched, and on a
+# host that has both, the order of PATH and MANPATH decides.
+link_one "$PREFIX/bin/cscope" "/usr/local/bin/cscope"
+link_one "$PREFIX/share/man/man1/cscope.1" "/usr/local/man/man1/cscope.1"
+exit 0

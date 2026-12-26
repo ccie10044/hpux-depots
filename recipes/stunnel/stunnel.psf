@@ -1,0 +1,23 @@
+product
+tag stunnel
+revision 5.83
+title stunnel
+description stunnel 5.83 (TLS proxy) built on HP-UX 11.11 with GCC 9.5.0, with OpenSSL 3.5.10 linked in. POSIX threads, IPv4 only. Installs under /opt/stunnel; ships no configuration file and no certificate.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/stunnel
+is_locatable false
+fileset
+tag RUN
+revision 5.83
+title stunnel runtime
+configure /build/src/stunnel.configure
+unconfigure /build/src/stunnel.unconfigure
+directory /build/pkg/stunnel-5.83/opt/stunnel = /opt/stunnel
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

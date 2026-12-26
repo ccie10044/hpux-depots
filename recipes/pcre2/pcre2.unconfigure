@@ -1,0 +1,20 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/pcre2
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in
+      "$PREFIX"/*) rm -f "$dst" ;;
+    esac
+  fi
+}
+
+unlink_one "/usr/local/bin/pcre2grep"
+unlink_one "/usr/local/bin/pcre2test"
+unlink_one "/usr/local/bin/pcre2-config"
+unlink_one "/usr/local/man/man1/pcre2grep.1"
+unlink_one "/usr/local/man/man1/pcre2test.1"
+unlink_one "/usr/local/man/man1/pcre2-config.1"
+exit 0

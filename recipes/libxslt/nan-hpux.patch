@@ -1,0 +1,41 @@
+*** libexslt/math.c.orig
+--- libexslt/math.c
+***************
+*** 12,17 ****
+--- 12,27 ----
+  #include <math.h>
+  #include <stdlib.h>
+  
++ /*
++  * HP-UX 11.11: <math.h> has no NAN macro (and no INFINITY), and this file
++  * returns NAN in a dozen places. libxml2 computes 0.0 / zero for the same
++  * need. GCC folds the builtin into the quiet NaN of the target, whose
++  * bit pattern on PA-RISC is not the one of other machines.
++  */
++ #ifndef NAN
++ #define NAN (__builtin_nan(""))
++ #endif
++ 
+  #include "exslt.h"
+  
+  /**
+*** libexslt/date.c.orig
+--- libexslt/date.c
+***************
+*** 44,49 ****
+--- 44,58 ----
+  #include <errno.h>
+  #include <math.h>
+  
++ /*
++  * HP-UX 11.11: <math.h> has no NAN macro (and no INFINITY), and this file
++  * returns NAN where a date cannot be read. libxml2 computes 0.0 / zero for
++  * the same need. GCC folds the builtin into the quiet NaN of the target.
++  */
++ #ifndef NAN
++ #define NAN (__builtin_nan(""))
++ #endif
++ 
+  /* needed to get localtime_r on Solaris */
+  #ifdef __sun
+  #ifndef __EXTENSIONS__

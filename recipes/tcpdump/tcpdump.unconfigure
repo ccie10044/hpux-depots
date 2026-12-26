@@ -1,0 +1,20 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/tcpdump
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in
+      "$PREFIX"/*) rm -f "$dst" ;;
+    esac
+  fi
+}
+unlink_one "/usr/local/bin/tcpdump"
+unlink_one "/usr/local/man/man1/tcpdump.1"
+unlink_one "/usr/local/man/man3/pcap.3pcap"
+unlink_one "/usr/local/man/man4/pcap-savefile.4"
+unlink_one "/usr/local/man/man5/pcap-filter.5"
+unlink_one "/usr/local/man/man5/pcap-linktype.5"
+unlink_one "/usr/local/man/man5/pcap-tstamp.5"
+exit 0

@@ -1,0 +1,23 @@
+product
+tag tcpdump
+revision 4.99.7
+title tcpdump
+description tcpdump 4.99.7 with libpcap 1.11.1 (DLPI capture) linked in, built on HP-UX 11.11 with GCC 9.5.0; no OpenSSL, no setuid bit. libpcap.a and its headers are included. Installs under /opt/tcpdump.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/tcpdump
+is_locatable false
+fileset
+tag RUN
+revision 4.99.7
+title tcpdump runtime
+configure /build/src/tcpdump.configure
+unconfigure /build/src/tcpdump.unconfigure
+directory /build/pkg/tcpdump-4.99.7/opt/tcpdump = /opt/tcpdump
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

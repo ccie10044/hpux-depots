@@ -1,0 +1,27 @@
+*** Makefile.in.orig
+--- Makefile.in
+***************
+*** 386,391 ****
+--- 386,397 ----
+  ## expansion references the contents of LIBS, which contains linker
+  ## options we cannot use here (and which is what we are replacing in
+  ## the first place).
++ ## HP-UX depot: expect is linked with the static Tcl library. The objects
++ ## of libexpect are compiled with USE_TCL_STUBS, so they call Tcl through
++ ## tclStubsPtr and Tcl_InitStubs(), which only libtclstub holds, and Tcl's
++ ## socket code is compiled for X/Open sockets (libxnet). TCL_STATIC_LIBS
++ ## is given on the make command line: the stub library and Tcl's own
++ ## TCL_LIBS, after libtcl because HP's ld reads an archive once.
+  
+  expect:	exp_main_exp.o $(PKG_LIB_FILE)
+  	$(CC) \
+***************
+*** 394,399 ****
+--- 400,406 ----
+  		-o expect exp_main_exp.o \
+  		@EXP_BUILD_LIB_SPEC@ \
+  		@TCL_LIB_SPEC@ \
++ 		$(TCL_STATIC_LIBS) \
+  		@TCL_DL_LIBS@ @PKG_LIBS@ @MATH_LIBS@ \
+  		@TCL_CC_SEARCH_FLAGS@ \
+  		@EXP_CC_SEARCH_FLAGS@

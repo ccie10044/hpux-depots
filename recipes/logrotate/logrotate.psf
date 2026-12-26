@@ -1,0 +1,23 @@
+product
+tag logrotate
+revision 3.22.0
+title logrotate
+description logrotate 3.22.0: rotates, compresses and removes log files as a configuration file says, with popt 1.19 inside. No ACL and no SELinux support, no setuid bit. Installs under /opt/logrotate; creates nothing under /etc or /var and no cron entry (see share/doc/logrotate/README.hpux).
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/logrotate
+is_locatable false
+fileset
+tag RUN
+revision 3.22.0
+title logrotate runtime
+configure /build/src/logrotate.configure
+unconfigure /build/src/logrotate.unconfigure
+directory /build/pkg/logrotate-3.22.0/opt/logrotate = /opt/logrotate
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

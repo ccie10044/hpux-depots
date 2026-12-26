@@ -1,0 +1,23 @@
+product
+tag autoconf
+revision 2.73
+title autoconf
+description GNU Autoconf 2.73 for HP-UX 11.11: autoconf, autoheader, autom4te, autoreconf, autoscan, autoupdate and ifnames. Perl scripts and m4 macro files, nothing compiled. Needs the perl depot (/opt/perl/bin/perl) and the gm4 depot (/opt/gm4/bin/m4) at run time; neither is in this depot. No automake, no libtool. Installs under /opt/autoconf.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/autoconf
+is_locatable false
+fileset
+tag RUN
+revision 2.73
+title autoconf runtime
+configure /build/src/autoconf.configure
+unconfigure /build/src/autoconf.unconfigure
+directory /build/pkg/autoconf-2.73/opt/autoconf = /opt/autoconf
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

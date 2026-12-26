@@ -1,0 +1,23 @@
+product
+tag gnupg
+revision 1.4.23
+title GnuPG
+description GnuPG 1.4.23 (classic): gpg and gpgv, static, random bytes from prngd
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/gnupg
+is_locatable false
+fileset
+tag RUN
+revision 1.4.23
+title GnuPG runtime
+configure /build/src/gnupg.configure
+unconfigure /build/src/gnupg.unconfigure
+directory /build/pkg/gnupg-1.4.23/opt/gnupg = /opt/gnupg
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

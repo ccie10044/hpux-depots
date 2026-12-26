@@ -1,0 +1,23 @@
+product
+tag libxslt
+revision 1.1.45
+title libxslt
+description libxslt 1.1.45 built on HP-UX 11.11 with GCC 9.5.0. The XSLT 1.0 processor xsltproc, linked statically with libxml2 and GNU libiconv, and the static archives libxslt.a and libexslt.a with their headers and xslt-config. No shared library, no threads, no plugins, no Python, no crypto extension. Installs under /opt/libxslt and links xsltproc into /usr/local/bin.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/libxslt
+is_locatable false
+fileset
+tag RUN
+revision 1.1.45
+title libxslt and libexslt libraries, xsltproc and headers
+configure /build/src/libxslt.configure
+unconfigure /build/src/libxslt.unconfigure
+directory /build/pkg/libxslt-1.1.45/opt/libxslt = /opt/libxslt
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

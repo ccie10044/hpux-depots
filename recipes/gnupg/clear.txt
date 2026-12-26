@@ -1,0 +1,4 @@
+hpux-depots clear-signed test text
+- a line that begins with a dash
+From here on: a line that begins with From
+the last line

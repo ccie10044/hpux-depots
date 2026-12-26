@@ -1,0 +1,36 @@
+*** WWW/Library/Implementation/HTTLS.c.orig
+--- WWW/Library/Implementation/HTTLS.c
+***************
+*** 310,315 ****
+--- 310,316 ----
+  	char rand_file[256];
+  	time_t t;
+  	long l, seed;
++ 	int tries;
+  
+  #ifndef _WINDOWS
+  	pid_t pid;
+***************
+*** 339,346 ****
+  	RAND_bytes((unsigned char *) &seed, (int) sizeof(long));
+  
+  	lynx_srand((unsigned) seed);
+! 	while (RAND_status() == 0) {
+! 	    /* Repeatedly seed the PRNG using the system's random number generator until it has been seeded with enough data */
+  	    l = (long) lynx_rand();
+  	    RAND_seed((unsigned char *) &l, (int) sizeof(long));
+  	}
+--- 340,352 ----
+  	RAND_bytes((unsigned char *) &seed, (int) sizeof(long));
+  
+  	lynx_srand((unsigned) seed);
+! 	/* HP-UX 11.11 has no /dev/urandom: this OpenSSL takes its seed from
+! 	 * the entropy daemon (prngd). While the daemon has nothing to give,
+! 	 * RAND_status() stays 0 whatever RAND_seed() is handed, so a loop
+! 	 * that waits for it does not end, and every pass asks the daemon
+! 	 * again. Eight tries, then go on and leave it to SSL_connect() to
+! 	 * fail if there are still no random bytes. */
+! 	for (tries = 0; tries < 8 && RAND_status() == 0; tries++) {
+  	    l = (long) lynx_rand();
+  	    RAND_seed((unsigned char *) &l, (int) sizeof(long));
+  	}
