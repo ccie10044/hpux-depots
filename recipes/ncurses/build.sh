@@ -58,6 +58,12 @@ grep '^LDFLAGS = -Wl,+s$' progs/Makefile > /dev/null
 grep '^LDFLAGS_SHARED[ 	]*=[ 	]*\$(LDFLAGS) .*+b' progs/Makefile > /dev/null
 "$MAKE" -j1
 "$MAKE" install DESTDIR="$STAGE"
+
+# The manual pages, for HP's man: filtered in place, and each printed once
+# the way HP's man does it. curs_add_wch.3x lists seven characters beyond
+# ASCII by name (\[u2603], a snowman), which HP's nroff prints as the name.
+sh /sd/xfer/tools/man-stage.sh -x curs_add_wch.3x "$P"
+
 test -f "$STAGE/opt/ncurses/lib/libncursesw.sl" -o \
      -f "$STAGE/opt/ncurses/lib/libncursesw.sl.6" -o \
      -f "$STAGE/opt/ncurses/lib/libncursesw.so.6"

@@ -203,14 +203,14 @@ for f in pkgconf bomtool spdxtool pccritic; do
 done
 ln -s pkgconf "$P/bin/pkg-config"
 
-# The manuals, from mdoc to the man macros HP's nroff has.
+# The manuals, from mdoc to the man macros HP's nroff has. Then they are
+# filtered for that nroff, and each is printed once the way HP's man does it.
 for f in "$P"/share/man/man?/*; do
-  "$MANDOC" -Tman "$f" > "$f.raw"
-  perl /sd/xfer/tools/man-hpux.pl -s < "$f.raw" > "$f.man7"
+  "$MANDOC" -Tman "$f" > "$f.man7"
   grep '^\.TH ' "$f.man7" > /dev/null
-  rm -f "${f:?}.raw"
   mv "$f.man7" "$f"
 done
+sh /sd/xfer/tools/man-stage.sh "$P"
 
 # A failed check says which one, and what the program printed.
 eq() {

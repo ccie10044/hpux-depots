@@ -190,20 +190,17 @@ chmod 644 "$P/share/doc/mandoc/LICENSE" "$P/share/doc/mandoc/NEWS"
 
 # mandoc's own manuals are written with the mdoc macros. Each is turned into
 # the man(7) form with the program just built, so that HP's man shows them,
-# and tools/man-hpux.pl puts ASCII signs where HP's nroff would print nothing.
+# and tools/man-stage.sh puts ASCII signs where HP's nroff would print nothing
+# and prints each page once the way HP's man does it.
 # mandoc_char.7 is the list of the special characters themselves, also in
 # the \[name] form, which HP's nroff does not have: that page is for mman.
 for f in "$P"/share/man/man?/*; do
   [ -f "$f" ] || continue
-  strict=-s
-  [ "$(basename "$f")" != mandoc_char.7 ] || strict=
-  "$P/bin/mandoc" -Tman "$f" > "$f.raw"
-  perl /sd/xfer/tools/man-hpux.pl $strict < "$f.raw" > "$f.man7"
+  "$P/bin/mandoc" -Tman "$f" > "$f.man7"
   grep '^\.TH ' "$f.man7" > /dev/null
-  rm -f "${f:?}.raw"
   mv "$f.man7" "$f"
-  chmod 644 "$f"
 done
+sh /sd/xfer/tools/man-stage.sh -x mandoc_char.7 "$P"
 
 # A failed check says which one, and what the program printed.
 eq() {

@@ -1,0 +1,23 @@
+product
+tag nmap
+revision 7.993
+title nmap
+description Nmap 7.993, a port scanner with service detection and scripts, with ncat and nping, built with GCC 9.5.0 with OpenSSL 3.5.10 linked in
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/nmap
+is_locatable false
+fileset
+tag RUN
+revision 7.993
+title nmap runtime
+configure /build/src/nmap.configure
+unconfigure /build/src/nmap.unconfigure
+directory /build/pkg/nmap-7.993/opt/nmap = /opt/nmap
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

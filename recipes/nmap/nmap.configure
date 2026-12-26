@@ -1,0 +1,29 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/nmap
+link_one() {
+  src="$1"
+  dst="$2"
+  [ -e "$src" ] || return 0
+  dstdir=$(dirname "$dst")
+  [ -d "$dstdir" ] || mkdir -p "$dstdir"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    [ "$cur" = "$src" ] && return 0
+    echo "ERROR: collision at $dst -> $cur (wanted $src)" >&2
+    return 1
+  elif [ -e "$dst" ]; then
+    echo "ERROR: collision at $dst (exists and is not a symlink)" >&2
+    return 1
+  fi
+  ln -s "$src" "$dst"
+}
+# HP-UX 11.11 has no program of these names, and none of the three is
+# setuid: a raw scan is for root.
+link_one "$PREFIX/bin/nmap" "/usr/local/bin/nmap"
+link_one "$PREFIX/bin/ncat" "/usr/local/bin/ncat"
+link_one "$PREFIX/bin/nping" "/usr/local/bin/nping"
+link_one "$PREFIX/share/man/man1/nmap.1" "/usr/local/man/man1/nmap.1"
+link_one "$PREFIX/share/man/man1/ncat.1" "/usr/local/man/man1/ncat.1"
+link_one "$PREFIX/share/man/man1/nping.1" "/usr/local/man/man1/nping.1"
+exit 0

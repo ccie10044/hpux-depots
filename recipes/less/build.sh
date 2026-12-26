@@ -39,6 +39,10 @@ grep '^S\["CFLAGS"\]=.*-fno-tree-sra' config.status > /dev/null
 "$MAKE" -j1
 "$MAKE" install DESTDIR="$STAGE"
 
+# The manual pages, for HP's man: filtered in place, and each printed once
+# the way HP's man does it.
+sh /sd/xfer/tools/man-stage.sh "$P"
+
 # Smoke test from the staged tree. Off a terminal, less copies its input through.
 X="$P/bin/less"
 # The one line that reads the exit status of less: the two after it do not.

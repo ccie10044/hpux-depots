@@ -80,13 +80,47 @@
 # tilde for it ("cc\~dd" comes out as "cc~dd"); "\ " is the same space in
 # every nroff, and is written in its place.
 #
+# Colours and font families. \m[blue] and \M[red] set a colour in groff,
+# \F[T] a font family. HP's nroff knows neither and prints what follows the
+# backslash: "see m[blue]the bundle URI design documentm[]" in the pages of
+# git, which DocBook writes with a colour around every link. They are taken
+# out. (\FB and \FR in a heading of git are \fB and \fR that a stylesheet
+# put in capitals; groff takes them for a family and prints nothing either.)
+#
 # Text blocks. HP's tbl takes 62 text blocks (T{ ... T}) in one table and
 # stops at the 63rd with "Too many text block diversions" and "tbl quits"
 # (measured: 62 pass, 63 do not). The count starts again with every .TS. A
 # table with more is written as several tables, cut between two rows, each
 # with the option line of the first and its share of the format lines.
-# tigrc.5 of tig 2.6.1 has one of 66. With -s, a table that cannot be cut
-# (a .T& inside it, or one row with more than 62) is an error.
+# tigrc.5 of tig 2.6.1 has one of 66, git-status.1 of git 2.98.0 one of 69
+# in two parts with a .T& between them. With -s, a table that cannot be cut
+# (one row with more than 62) is an error.
+#
+# Column formats. HP's tbl takes 10 characters between the brackets of a
+# column width and quits at more, "column width too long", and what it had
+# not read yet, the rest of the page, is gone. DocBook writes the width of
+# the text of a numbered list as w(\n(.lu*75u/100u): git-reset.1 of git
+# 2.98.0 ended at the first of its lists. Such a width is put in a number
+# register in front of the table. The \h'-2n' at the end of the number's
+# cell, which moves nothing that nroff prints, is taken out, because nroff
+# answers each one with "Zero field width.". The column flag x of groff
+# (the widest column that fits) is "bad table specification character" and
+# ends the page the same way (xargs.1 of findutils 4.11.0); it is dropped.
+#
+# Long lines. neqn, which man runs on every page, takes 1199 bytes and
+# prints "eqn: input line too long" on the reader's terminal from 1200 on
+# (measured; the text itself passes). A line of filled text of more than
+# 1000 bytes is written as several, cut the way the next paragraph says.
+#
+# Long arguments. HP's nroff takes a macro argument of about 480 bytes (a
+# little more when part of it is font changes) and ends the page at a longer
+# one, "Macro argument too long": openssl-verify.1 of OpenSSL 3.5.10 has an
+# .IP with 25 options in one tag of 653 bytes. An .IP whose tag is longer
+# than 400 bytes is written as several, one under the other with no line
+# between them, each cut after a comma that follows a font change back to
+# roman. A long .IX line, the index entry pod2man writes for the same tag,
+# prints nothing and is left out. With -s, any other macro line with an argument of more than 470
+# bytes is an error.
 #
 # Long lines in a text block. tbl keeps the lines of a text block in a
 # macro, and HP's nroff takes a line of 300 bytes there and not one of 301:
@@ -110,6 +144,78 @@ my $left = 0;
 my $TBLMAX = 62;
 my $LINEMAX = 240;
 my $LINEHARD = 300;
+my $EQNMAX = 1000;
+my $WIDTHOVER = 11;
+my $TAGMAX = 400;
+my $ARGHARD = 470;
+
+# cut_line(<line without its newline>, <bytes>): the line as pieces of at most
+# that many bytes; the last one is longer if there is no place to cut.
+sub cut_line {
+	my ($rest, $max) = @_;
+	my @out;
+	while (length($rest) > $max) {
+		my $head = substr($rest, 0, $max + 1);
+		my $cut = -1;
+		# a space after a word, not after the end of a sentence or an
+		# escaped space, and not in front of what nroff would read as
+		# a request
+		$cut = pos($head) - 1 while $head =~ /(?<=[^\\.?!"')\]* ]) (?=[^ .'])/g;
+		last if $cut < 1;
+		push @out, substr($rest, 0, $cut);
+		$rest = substr($rest, $cut + 1);
+	}
+	return (@out, $rest);
+}
+
+# cut_tag(<line>): the line, or several for an .IP with a tag of more than
+# $TAGMAX bytes, or none for an .IX (pod2man's index entry) that is longer.
+sub cut_tag {
+	my ($l) = @_;
+	return () if length($l) > $TAGMAX && $l =~ /^\.IX /;
+	return $l unless $l =~ /^\.IP "([^"]{$TAGMAX,})"(.*)$/ && length($1) > $TAGMAX;
+	my ($rest, $tail) = ($1, $2);
+	my @tag;
+	while (length($rest) > $TAGMAX) {
+		my $cut = rindex(substr($rest, 0, $TAGMAX), '\\fR, ');
+		return $l if $cut < 1;
+		push @tag, substr($rest, 0, $cut + 4);
+		$rest = substr($rest, $cut + 5);
+	}
+	push @tag, $rest;
+	return (".IP \"$tag[0]\"$tail\n", ".PD 0\n",
+	    (map { ".IP \"$_\"$tail\n" } @tag[1 .. $#tag]), ".PD\n");
+}
+
+# fix_format(<lines .TS to .TE>): the lines to put in front of the table, and
+# the table with format lines that HP's tbl reads.
+sub fix_format {
+	my @t = @_;
+	my (@front, $tab, $infmt, $inb) = ();
+	($tab, $infmt, $inb) = ("\t", 1, 0);
+	for my $k (1 .. $#t - 1) {
+		if ($k == 1 && $t[$k] =~ /;\s*$/) {
+			$tab = $1 if $t[$k] =~ /\btab\s*\((.)\)/;
+		} elsif ($infmt) {
+			$t[$k] =~ s/(\([^)]*\))|[xX]/defined $1 ? $1 : ''/ge;
+			$t[$k] =~ s{([wW])\(([^)]{$WIDTHOVER,})\)}{
+				my $reg = 'z' . chr(ord('A') + @front);
+				push @front, ".nr $reg $2\n";
+				"$1(\\n(${reg}u)";
+			}ge;
+			$infmt = 0 if $t[$k] =~ /\.\s*$/;
+		} elsif ($inb) {
+			$inb = 0 if $t[$k] =~ /^T\}/;
+			$inb = 1 if $t[$k] =~ /^T\}.*T\{\s*$/;
+		} elsif ($t[$k] =~ /^\.T&/) {
+			$infmt = 1;
+		} else {
+			$t[$k] =~ s/\\h'-[\d.]+n'(?=\Q$tab\E|$)//g;
+			$inb = 1 if $t[$k] =~ /T\{\s*$/;
+		}
+	}
+	return (\@front, \@t);
+}
 
 # fold_blocks(<lines .TS to .TE>): the same lines, with a text line of a
 # text block that is longer than $LINEMAX bytes written as several.
@@ -120,25 +226,14 @@ sub fold_blocks {
 		if ($inb && $l =~ /^T\}/) {
 			$inb = 0;
 		} elsif ($inb && $l !~ /^[.']/ && length($l) > $LINEMAX + 1) {
-			my $rest = $l;
-			chomp $rest;
-			while (length($rest) > $LINEMAX) {
-				my $head = substr($rest, 0, $LINEMAX + 1);
-				my $cut = -1;
-				# a space after a word, not after the end of a
-				# sentence or an escaped space, and not in front
-				# of what nroff would read as a request
-				$cut = pos($head) - 1 while $head =~ /(?<=[^\\.?!"')\]* ]) (?=[^ .'])/g;
-				last if $cut < 1;
-				push @out, substr($rest, 0, $cut) . "\n";
-				$rest = substr($rest, $cut + 1);
-			}
-			if (length($rest) > $LINEHARD) {
+			chomp $l;
+			my @cut = cut_line($l, $LINEMAX);
+			if (length($cut[-1]) > $LINEHARD) {
 				$left++;
-				print STDERR "man-hpux.pl: a text block has a line of " . length($rest) .
+				print STDERR "man-hpux.pl: a text block has a line of " . length($cut[-1]) .
 				    " bytes that cannot be cut; HP's nroff takes $LINEHARD\n" if $strict;
 			}
-			push @out, "$rest\n";
+			push @out, map { "$_\n" } @cut;
 			next;
 		}
 		$inb = 1 if $l =~ /T\{\s*$/;
@@ -156,21 +251,25 @@ sub split_table {
 	my $k = 1;
 	my $opt;
 	$opt = $t[$k++] if $t[$k] =~ /;\s*$/;
-	my @fmt;
-	while ($k < $#t) {
-		my $f = $t[$k++];
-		my $last = ($f =~ s/\.\s*$//);
-		$f =~ s/\s*$//;
-		push @fmt, $f;
-		last if $last;
-	}
-	# rows: [number of text blocks, lines]
-	my @rows;
-	my ($cur, $inb) = (undef, 0);
+	# rows: [number of text blocks, lines, format line]
+	my (@fmt, @rows);
+	my ($cur, $inb, $infmt, $r) = (undef, 0, 1, 0);
 	my $bad = 0;
 	for my $l (@t[$k .. $#t - 1]) {
-		$bad = 1 if $l =~ /^\.T&/;
-		$cur = [0, []] unless $cur;
+		if ($infmt) {
+			my $f = $l;
+			$infmt = 0 if $f =~ s/\.\s*$//;
+			$f =~ s/\s*$//;
+			push @fmt, $f;
+			next;
+		}
+		if (!$inb && $l =~ /^\.T&/) {
+			# from here on the rows have other format lines
+			$bad = 1 if $cur;
+			($infmt, $r, @fmt) = (1, 0);
+			next;
+		}
+		$cur = [0, [], $fmt[$r < $#fmt ? $r : $#fmt]] unless $cur;
 		push @{$cur->[1]}, $l;
 		if ($inb) {
 			next unless $l =~ /^T\}/;
@@ -187,8 +286,9 @@ sub split_table {
 		}
 		push @rows, $cur;
 		$cur = undef;
+		$r++;
 	}
-	$bad = 1 if $cur || !@fmt || grep { $_->[0] > $TBLMAX } @rows;
+	$bad = 1 if $cur || $infmt || grep { $_->[0] > $TBLMAX } @rows;
 	if ($bad) {
 		$left++;
 		print STDERR "man-hpux.pl: a table has $blocks text blocks and cannot be cut; HP's tbl takes $TBLMAX\n" if $strict;
@@ -197,7 +297,7 @@ sub split_table {
 	my $parts = int(($blocks + $TBLMAX - 1) / $TBLMAX);
 	my $aim = int(($blocks + $parts - 1) / $parts);
 	my @out;
-	my ($n, $r, @f, @l) = (0, 0);
+	my ($n, @f, @l) = (0);
 	my $flush = sub {
 		return unless @l;
 		push @out, ".TS\n";
@@ -209,9 +309,8 @@ sub split_table {
 	for my $row (@rows) {
 		$flush->() if $n && ($n >= $aim || $n + $row->[0] > $TBLMAX);
 		$n += $row->[0];
-		push @f, $fmt[$r < $#fmt ? $r : $#fmt];
+		push @f, $row->[2];
 		push @l, @{$row->[1]};
-		$r++;
 	}
 	$flush->();
 	return @out;
@@ -219,6 +318,7 @@ sub split_table {
 
 my @in = <STDIN>;
 my @page;
+my $nofill = 0;
 for (my $i = 0; $i < @in; $i++) {
 	if ($in[$i] =~ /^\.de URL\s*$/) {
 		my $j = $i + 1;
@@ -260,12 +360,20 @@ for (my $i = 0; $i < @in; $i++) {
 		my $j = $i + 1;
 		$j++ while $j < @in && $in[$j] !~ /^\.TE\b/;
 		if ($j < @in) {
-			push @page, split_table(fold_blocks(@in[$i .. $j]));
+			my ($front, $t) = fix_format(@in[$i .. $j]);
+			push @page, @$front, split_table(fold_blocks(@$t));
 			$i = $j;
 			next;
 		}
 	}
-	push @page, $in[$i];
+	$nofill = 1 if $in[$i] =~ /^\.\s*(?:nf|EX)\b/;
+	$nofill = 0 if $in[$i] =~ /^\.\s*(?:fi|EE)\b/;
+	if (!$nofill && length($in[$i]) > $EQNMAX && $in[$i] !~ /^[.']/) {
+		chomp $in[$i];
+		push @page, map { "$_\n" } cut_line($in[$i], $EQNMAX);
+		next;
+	}
+	push @page, cut_tag($in[$i]);
 }
 
 my $lineno = 0;
@@ -276,6 +384,10 @@ for my $line (@page) {
 		next;
 	}
 	my $macro = ($line =~ /^[.']/);
+	if ($line =~ /^\.\s*(?:IP|TP|SH|SS|B|I|R|SM|SB|BI|BR|IB|IR|RB|RI)\b.*"[^"]{$ARGHARD,}"/) {
+		$left++;
+		print STDERR "man-hpux.pl: line $lineno: a macro argument of more than $ARGHARD bytes; HP's nroff ends the page there\n" if $strict;
+	}
 	if ($line =~ /^[.']\s*(de|am)\s+([^\s\\]{3,})/) {
 		$left++;
 		print STDERR "man-hpux.pl: line $lineno: .$1 $2: nroff would read the name as " .
@@ -288,6 +400,10 @@ for my $line (@page) {
 	while ($line =~ /\G(\\\((..)|\\\[[^\]\n]*\]|\\.|.|\n)/gs) {
 		my ($tok, $name) = ($1, $2);
 		next if $tok eq '\\:';
+		if ($tok =~ /^\\[mMF]$/) {
+			$line =~ /\G(?:\[[^\]\n]*\]|\(..|[^\s\\])/gc;
+			next;
+		}
 		if ($tok eq '\\~') {
 			$out .= '\\ ';
 			next;

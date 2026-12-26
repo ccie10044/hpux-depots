@@ -143,6 +143,7 @@ nrpe|`ver nrpe`|$H/NagiosEnterprises/nrpe/releases/latest|"tag_name": *"nrpe-[0-
 cscope|`ver cscope`|https://sourceforge.net/projects/cscope/files/cscope/|/cscope/v?[0-9.]+[a-z]?/|s,/cscope/v*,,;s,/,,|
 texinfo|`ver texinfo`|https://ftp.gnu.org/gnu/texinfo/|texinfo-[0-9]+\.[0-9]+(\.[0-9]+)?\.tar\.xz|s/texinfo-//;s/\.tar\.xz//|
 mutt|`ver mutt`|http://ftp.mutt.org/pub/mutt/|mutt-[0-9]+\.[0-9]+\.[0-9]+\.tar\.gz|s/mutt-//;s/\.tar\.gz//|
+nmap|`ver nmap`|https://nmap.org/dist/|nmap-[0-9]+\.[0-9]+\.tar\.bz2|s/nmap-//;s/\.tar\.bz2//|
 EOF
 }
 

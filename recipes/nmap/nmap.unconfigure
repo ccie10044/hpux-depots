@@ -1,0 +1,19 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/nmap
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in
+      "$PREFIX"/*) rm -f "$dst" ;;
+    esac
+  fi
+}
+unlink_one "/usr/local/bin/nmap"
+unlink_one "/usr/local/bin/ncat"
+unlink_one "/usr/local/bin/nping"
+unlink_one "/usr/local/man/man1/nmap.1"
+unlink_one "/usr/local/man/man1/ncat.1"
+unlink_one "/usr/local/man/man1/nping.1"
+exit 0

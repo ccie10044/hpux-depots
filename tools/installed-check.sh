@@ -1,15 +1,15 @@
 #!/usr/bin/sh
-# Use each depot that was swinstalled on 2026-12-24 and 2026-12-26 once from
-# its installed path: every program is started through its link in
-# /usr/local/bin, and each
-# check has one known answer. A version line alone proves little, so most
+# Use each depot that was swinstalled since 2026-12-24 once from its
+# installed path: every program is started through its link in
+# /usr/local/bin, and each check has one known answer. A version line alone proves little, so most
 # checks give the program something to do. readline has no program: its check
 # compiles and links one against /opt/readline with /opt/gcc95.
 #   sh installed-check.sh
 # Run as root on ama-hpux00. It reads and writes only a scratch directory of
 # its own under /build/tmp and removes nothing: the directory is left in place
 # and named in the last line but one. The only network traffic is to 127.0.0.1:
-# one echo request (fping) and connections to port 1, where nothing listens.
+# two echo requests (fping, mtr), connections to port 1, where nothing listens,
+# and one between two ncat.
 # Prints "ok" or "FAIL" for each check, then the counts. The exit status is 1
 # when a check failed.
 PATH=/usr/local/bin:/usr/bin:/usr/sbin:/sbin
@@ -303,6 +303,42 @@ expect {
 EOF
 out=$(expect mutt.exp 2>&1)
 chk mutt "message shown, ended" "$out"
+# ncat serves a file once on 127.0.0.1 and a second ncat reads it. The scans
+# are connect() scans: --unprivileged keeps nmap and nping from opening the
+# network card, which they do as root.
+ncat -n -l 127.0.0.1 40311 < b.txt > ncat.out 2>&1 &
+sleep 2
+out=$(ncat -n --recv-only 127.0.0.1 40311 < /dev/null 2>&1 | tr '\n' ' ')
+wait
+chk ncat "hello world" "$out"
+out=$(nmap --unprivileged -n -Pn -sT -p 1 127.0.0.1 2>&1 | grep '^1/tcp')
+chk nmap "1/tcp closed" "$out"
+out=$(nmap --unprivileged -n -Pn -sT -p 1 --script-help banner 2>&1 | grep -c '^https://nmap.org/nsedoc/scripts/banner.html')
+chk nmap-scripts "1" "$out"
+out=$(nping --unprivileged --tcp-connect -c 1 -p 1 127.0.0.1 2>&1 | grep '^TCP connection attempts')
+chk nping "attempts: 1" "$out"
+out=$(less --version | head -1)
+chk less-version "less 710" "$out"
+out=$(less b.txt | tr '\n' ' ')
+chk less "hello world" "$out"
+printf 'a one\0b two\0' > names0
+out=$(gxargs -0 -n 1 echo got < names0 | tr '\n' ' ')
+chk gxargs "got a one got b two" "$out"
+out=$(mtr -n -r -c 1 127.0.0.1 2>&1 | grep '127\.0\.0\.1')
+chk mtr "127.0.0.1" "$out"
+out=$(mtr --version)
+chk mtr-version "mtr 0.97" "$out"
+# The ncurses that zsh and tmux load, asked for two capabilities of a terminal
+# that has them.
+out=$(ncursesw6-config --version)
+chk ncurses "6.6" "$out"
+out=$(TERM=vt100 /opt/zsh/bin/zsh -f -c 'zmodload zsh/terminfo && echo cols $terminfo[cols] lines $terminfo[lines]' 2>&1)
+chk ncurses-zsh "cols 80 lines 24" "$out"
+out=$(/usr/local/bin/tmux -V)
+chk ncurses-tmux "tmux 3" "$out"
+# A page whose tail HP's man lost until 2026-12-26: its last heading.
+out=$(tbl -TX /opt/git/share/man/man1/git-reset.1 2>&1 | neqn 2>&1 | nroff -h -man 2>&1 | col -bx | grep -c '^ *GIT *$')
+chk git-page "1" "$out"
 echo "$n checks, $bad failed; scratch $V"
 echo VERIFY-DONE
 [ $bad = 0 ]

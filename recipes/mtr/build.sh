@@ -205,6 +205,11 @@ sed 's/^LIBS = /LIBS = hpux\/ifaddrs.o /' Makefile > Makefile.hpux
 mv Makefile.hpux Makefile
 "$MAKE" -j1
 "$MAKE" install DESTDIR="$STAGE"
+
+# The manual pages, for HP's man: filtered in place, and each printed once
+# the way HP's man does it.
+sh /sd/xfer/tools/man-stage.sh "$STAGE/opt/mtr"
+
 test -x "$STAGE/opt/mtr/sbin/mtr" -o -x "$STAGE/opt/mtr/bin/mtr"
 MTRBIN="$STAGE/opt/mtr/sbin/mtr"
 [ -x "$MTRBIN" ] || MTRBIN="$STAGE/opt/mtr/bin/mtr"

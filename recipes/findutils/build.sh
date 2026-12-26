@@ -59,6 +59,10 @@ fi
 "$MAKE" -j1
 "$MAKE" install DESTDIR="$STAGE"
 
+# The manual pages, for HP's man: filtered in place, and each printed once
+# the way HP's man does it.
+sh /sd/xfer/tools/man-stage.sh "$P"
+
 # A failed check says which one, and what the program printed.
 eq() {
   if [ "$1" != "$2" ]; then

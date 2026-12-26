@@ -550,6 +550,10 @@ sh /sd/xfer/tools/depot-mktemp.sh "$G" || true
 sh /sd/xfer/tools/depot-printf.sh "$P" "$G" || true
 rm -f "$G/bin"
 rmdir "$G"
+# The manual pages, for HP's man: filtered in place, and each printed once
+# the way HP's man does it. This comes after the smoke test, which takes
+# git.1 as the release has it for its object names.
+sh /sd/xfer/tools/man-stage.sh "$P"
 
 cp /sd/xfer/recipes/git.psf "$PSF"
 # Hybrid depot standard: SD configure/unconfigure symlink scripts beside the PSF.
