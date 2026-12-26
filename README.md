@@ -156,6 +156,8 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | `parallel-20261122` | `/opt/parallel/bin/parallel`, `sem`, `niceload`, `parsort`, `sql`, `parset`, `env_parallel` (GNU Parallel 20261122; needs `/opt/perl`, and `parsort` needs `/opt/bash`) |
 | `datamash-1.9` | `/opt/datamash/bin/datamash`, `decorate` (GNU datamash 1.9; uses GNU sort of the coreutils depot when it is there) |
 | `nmap-7.993` | `/opt/nmap/bin/nmap`, `ncat`, `nping` (Nmap 7.993 with OpenSSL 3.5.10 linked in; needs prngd; raw scans were never tried; the source archive is attached to the release) |
+| `screen-5.0.4` | `/opt/screen/bin/screen` (GNU Screen 5.0.4 without a setuid bit, so a session cannot be shared between accounts; reads the terminal descriptions of `/opt/ncurses`) |
+| `lftp-4.9.3` | `/opt/lftp/bin/lftp`, `lftpget` (lftp 4.9.3 with OpenSSL 3.5.10 linked in; HTTPS needs prngd and a file of certificate authorities) |
 | `python3-3.8.20` | `/opt/python3/bin/python3` (Python 3.8.20; needs `/opt/openssl`, `/opt/zlib`, and prngd) |
 | `tmux-3.8a` | `/opt/tmux/bin/tmux` (tmux 3.8a; libevent 2.1.13 linked in; needs `/opt/ncurses`; adds a `tmux-256color` entry to the HP-UX terminfo database) |
 | `bzip2-1.0.8` | `/opt/bzip2/bin/bzip2`, `bunzip2`, `bzcat` (bzip2 1.0.8; HP-UX 11.11 ships none) |
