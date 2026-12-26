@@ -404,6 +404,12 @@ out=$(/opt/curl/bin/curl -s -m 10 http://127.0.0.1:18099/index.html 2>&1)
 nginx -e $V/ng/error.log -c $V/ng/nginx.conf -s quit >> ng/out 2>&1
 wait $ngpid
 chk nginx "served by nginx, status 0" "$out, status $?"
+# groff formats a page with a table. HP's man goes on using HP's nroff and tbl.
+printf '.TH T 1\n.SH NAME\nt \\- a page\n.TS\nl l.\nred\tblue\n.TE\n' > g.1
+out=$(groff -man -t -Tascii -P-c g.1 2>&1 | col -bx | tr '\t\n' '  ' | tr -s ' ')
+chk groff "NAME t - a page red blue" "$out"
+out=$(type nroff tbl neqn soelim col | sed 's/.* //' | tr '\n' ' ')
+chk groff-names "/usr/bin/nroff /usr/bin/tbl /usr/bin/neqn /usr/bin/soelim /usr/bin/col" "$out"
 echo "$n checks, $bad failed; scratch $V"
 echo VERIFY-DONE
 [ $bad = 0 ]

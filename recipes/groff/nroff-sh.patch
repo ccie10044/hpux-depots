@@ -1,0 +1,64 @@
+*** src/roff/nroff/nroff.sh.orig	2026-11-07
+--- src/roff/nroff/nroff.sh	2026-12-26
+***************
+*** 187,203 ****
+  if [ -z "$T" ]
+  then
+    # The separate `exec` is to work around a ~2004 bug in Cygwin sh.exe.
+    case "`exec 2>/dev/null ; locale charmap`" in
+!     UTF-8)
+        Tloc=utf8 ;;
+!     ISO-8859-1 | ISO-8859-15)
+        Tloc=latin1 ;;
+      *)
+        # Some old shells don't support ${FOO:-bar} expansion syntax.  We
+        # should switch to it when it is safe to abandon support for them.
+        case "${LC_ALL-${LC_CTYPE-${LANG}}}" in
+!         *.UTF-8)
+            Tloc=utf8 ;;
+          iso_8859_1 | *.ISO-8859-1 | *.ISO8859-1 | \
+          iso_8859_15 | *.ISO-8859-15 | *.ISO8859-15)
+            Tloc=latin1 ;;
+--- 187,206 ----
+  if [ -z "$T" ]
+  then
+    # The separate `exec` is to work around a ~2004 bug in Cygwin sh.exe.
++   # HP-UX writes the names of its code sets without the dashes and in lower
++   # case (nl_langinfo(CODESET) says utf8, iso88591, iso885915 and roman8).
+    case "`exec 2>/dev/null ; locale charmap`" in
+!     UTF-8 | *utf8*)
+        Tloc=utf8 ;;
+!     ISO-8859-1 | ISO-8859-15 | *iso88591 | *iso88591[!0-9]* | *iso885915*)
+        Tloc=latin1 ;;
+      *)
+        # Some old shells don't support ${FOO:-bar} expansion syntax.  We
+        # should switch to it when it is safe to abandon support for them.
+        case "${LC_ALL-${LC_CTYPE-${LANG}}}" in
+!         *.UTF-8 | *.utf8)
+            Tloc=utf8 ;;
++         *.iso88591 | *.iso885915 | \
+          iso_8859_1 | *.ISO-8859-1 | *.ISO8859-1 | \
+          iso_8859_15 | *.ISO-8859-15 | *.ISO8859-15)
+            Tloc=latin1 ;;
+***************
+*** 250,256 ****
+  then
+    echo PATH="$GROFF_RUNTIME$PATH" $groff $T $opts "$@"
+  else
+!   PATH="$GROFF_RUNTIME$PATH" $groff $T $opts "$@"
+  fi
+  
+  # Local Variables:
+--- 253,264 ----
+  then
+    echo PATH="$GROFF_RUNTIME$PATH" $groff $T $opts "$@"
+  else
+!   # HP's sh looks a command up in the PATH it had before the assignment in
+!   # front of the command, so groff was "not found" on a host that has it in
+!   # /opt/groff/bin only.
+!   PATH="$GROFF_RUNTIME$PATH"
+!   export PATH
+!   $groff $T $opts "$@"
+  fi
+  
+  # Local Variables:

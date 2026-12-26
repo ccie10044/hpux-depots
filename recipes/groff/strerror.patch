@@ -1,0 +1,14 @@
+*** lib/string.in.h.orig	2026-11-07
+--- lib/string.in.h	2026-12-26
+***************
+*** 1652,1657 ****
+--- 1652,1660 ----
+     for invalid uses of the value returned from this function.  */
+  # if @REPLACE_STRERROR@
+  #  if !(defined __cplusplus && defined GNULIB_NAMESPACE)
++ /* HP-UX 11.11 declares strerror() in <errno.h> too, for C++. Read later, that
++    line would declare rpl_strerror() with another type.  */
++ #   include <errno.h>
+  #   undef strerror
+  #   define strerror rpl_strerror
+  #   define GNULIB_defined_strerror 1

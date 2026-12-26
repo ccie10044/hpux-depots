@@ -1,0 +1,21 @@
+*** src/preproc/eqn/neqn.sh.orig	2026-11-07
+--- src/preproc/eqn/neqn.sh	2026-12-26
+***************
+*** 53,59 ****
+    esac
+  done
+  
+! exec ${GROFF_COMMAND_PREFIX}eqn -T ascii "$@"
+  
+  # Local Variables:
+  # fill-column: 72
+--- 53,61 ----
+    esac
+  done
+  
+! # The programs are installed with the prefix "@g@" here. Without a default the
+! # name would be the plain "eqn", which this depot does not have.
+! exec ${GROFF_COMMAND_PREFIX-@g@}eqn -T ascii "$@"
+  
+  # Local Variables:
+  # fill-column: 72

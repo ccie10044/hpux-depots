@@ -1,0 +1,39 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/groff
+link_one() {
+  src="$1"
+  dst="$2"
+  [ -e "$src" ] || return 0
+  dstdir=$(dirname "$dst")
+  [ -d "$dstdir" ] || mkdir -p "$dstdir"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    [ "$cur" = "$src" ] && return 0
+    echo "ERROR: collision at $dst -> $cur (wanted $src)" >&2
+    return 1
+  elif [ -e "$dst" ]; then
+    echo "ERROR: collision at $dst (exists and is not a symlink)" >&2
+    return 1
+  fi
+  ln -s "$src" "$dst"
+}
+# The names HP-UX has a program for (nroff, tbl, neqn, soelim) and the ones
+# it has on other systems (troff, eqn, pic, refer) are linked with a g in
+# front of them, which is also their name in /opt/groff/bin. HP's man starts
+# tbl, neqn, nroff and col by those plain names, so none of them may ever be
+# a link here.
+for n in groff gtroff gnroff gtbl geqn gneqn gpic grefer gsoelim \
+    ggrn gchem gindxbib glookbib \
+    grog preconv grotty grops gropdf grodvi grolbp grolj4 pdfmom \
+    addftinfo afmtodit gdiffmk gperl gpinyin hpftodit lkbib mmroff \
+    pfbtops tfmtodit; do
+  link_one "$PREFIX/bin/$n" "/usr/local/bin/$n"
+done
+for s in 1 5 7; do
+  for f in "$PREFIX/share/man/man$s"/*; do
+    [ -f "$f" ] || continue
+    link_one "$f" "/usr/local/man/man$s/${f##*/}"
+  done
+done
+exit 0

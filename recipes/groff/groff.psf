@@ -1,0 +1,23 @@
+product
+tag groff
+revision 1.25.0
+title groff
+description GNU groff 1.25.0, the document formatter (man, mdoc, ms, mm, me and mom macros; terminal, PostScript, PDF and HTML output), built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/groff
+is_locatable false
+fileset
+tag RUN
+revision 1.25.0
+title groff runtime
+configure /build/src/groff.configure
+unconfigure /build/src/groff.unconfigure
+directory /build/pkg/groff-1.25.0/opt/groff = /opt/groff
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

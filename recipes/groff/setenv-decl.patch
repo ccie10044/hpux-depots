@@ -1,0 +1,17 @@
+*** src/include/lib.h.orig	2026-11-07
+--- src/include/lib.h	2026-12-26
+***************
+*** 98,103 ****
+--- 98,109 ----
+    int pclose (FILE *);
+  #endif /* NEED_DECLARATION_PCLOSE */
+  
++ #ifdef __hpux
++   /* HP-UX 11.11 has putenv() and no setenv(), in the headers and in the
++      libc. It is defined in libgroff/progname.c. */
++   int setenv(const char *, const char *, int);
++ #endif
++ 
+    size_t file_name_max(const char *fname);
+    size_t path_name_max(void);
+  

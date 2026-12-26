@@ -1,0 +1,45 @@
+*** src/libs/libgroff/progname.c.orig	2026-11-07
+--- src/libs/libgroff/progname.c	2026-12-26
+***************
+*** 16,18 ****
+--- 16,55 ----
+  internet at <http://www.gnu.org/licenses/gpl-2.0.txt>. */
+  
+  const char *program_name = 0;
++ 
++ #ifdef __hpux
++ /* HP-UX 11.11 has putenv() and no setenv(). groff, troff and grops call
++    setenv() to hand PATH, GROFF_FONT_PATH, GROFF_TMAC_PATH and their like
++    on. putenv() keeps the string it is given, so the string is allocated
++    here and never freed. It is in this file because every program that is
++    linked with libgroff has a use for program_name. */
++ #ifdef HAVE_CONFIG_H
++ # include <config.h>
++ #endif
++ #include <errno.h>
++ #include <stdlib.h>
++ #include <string.h>
++ 
++ int setenv(const char *name, const char *value, int overwrite)
++ {
++   char *s;
++ 
++   if (name == 0 || *name == '\0' || strchr(name, '=') != 0) {
++     errno = EINVAL;
++     return -1;
++   }
++   if (!overwrite && getenv(name) != 0)
++     return 0;
++   if (value == 0)
++     value = "";
++   s = (char *)malloc(strlen(name) + strlen(value) + 2);
++   if (s == 0) {
++     errno = ENOMEM;
++     return -1;
++   }
++   strcpy(s, name);
++   strcat(s, "=");
++   strcat(s, value);
++   return putenv(s) == 0 ? 0 : -1;
++ }
++ #endif /* __hpux */

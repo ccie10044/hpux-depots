@@ -1,0 +1,27 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/groff
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in
+      "$PREFIX"/*) rm -f "$dst" ;;
+    esac
+  fi
+}
+for n in groff gtroff gnroff gtbl geqn gneqn gpic grefer gsoelim \
+    ggrn gchem gindxbib glookbib \
+    grog preconv grotty grops gropdf grodvi grolbp grolj4 pdfmom \
+    addftinfo afmtodit gdiffmk gperl gpinyin hpftodit lkbib mmroff \
+    pfbtops tfmtodit; do
+  unlink_one "/usr/local/bin/$n"
+done
+# swremove runs this script before it removes the files, so the pages of
+# the depot are still there to give their names.
+for s in 1 5 7; do
+  for f in "$PREFIX/share/man/man$s"/*; do
+    unlink_one "/usr/local/man/man$s/${f##*/}"
+  done
+done
+exit 0

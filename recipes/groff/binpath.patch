@@ -1,0 +1,25 @@
+*** src/roff/groff/groff.cpp.orig	2026-11-07
+--- src/roff/groff/groff.cpp	2026-12-26
+***************
+*** 540,546 ****
+      if ((binpath != 0 /* nullptr */ && (*binpath != '\0')))
+        newpath += binpath;
+      else {
+!       newpath += relocatep(BINPATH);
+      }
+      if ((path != 0 /* nullptr */ && (*path != '\0'))) {
+        newpath += PATH_SEP_CHAR;
+--- 540,552 ----
+      if ((binpath != 0 /* nullptr */ && (*binpath != '\0')))
+        newpath += binpath;
+      else {
+!       // HP-UX depot: BINPATH is taken as it is when it exists.
+!       // relocatep() always makes the prefix from argv[0]. Started as
+!       // "groff" through a link in /usr/local/bin, that is
+!       // /usr/local/bin, where the links have the names gtroff and gtbl
+!       // but no grotty has to be; with a file called "groff" in the
+!       // current directory it is the directory above that one.
+!       newpath += relocate(BINPATH);
+      }
+      if ((path != 0 /* nullptr */ && (*path != '\0'))) {
+        newpath += PATH_SEP_CHAR;
