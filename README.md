@@ -158,6 +158,9 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | `nmap-7.993` | `/opt/nmap/bin/nmap`, `ncat`, `nping` (Nmap 7.993 with OpenSSL 3.5.10 linked in; needs prngd; raw scans were never tried; the source archive is attached to the release) |
 | `screen-5.0.4` | `/opt/screen/bin/screen` (GNU Screen 5.0.4 without a setuid bit, so a session cannot be shared between accounts; reads the terminal descriptions of `/opt/ncurses`) |
 | `lftp-4.9.3` | `/opt/lftp/bin/lftp`, `lftpget` (lftp 4.9.3 with OpenSSL 3.5.10 linked in; HTTPS needs prngd and a file of certificate authorities) |
+| `lz4-1.12.0` | `/opt/lz4/bin/lz4` with `liblz4.a` and the headers (lz4 1.12.0; replaces `lz4-1.11.1`, which upstream announces security advisories for) |
+| `msmtp-1.8.34` | `/opt/msmtp/bin/msmtp` (msmtp 1.8.34; OpenSSL 3.5.10 linked in, needs prngd for TLS; no configuration in effect, no link named sendmail) |
+| `monplugins-3.0.3` | 46 plugins in `/opt/monplugins/libexec` (Monitoring Plugins 3.0.3; for `nrpe-4.2.0` and the like; no links, nothing set-uid; needs prngd for `check_curl`, `check_snmp` and TLS) |
 | `python3-3.8.20` | `/opt/python3/bin/python3` (Python 3.8.20; needs `/opt/openssl`, `/opt/zlib`, and prngd) |
 | `tmux-3.8a` | `/opt/tmux/bin/tmux` (tmux 3.8a; libevent 2.1.13 linked in; needs `/opt/ncurses`; adds a `tmux-256color` entry to the HP-UX terminfo database) |
 | `bzip2-1.0.8` | `/opt/bzip2/bin/bzip2`, `bunzip2`, `bzcat` (bzip2 1.0.8; HP-UX 11.11 ships none) |
