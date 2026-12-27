@@ -268,6 +268,8 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | `links-2.30` | `/opt/links/bin/links` (Links 2.30, a web browser for the terminal with frames and tables) |
 | `bbe-0.2.2` | `/opt/bbe/bin/bbe` (bbe 0.2.2, sed for binary files) |
 | `nkf-2.1.5` | `/opt/nkf/bin/nkf` (nkf 2.1.5, converts Japanese text and finds out how it is coded) |
+| `fetchmail-6.6.10` | `/opt/fetchmail/bin/fetchmail` (fetchmail 6.6.10, gets mail from POP3 and IMAP servers) |
+| `dash-0.5.13.6` | `/opt/dash/bin/dash` (dash 0.5.13.6, a small and quick POSIX shell for scripts) |
 | `mawk-1.3.4-20260302` | `/opt/mawk/bin/mawk` (mawk 1.3.4, the quickest of the awks) |
 
 ## Run a build

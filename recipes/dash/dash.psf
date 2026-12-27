@@ -1,0 +1,23 @@
+product
+tag dash
+revision 0.5.13.6
+title dash
+description dash 0.5.13.6, a small and quick POSIX shell for scripts, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/dash
+is_locatable false
+fileset
+tag RUN
+revision 0.5.13.6
+title dash runtime
+configure /build/src/dash.configure
+unconfigure /build/src/dash.unconfigure
+directory /build/pkg/dash-0.5.13.6/opt/dash = /opt/dash
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

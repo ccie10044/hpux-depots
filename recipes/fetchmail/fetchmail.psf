@@ -1,0 +1,23 @@
+product
+tag fetchmail
+revision 6.6.10
+title fetchmail
+description fetchmail 6.6.10, gets mail from POP3 and IMAP servers, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/fetchmail
+is_locatable false
+fileset
+tag RUN
+revision 6.6.10
+title fetchmail runtime
+configure /build/src/fetchmail.configure
+unconfigure /build/src/fetchmail.unconfigure
+directory /build/pkg/fetchmail-6.6.10/opt/fetchmail = /opt/fetchmail
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

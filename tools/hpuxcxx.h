@@ -71,6 +71,27 @@ inline unsigned long stoul(const string &s, size_t *u = nullptr, int b = 10) { r
 inline long long stoll(const string &s, size_t *u = nullptr, int b = 10) { return hpuxcxx::number<long long>(&::strtoll, "stoll", s, u, b); }
 inline unsigned long long stoull(const string &s, size_t *u = nullptr, int b = 10) { return hpuxcxx::number<unsigned long long>(&::strtoull, "stoull", s, u, b); }
 inline double stod(const string &s, size_t *u = nullptr) { return hpuxcxx::number<double>(&::hpuxlibc_strtod, "stod", s, u); }
+#ifdef _GLIBCXX_USE_WCHAR_T
+}
+namespace hpuxcxx {
+/* The same for wide strings. A number has only ASCII characters, and any
+   other character ends it, so one byte stands for each wide character. */
+inline std::string narrow(const std::wstring &w)
+{
+	std::string s;
+	for (std::wstring::size_type i = 0; i < w.size(); i++)
+		s += w[i] > 0 && w[i] < 128 ? static_cast<char>(w[i]) : '?';
+	return s;
+}
+}
+namespace std {
+inline int stoi(const wstring &s, size_t *u = nullptr, int b = 10) { return stoi(hpuxcxx::narrow(s), u, b); }
+inline long stol(const wstring &s, size_t *u = nullptr, int b = 10) { return stol(hpuxcxx::narrow(s), u, b); }
+inline unsigned long stoul(const wstring &s, size_t *u = nullptr, int b = 10) { return stoul(hpuxcxx::narrow(s), u, b); }
+inline long long stoll(const wstring &s, size_t *u = nullptr, int b = 10) { return stoll(hpuxcxx::narrow(s), u, b); }
+inline unsigned long long stoull(const wstring &s, size_t *u = nullptr, int b = 10) { return stoull(hpuxcxx::narrow(s), u, b); }
+inline double stod(const wstring &s, size_t *u = nullptr) { return stod(hpuxcxx::narrow(s), u); }
+#endif
 }
 #endif
 

@@ -508,6 +508,8 @@ chk links "one two" "$(echo '<p>one <b>two</b>' > l.html; links -dump l.html 2>&
 chk bbe "hallo" "$(bbe -e 's/ello/allo/' a.txt 2>&1)"
 chk nkf "UTF-8" "$(printf '\343\201\202\n' | nkf -g 2>&1)"
 chk mawk "3 5" "$(mawk 'BEGIN { print length("abc"), index("hello", "o") }' 2>&1)"
+chk fetchmail "This is fetchmail release 6.6" "$(fetchmail -V -f /dev/null 2>&1 | sed -n 2p)"
+chk dash "4 bc" "$(dash -c 'a=abc; echo $((1 + 3)) ${a#a}' 2>&1)"
 echo "$n checks, $bad failed; scratch $V"
 echo VERIFY-DONE
 [ $bad = 0 ]

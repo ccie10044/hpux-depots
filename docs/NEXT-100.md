@@ -106,7 +106,7 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1088 | unbound | 1.26.3 | Validating, recursive, caching DNS resolver | listed |
 | 1089 | nsd | 4.15.4 | Name server daemon | listed |
 | 1090 | s-nail | 14.9.25 | Fork of Heirloom mailx | listed |
-| 1091 | fetchmail | 6.6.10 | Client for fetching mail from POP, IMAP, ETRN or ODMR-capable servers | listed |
+| 1091 | fetchmail | 6.6.10 | Client for fetching mail from POP, IMAP, ETRN or ODMR-capable servers | released |
 | 1092 | ddrescue | 1.30 | GNU data recovery tool | listed |
 | 1093 | mtools | 4.0.50 | Tools for manipulating MSDOS files | listed |
 | 1094 | stress | 1.0.7 | Tool to impose load on and stress test a computer system | released |
