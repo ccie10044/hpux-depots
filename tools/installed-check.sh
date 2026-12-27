@@ -449,6 +449,12 @@ chk monplugins "CRITICAL: text of the check 2" "$out $rc"
 $MP/check_disk -w 1 -c 1 -p /build > disk.txt 2>&1; rc=$?
 chk monplugins-disk "0 1" "$rc $(grep -c "'/build'=[0-9]*B" disk.txt)"
 chk monplugins-setuid 0 "$(find /opt/monplugins/libexec -type f \( -perm -4000 -o -perm -2000 \) -print | wc -l | tr -d ' ')"
+printf 'one\ntwo\n' > ds1.txt
+printf 'one\n2\n3\n' > ds2.txt
+diff -c ds1.txt ds2.txt > ds.patch
+chk diffstat " 1 file changed, 3 modifications(!)" "$(diffstat ds.patch 2>&1 | tail -n 1)"
+chk lzip "hello" "$(echo hello | lzip -9 2>&1 | lzip -dc 2>&1)"
+chk dialog "Version: 1.3-20260721" "$(dialog --version 2>&1)"
 echo "$n checks, $bad failed; scratch $V"
 echo VERIFY-DONE
 [ $bad = 0 ]

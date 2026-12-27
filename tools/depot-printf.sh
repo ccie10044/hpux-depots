@@ -33,6 +33,40 @@
 C99='%[-+ #0-9.*]*[jtz][diouxX]'
 WIDE='%[-+ #0-9.*]*lc'
 FAMILY='$NF ~ /^v?f?printf$/ || $NF ~ /^v?sn?printf$/ { print $NF }'
+# inside <program>: how many of its C99 formats a printf could be given. The
+# bytes of a symbol table or an unwind table can spell "%zx" by chance (vim
+# 9.2.1605 had three). A match does not count when it starts outside every
+# subspace of the file or in $UNWIND_*$ or $RECOVER_*$; code, constants and
+# data all count.
+inside() {
+	{
+		/usr/ccs/bin/odump -subspaces "$1" 2>/dev/null | sed 's/^/S /'
+		strings -a -n 3 -t x "$1" | grep -E "$C99" | sed 's/^/M /'
+	} | awk '
+	function hex(h,  i, v) {
+		v = 0
+		h = tolower(h)
+		for (i = 1; i <= length(h); i++)
+			v = v * 16 + index("0123456789abcdef", substr(h, i, 1)) - 1
+		return v
+	}
+	$1 == "S" && $NF ~ /^\$.*\$$/ && NF >= 13 {
+		k++
+		from[k] = hex($7)
+		to[k] = from[k] + hex($8)
+		skip[k] = $NF ~ /^\$(UNWIND|RECOVER)_/
+	}
+	$1 == "M" {
+		all++
+		o = hex($2)
+		for (i = 1; i <= k; i++)
+			if (o >= from[i] && o < to[i] && !skip[i]) {
+				n++
+				break
+			}
+	}
+	END { print k ? n + 0 : all + 0 }'
+}
 rc=0
 if [ "$1" = "-t" ]; then
 	[ -d "$2" ] || { echo "depot-printf.sh: no directory $2" >&2; exit 2; }
@@ -71,6 +105,8 @@ for prefix in "$@"; do
 			rc=1
 		fi
 		n=`strings -a -n 3 "$f" | grep -c -E "$C99"`
+		[ "$n" -gt 0 ] || continue
+		n=`inside "$f"`
 		[ "$n" -gt 0 ] || continue
 		if strings -a "$f" | grep '@(#)hpuxc99.c' > /dev/null; then
 			continue

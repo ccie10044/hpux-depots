@@ -1,0 +1,23 @@
+product
+tag dialog
+revision 1.3.20260721
+title dialog
+description dialog 1.3-20260721, menus, forms and message boxes for shell scripts, built with GCC 9.5.0; ncurses is linked in
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/dialog
+is_locatable false
+fileset
+tag RUN
+revision 1.3.20260721
+title dialog runtime
+configure /build/src/dialog.configure
+unconfigure /build/src/dialog.unconfigure
+directory /build/pkg/dialog-1.3.20260721/opt/dialog = /opt/dialog
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

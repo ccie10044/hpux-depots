@@ -1,0 +1,23 @@
+product
+tag lzip
+revision 1.26
+title lzip
+description lzip 1.26, a lossless compressor with a simple and checked file format, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/lzip
+is_locatable false
+fileset
+tag RUN
+revision 1.26
+title lzip runtime
+configure /build/src/lzip.configure
+unconfigure /build/src/lzip.unconfigure
+directory /build/pkg/lzip-1.26/opt/lzip = /opt/lzip
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end
