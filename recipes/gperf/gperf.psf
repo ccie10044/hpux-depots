@@ -1,0 +1,23 @@
+product
+tag gperf
+revision 3.3
+title gperf
+description GNU gperf 3.3, a generator of perfect hash functions for keyword lists, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/gperf
+is_locatable false
+fileset
+tag RUN
+revision 3.3
+title gperf runtime
+configure /build/src/gperf.configure
+unconfigure /build/src/gperf.unconfigure
+directory /build/pkg/gperf-3.3/opt/gperf = /opt/gperf
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

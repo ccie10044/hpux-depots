@@ -455,6 +455,17 @@ diff -c ds1.txt ds2.txt > ds.patch
 chk diffstat " 1 file changed, 3 modifications(!)" "$(diffstat ds.patch 2>&1 | tail -n 1)"
 chk lzip "hello" "$(echo hello | lzip -9 2>&1 | lzip -dc 2>&1)"
 chk dialog "Version: 1.3-20260721" "$(dialog --version 2>&1)"
+# picocom: no serial port is opened.
+chk picocom "picocom v3.1" "$(picocom --help 2>&1 | head -n 1)"
+printf '%s\n' %% switch router %% > words.gperf
+chk gperf 1 "$(gperf -L ANSI-C words.gperf 2>&1 | grep -c '^in_word_set ')"
+# cabextract: a cabinet with one stored file, written here byte by byte.
+perl -e 'print pack("H*", join("", @ARGV))' \
+  4d5343460000000050000000000000002c000000000000000301010001000000000000004200000001000000 \
+  060000000000000000009b5b00602000612e74787400000000000600060068656c6c6f0a > a.cab
+chk cabextract "hello" "$(cabextract -q -p a.cab 2>&1)"
+chk tcsh "8589934592 b a" "$(tcsh -f -c '@ n = 2147483648 * 4; set l = (a b); echo $n $l[2] $l[1]' 2>&1)"
+chk joe "Editor v4.8" "$(TERM=vt100 joe --version 2>&1 < /dev/null)"
 echo "$n checks, $bad failed; scratch $V"
 echo VERIFY-DONE
 [ $bad = 0 ]

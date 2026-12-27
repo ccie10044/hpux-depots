@@ -1,0 +1,90 @@
+*** joe/main.c.orig
+--- joe/main.c
+***************
+*** 754,761 ****
+  			cstart ((BW *)maint->curwin->object, NULL, NULL, NULL, NULL, 0, 1, NULL, SHELL_TYPE_RAW);
+  			/* Close stdin, so that if user kills the copying the program feeding stdin sees a SIGPIPE */
+  			/* It won't if there are any extra file descriptors open */
+! 			fclose(stdin);
+! 			stdin = fopen("/dev/tty", "rb");
+  		}
+  	}
+  
+--- 754,762 ----
+  			cstart ((BW *)maint->curwin->object, NULL, NULL, NULL, NULL, 0, 1, NULL, SHELL_TYPE_RAW);
+  			/* Close stdin, so that if user kills the copying the program feeding stdin sees a SIGPIPE */
+  			/* It won't if there are any extra file descriptors open */
+! 			/* stdin is an address here and no variable */
+! 			if (!freopen("/dev/tty", "rb", stdin))
+! 				_exit(1);
+  		}
+  	}
+  
+*** joe/tty.c.orig
+--- joe/tty.c
+***************
+*** 89,95 ****
+  #endif
+  #endif
+  
+! #ifdef __svr4__
+  #include <stropts.h>
+  #endif
+  
+--- 89,95 ----
+  #endif
+  #endif
+  
+! #if defined(__svr4__) || defined(__hpux)
+  #include <stropts.h>
+  #endif
+  
+***************
+*** 419,424 ****
+--- 419,430 ----
+  			tty_baud = speeds_out[x];
+  			break;
+  		}
++ #ifdef __hpux
++ 	/* A new pty says 300 baud, in tmux for one. Taken at its word it is
++ 	 * written to at 30 characters a second. */
++ 	if (tty_baud == 300)
++ 		tty_baud = 38400;
++ #endif
+  	if (Baud)
+  		tty_baud = Baud;
+  	upc = DIVIDEND / tty_baud;
+***************
+*** 933,939 ****
+   * string in static buffer or NULL if couldn't get a pair.
+   */
+  
+! #ifdef __svr4__
+  #define USEPTMX 1
+  #else
+  #ifdef __CYGWIN__
+--- 939,945 ----
+   * string in static buffer or NULL if couldn't get a pair.
+   */
+  
+! #if defined(__svr4__) || defined(__hpux)
+  #define USEPTMX 1
+  #else
+  #ifdef __CYGWIN__
+***************
+*** 1238,1244 ****
+  
+  #else
+  				/* This tells the fd that it's a tty (I think) */
+! #ifdef __svr4__
+  					joe_ioctl(1, I_PUSH, "ptem");
+  					joe_ioctl(1, I_PUSH, "ldterm");
+  #endif
+--- 1244,1250 ----
+  
+  #else
+  				/* This tells the fd that it's a tty (I think) */
+! #if defined(__svr4__) || defined(__hpux)
+  					joe_ioctl(1, I_PUSH, "ptem");
+  					joe_ioctl(1, I_PUSH, "ldterm");
+  #endif

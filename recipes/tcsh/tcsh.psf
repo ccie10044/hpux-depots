@@ -1,0 +1,23 @@
+product
+tag tcsh
+revision 6.24.16
+title tcsh
+description tcsh 6.24.16, the C shell with command line editing and completion, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/tcsh
+is_locatable false
+fileset
+tag RUN
+revision 6.24.16
+title tcsh runtime
+configure /build/src/tcsh.configure
+unconfigure /build/src/tcsh.unconfigure
+directory /build/pkg/tcsh-6.24.16/opt/tcsh = /opt/tcsh
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

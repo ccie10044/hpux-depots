@@ -1,0 +1,23 @@
+product
+tag joe
+revision 4.8
+title joe
+description JOE 4.8, a console editor with WordStar, Emacs and Pico keys, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/joe
+is_locatable false
+fileset
+tag RUN
+revision 4.8
+title joe runtime
+configure /build/src/joe.configure
+unconfigure /build/src/joe.unconfigure
+directory /build/pkg/joe-4.8/opt/joe = /opt/joe
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

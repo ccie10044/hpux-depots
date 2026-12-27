@@ -147,6 +147,11 @@ monplugins|`ver monplugins`|$H/monitoring-plugins/monitoring-plugins/releases/la
 diffstat|`ver diffstat`|https://invisible-island.net/archives/diffstat/|diffstat-[0-9]+\.[0-9]+\.tgz|s/diffstat-//;s/\.tgz//|
 lzip|`ver lzip`|https://download.savannah.gnu.org/releases/lzip/|lzip-[0-9]+\.[0-9]+\.tar\.gz|s/lzip-//;s/\.tar\.gz//|
 dialog|`ver dialog`|https://invisible-island.net/archives/dialog/|dialog-1\.[0-9]+-[0-9]+\.tgz|s/dialog-//;s/\.tgz//;s/-/./|
+picocom|`ver picocom`|$H/npat-efault/picocom/tags|"name": *"[0-9]+\.[0-9]+"|s/.*"name": *"//;s/"//|
+gperf|`ver gperf`|https://ftp.gnu.org/gnu/gperf/|gperf-[0-9]+\.[0-9]+(\.[0-9]+)?\.tar\.gz|s/gperf-//;s/\.tar\.gz//|
+cabextract|`ver cabextract`|https://www.cabextract.org.uk/|cabextract-[0-9]+\.[0-9]+\.tar\.gz|s/cabextract-//;s/\.tar\.gz//|
+tcsh|`ver tcsh`|https://astron.com/pub/tcsh/|tcsh-[0-9]+\.[0-9]+\.[0-9]+\.tar\.gz|s/tcsh-//;s/\.tar\.gz//|
+joe|`ver joe`|https://sourceforge.net/projects/joe-editor/rss?path=/JOE%20sources|joe-[0-9]+\.[0-9]+\.tar\.gz|s/joe-//;s/\.tar\.gz//|
 groff|`ver groff`|https://ftp.gnu.org/gnu/groff/|groff-[0-9]+\.[0-9]+(\.[0-9]+)?\.tar\.gz|s/groff-//;s/\.tar\.gz//|
 nmap|`ver nmap`|https://nmap.org/dist/|nmap-[0-9]+\.[0-9]+\.tar\.bz2|s/nmap-//;s/\.tar\.bz2//|
 nginx|`ver nginx`|https://nginx.org/en/download.html|nginx-1\.[0-9]*[02468]\.[0-9]+\.tar\.gz|s/nginx-//;s/\.tar\.gz//|

@@ -1,0 +1,16 @@
+#!/usr/bin/sh
+PREFIX=/opt/joe
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in "$PREFIX"/*) rm -f "$dst" ;; esac
+  fi
+}
+unlink_one "/usr/local/bin/joe"
+unlink_one "/usr/local/bin/jmacs"
+unlink_one "/usr/local/bin/jstar"
+unlink_one "/usr/local/bin/jpico"
+unlink_one "/usr/local/bin/rjoe"
+unlink_one "/usr/local/man/man1/joe.1"
+exit 0
