@@ -1,12 +1,12 @@
 #!/bin/sh
-# lz4 1.11.1 for HP-UX 11.11 PA-RISC, built with GCC 9.5.0: the lz4 program,
+# lz4 1.12.0 for HP-UX 11.11 PA-RISC, built with GCC 9.5.0: the lz4 program,
 # liblz4.a and the headers. HP-UX ships none. The twelve source files are
 # compiled here one by one; the upstream Makefiles are not used.
 # Run as root on ama-hpux00. Does not install into /opt; the depot does that.
 set -e
 trap 'echo BUILD_FAIL:$? > /var/tmp/lz4-build.status' EXIT
 
-VER=1.11.1
+VER=1.12.0
 SRC=/build/src/lz4-${VER}
 STAGE=/build/pkg/lz4-${VER}
 DEPOT=/build/depots/lz4-${VER}
@@ -42,14 +42,14 @@ cd "$SRC"
 CFLAGS="-O2"
 CPPFLAGS="-DNDEBUG -DXXH_NAMESPACE=LZ4_ -DLZ4_FORCE_MEMORY_ACCESS=0 -DXXH_FORCE_MEMORY_ACCESS=0"
 # The five 64-bit primes of XXH64 become volatile. With them constant, GCC 9.5
-# was stopped after 22 minutes of CPU on lib/xxhash.c with no assembly
+# was stopped after 22 minutes of CPU on lib/xxhash.c of 1.11.1 with no assembly
 # written: on this 32-bit target it takes about a minute to turn one 64-bit
 # multiplication by such a constant into shifts and additions, and XXH64 has
 # dozens after inlining (README, Compiler). The frame format uses XXH32; XXH64
 # is what "lz4 -b" checks its round trip with.
-/usr/bin/patch -p0 lib/xxhash.c < /sd/xfer/recipes/lz4-xxh64-primes.patch
-[ "$(grep -c '^static volatile U64 PRIME64_[1-5] = ' lib/xxhash.c)" = 5 ]
-[ ! -f lib/xxhash.c.rej ]
+/usr/bin/patch -p0 lib/xxhash.h < /sd/xfer/recipes/lz4-xxh64-primes.patch
+[ "$(grep -c '^static volatile xxh_u64 XXH_PRIME64_[1-5] = ' lib/xxhash.h)" = 5 ]
+[ ! -f lib/xxhash.h.rej ]
 sh /sd/xfer/tools/cc-unaligned.sh "$CC" $CFLAGS
 
 # The upstream Makefiles go through build/make/multiconf.make, which names its
@@ -117,7 +117,7 @@ first() {
 }
 X="$P/bin/lz4"
 "$X" --version
-eq "$("$X" --version | grep -c '^\*\*\* lz4 v1\.11\.1 32-bit single-thread, by Yann Collet \*\*\*$')" \
+eq "$("$X" --version | grep -c '^\*\*\* lz4 v1\.12\.0 32-bit single-thread, by Yann Collet \*\*\*$')" \
    "1" "version line"
 
 # The frame checksum, against a known answer. These 66 bytes do not compress,
@@ -155,10 +155,11 @@ for pre in a ab abc; do
   printf '%s' "$pre" > "$T/big.$pre"
   cat "$T/big" >> "$T/big.$pre"
 done
-# Default; blocks that refer back to the one before; 64 KB blocks, each with
-# its own checksum. The frame checksum is on in all three.
+# Default, which since 1.12.0 is 256 KB blocks that refer back to the one
+# before; 4 MB blocks on their own, the default until then; 64 KB blocks, each
+# with its own checksum. The frame checksum is on in all three.
 for f in "$T/big" "$T/big.a" "$T/big.ab" "$T/big.abc"; do
-  for opt in -1 -BD "-B4 -BX"; do
+  for opt in -1 "-B7 -BI" "-B4 -BX"; do
     "$X" -q $opt -c "$f" > "$T/c.lz4"
     "$X" -q -t "$T/c.lz4"
     "$X" -q -dc "$T/c.lz4" | cmp - "$f"
@@ -188,6 +189,17 @@ eq "$("$X" --list "$T/m3.lz4" | grep -c ' 3\.00M .* m3\.lz4')" "1" "lz4 --list"
 [ -f "$T/big.abc" ]
 "$P/bin/unlz4" -q -f "$T/big.abc.lz4" "$T/back"
 cmp "$T/back" "$T/big.abc"
+# 1.12.0 writes a file that nobody else can read until it is complete, then
+# copies mode and time; without futimens() the time goes by name. An output
+# that is a link is replaced, and the file it pointed to stays as it is.
+chmod 640 "$T/kat"
+touch -m -t 200102030405 "$T/kat"
+echo untouched > "$T/target"
+ln -s target "$T/link.lz4"
+"$X" -q -f "$T/kat" "$T/link.lz4"
+eq "$(ls -l "$T/link.lz4" | awk '{ print $1, $6, $7, $8 }')" "-rw-r----- Feb 3 2001" "mode and time of the output"
+eq "$(cat "$T/target")" "untouched" "the file behind a replaced link"
+"$X" -q -dc "$T/link.lz4" | cmp - "$T/kat"
 "$P/bin/lz4cat" "$T/big.abc.lz4" > "$T/s.out"
 cmp "$T/s.out" "$T/big.abc"
 "$P/bin/lz4c" -q -9 -c "$T/text" > "$T/s.lz4"
@@ -278,6 +290,7 @@ EOF
 "$CC" $CFLAGS -I"$P/include" -o "$T/odd" "$T/odd.c" "$P/lib/liblz4.a"
 eq "$("$T/odd" "$T/big" | cut -d' ' -f1-3)" "${VER} odd ok" "liblz4.a at odd addresses"
 
+rm -f "$T/link.lz4" "$T/target"
 rm -f "$T/kat" "$T/kat.lz4" "$T/sum" "$T/want" "$T/bad.lz4" "$T/out" "$T/text"
 rm -f "$T/big" "$T/big.a" "$T/big.ab" "$T/big.abc" "$T/big.abc.lz4" "$T/back"
 rm -f "$T/c.lz4" "$T/m3" "$T/m3.lz4" "$T/odd.c" "$T/odd" "$T/s.lz4" "$T/s.out"
