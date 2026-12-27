@@ -8,9 +8,10 @@
 # ...) and one in front of each that lacks a declaration: it includes the one
 # of the system and adds to it. A recipe builds a package in C with
 #   CPPFLAGS="-include $L/hpuxc99.h -I$L/include" LDFLAGS="-L$L" LIBS="-lhpuxlibc"
-# and one in C++ without the -include, because hpuxc99.h renames printf with
-# macros, which libstdc++ does not survive; tools/depot-printf.sh or the
-# OBJGATE of the recipes then says whether a format needs it.
+# and one in C++ with -include tools/hpuxcxx.h in front of the other, because
+# hpuxc99.h renames printf with macros, which the headers of libstdc++ do not
+# survive when they are read later. It goes into CXXFLAGS then, not CPPFLAGS.
+# A C++ package that prints no "%zu" needs neither; depot-printf.sh -o tells.
 # Nothing is included before the package's own config.h this way.
 set -e
 dir=$1

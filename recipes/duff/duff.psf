@@ -1,0 +1,23 @@
+product
+tag duff
+revision 0.5.2
+title duff
+description duff 0.5.2, lists files that are the same, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/duff
+is_locatable false
+fileset
+tag RUN
+revision 0.5.2
+title duff runtime
+configure /build/src/duff.configure
+unconfigure /build/src/duff.unconfigure
+directory /build/pkg/duff-0.5.2/opt/duff = /opt/duff
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

@@ -1,0 +1,23 @@
+product
+tag brotli
+revision 1.2.1
+title brotli
+description Brotli 1.2.1, the compression of the web (Content-Encoding: br), built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/brotli
+is_locatable false
+fileset
+tag RUN
+revision 1.2.1
+title brotli runtime
+configure /build/src/brotli.configure
+unconfigure /build/src/brotli.unconfigure
+directory /build/pkg/brotli-1.2.1/opt/brotli = /opt/brotli
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

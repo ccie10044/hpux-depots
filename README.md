@@ -257,6 +257,10 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | `cksfv-1.3.15` | `/opt/cksfv/bin/cksfv` (cksfv 1.3.15, makes and checks .sfv files (CRC-32)) |
 | `figlet-2.2.5` | `/opt/figlet/bin/figlet`, `chkfont`, `figlist`, `showfigfonts` (figlet 2.2.5, letters as big as a screen, made of letters) |
 | `dtach-0.9` | `/opt/dtach/bin/dtach` (dtach 0.9, a program that goes on when the terminal is gone) |
+| `brotli-1.2.1` | `/opt/brotli/bin/brotli` (Brotli 1.2.1, the compression of the web (Content-Encoding: br)) |
+| `duff-0.5.2` | `/opt/duff/bin/duff` (duff 0.5.2, lists files that are the same) |
+| `unrtf-0.21.14` | `/opt/unrtf/bin/unrtf` (UnRTF 0.21.14, turns RTF files into text, HTML or LaTeX) |
+| `help2man-1.49.3` | `/opt/help2man/bin/help2man` (help2man 1.49.3, makes a manual page from --help) |
 
 ## Run a build
 

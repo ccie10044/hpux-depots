@@ -19,6 +19,30 @@
 #include <math.h>
 #include <stdlib.h>
 
+/* hpuxc99.h only renames the functions. <cstdio> has been read under their old
+ * names here, so nothing else declares the new ones to C++. */
+#include <stdarg.h>
+extern "C" {
+int hpux_printf(const char *, ...) __attribute__((format(gnu_printf, 1, 2)));
+int hpux_fprintf(FILE *, const char *, ...) __attribute__((format(gnu_printf, 2, 3)));
+int hpux_sprintf(char *, const char *, ...) __attribute__((format(gnu_printf, 2, 3)));
+int hpux_snprintf(char *, size_t, const char *, ...) __attribute__((format(gnu_printf, 3, 4)));
+int hpux_vprintf(const char *, va_list);
+int hpux_vfprintf(FILE *, const char *, va_list);
+int hpux_vsprintf(char *, const char *, va_list);
+int hpux_vsnprintf(char *, size_t, const char *, va_list);
+}
+namespace std {
+using ::hpux_printf;
+using ::hpux_fprintf;
+using ::hpux_sprintf;
+using ::hpux_snprintf;
+using ::hpux_vprintf;
+using ::hpux_vfprintf;
+using ::hpux_vsprintf;
+using ::hpux_vsnprintf;
+}
+
 #if !_GLIBCXX_USE_C99_STDLIB
 namespace hpuxcxx {
 template<typename Ret, typename T, typename... Base>

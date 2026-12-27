@@ -1,0 +1,23 @@
+product
+tag unrtf
+revision 0.21.14
+title unrtf
+description UnRTF 0.21.14, turns RTF files into text, HTML or LaTeX, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/unrtf
+is_locatable false
+fileset
+tag RUN
+revision 0.21.14
+title unrtf runtime
+configure /build/src/unrtf.configure
+unconfigure /build/src/unrtf.unconfigure
+directory /build/pkg/unrtf-0.21.14/opt/unrtf = /opt/unrtf
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

@@ -1,0 +1,23 @@
+product
+tag help2man
+revision 1.49.3
+title help2man
+description help2man 1.49.3, makes a manual page from --help, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/help2man
+is_locatable false
+fileset
+tag RUN
+revision 1.49.3
+title help2man runtime
+configure /build/src/help2man.configure
+unconfigure /build/src/help2man.unconfigure
+directory /build/pkg/help2man-1.49.3/opt/help2man = /opt/help2man
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

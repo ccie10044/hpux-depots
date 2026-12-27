@@ -22,7 +22,7 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1004 | wdiff | 1.2.3 | Display word differences between text files | listed |
 | 1005 | detox | 3.0.1 | Utility to replace problematic characters in filenames | listed |
 | 1006 | fdupes | 2.5.2 | Identify or delete duplicate files | listed |
-| 1007 | duff | 0.5.2 | Quickly find duplicates in a set of files from the command-line | listed |
+| 1007 | duff | 0.5.2 | Quickly find duplicates in a set of files from the command-line | released |
 | 1008 | dtach | 0.9 | Emulates the detach feature of screen | released |
 | 1009 | abduco | 0.6 | Provides session management: i.e. separate programs from terminals | released |
 | 1010 | lrzsz | 0.13.1 | Tools for zmodem/xmodem/ymodem file transfer | listed |
@@ -33,7 +33,7 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1015 | rzip | 2.1 | File compression tool (like gzip or bzip2) | listed |
 | 1016 | lzo | 2.10 | Real-time data compression library | listed |
 | 1017 | lzop | 1.04 | File compressor | released |
-| 1018 | brotli | 1.2.1 | Generic-purpose lossless compression algorithm by Google | listed |
+| 1018 | brotli | 1.2.1 | Generic-purpose lossless compression algorithm by Google | released |
 | 1019 | zopfli | 1.0.3 | New zlib (gzip, deflate) compatible compressor | listed |
 | 1020 | libdeflate | 1.27 | Heavily optimized DEFLATE/zlib/gzip compression and decompression | released |
 | 1021 | bzip3 | 1.5.5 | Better and stronger spiritual successor to BZip2 | listed |
@@ -42,7 +42,7 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1024 | vttest | 20251205 | Test compatibility of VT100-compatible terminals | released |
 | 1025 | mawk | 1.3.4-20260302 | Interpreter for the AWK Programming Language | listed |
 | 1026 | nawk | 20261106 | Text processing scripting language | listed |
-| 1027 | unrtf | 0.21.14 | RTF to other formats converter | listed |
+| 1027 | unrtf | 0.21.14 | RTF to other formats converter | released |
 | 1028 | html2text | 2.5.0 | Advanced HTML-to-text converter | listed |
 | 1029 | cmark | 0.31.2 | Strongly specified, highly compatible implementation of Markdown | released |
 | 1030 | discount | 3.0.2.0 | C implementation of Markdown | listed |
@@ -58,7 +58,7 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1040 | bvi | 1.5.0 | Vi-like binary file (hex) editor | listed |
 | 1041 | vbindiff | 3.0_beta5 | Visual Binary Diff | listed |
 | 1042 | vile | 9.8zb | Vi Like Emacs Editor | listed |
-| 1043 | help2man | 1.49.3 | Automatically generate simple man pages | listed |
+| 1043 | help2man | 1.49.3 | Automatically generate simple man pages | released |
 | 1044 | moreutils | 0.70 | Collection of tools that nobody wrote when UNIX was young | listed |
 | 1045 | re2c | 4.6 | Generate C-based recognizers from regular expressions | listed |
 | 1046 | ragel | 6.11 | State machine compiler | listed |

@@ -482,6 +482,14 @@ chk abduco "abduco-0.6" "$(abduco -v 2>&1)"
 chk cksfv "363A3020" "$(cksfv a.txt 2>&1 | tail -n 1)"
 chk figlet "|_| |_|_|" "$(figlet hi 2>&1)"
 chk dtach "dtach - version 0.9" "$(dtach --version 2>&1 | head -n 1)"
+chk brotli "hello" "$(brotli -c a.txt 2>/dev/null | brotli -dc 2>&1)"
+mkdir -p twins
+cp a.txt twins/one
+cp a.txt twins/two
+chk duff "twins/two" "$(duff twins/* 2>&1 | sort | tail -n 1)"
+printf '{\\rtf1 {\\b bold} text}\n' > r.rtf
+chk unrtf "<b>bold</b> text" "$(unrtf --html r.rtf 2>&1 | grep bold)"
+chk help2man ".TH TREE" "$(help2man -N tree 2>&1 | grep '^.TH')"
 echo "$n checks, $bad failed; scratch $V"
 echo VERIFY-DONE
 [ $bad = 0 ]

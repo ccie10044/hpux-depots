@@ -19,7 +19,13 @@
 # formats that any printf knows; their objects are reported only if they hold
 # a C99 format. Test programs are looked at too: tar's genfile printed "jd".
 #
-# Both forms also report "%lc". In a multibyte locale the 11.11 libc writes
+#   depot-printf.sh -o /build/src/lzip-1.26
+# For a C++ package with libstdc++ linked in, compiled without hpuxc99.h: that
+# library has "%zu" in messages it writes with code of its own, so the program
+# always holds one. This form looks at the objects of the package instead and
+# reports each one that has a C99 format.
+#
+# All forms also report "%lc". In a multibyte locale the 11.11 libc writes
 # MB_CUR_MAX bytes for it: the character, and then what followed it in a
 # buffer (tree printed "d2" as "d0 20 " in en_US.utf8). hpuxc99.c hands the
 # format to libc as it is, so being linked with it does not help; the program
@@ -68,6 +74,20 @@ inside() {
 	END { print k ? n + 0 : all + 0 }'
 }
 rc=0
+if [ "$1" = "-o" ]; then
+	[ -d "$2" ] || { echo "depot-printf.sh: no directory $2" >&2; exit 2; }
+	seen=0
+	for o in `find "$2" -name '*.o' -print`; do
+		seen=1
+		n=`strings -a -n 3 "$o" | grep -c -E "$C99|$WIDE"`
+		if [ "$n" -gt 0 ]; then
+			echo "$o: $n C99 formats"
+			rc=1
+		fi
+	done
+	[ $seen = 1 ] || { echo "depot-printf.sh: no object under $2" >&2; exit 2; }
+	exit $rc
+fi
 if [ "$1" = "-t" ]; then
 	[ -d "$2" ] || { echo "depot-printf.sh: no directory $2" >&2; exit 2; }
 	seen=0
