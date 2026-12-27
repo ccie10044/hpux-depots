@@ -132,6 +132,7 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 - **`--with-lib<name>-prefix` that does nothing.** A `configure` made with an old gettext has the line `if test $gl_cv_elf; then`, which is true for the word `no` too. On a host without ELF it then turns down every library it looks at, says nothing, and the program is linked with the `iconv` of the libc. Later scripts have `if test $gl_cv_elf = yes; then`. Search the script for `gl_cv_elf`, and check after configure that the `Makefile` names the archive (`recipes/mutt/build.sh`).
 - **A terminal of size 0 by 0.** A serial console can report no rows and no columns, and so does the terminal `expect` gives a program. ncurses falls back on the size in the terminal description, but ncurses 6.6 does not for a program that has called `use_env(0)`, as Mutt does: it ends with `cannot initialize terminal type`. `stty rows 24 columns 80` sets the size; in an expect script, `set stty_init "rows 24 columns 80"` in front of `spawn`.
 - **`kill` of `sh` sends `SIGCONT` too.** The built-in `kill` of HP's `sh` sends `SIGCONT` behind every `SIGTERM`; perl's `kill` does not. A full-screen program that draws its screen in a `SIGCONT` handler can do so while it is on its way out, and leaves the terminal in raw mode. Mutt did; `recipes/mutt/hpux.patch` blocks `SIGCONT` in its exit handler.
+- **`patch` and unified diffs.** HP's `/usr/bin/patch` reads context diffs and not the unified diffs of git and `diff -u`: it answers "I can't seem to find a patch in there anywhere" and changes nothing. The patches of the recipes are context diffs for that reason. `recipes/indent/memory.patch` is three fixes of Debian, converted; GNU patch (`recipes/gpatch`) reads both.
 
 ## Published
 
@@ -161,6 +162,9 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | `lz4-1.12.0` | `/opt/lz4/bin/lz4` with `liblz4.a` and the headers (lz4 1.12.0; replaces `lz4-1.11.1`, which upstream announces security advisories for) |
 | `msmtp-1.8.34` | `/opt/msmtp/bin/msmtp` (msmtp 1.8.34; OpenSSL 3.5.10 linked in, needs prngd for TLS; no configuration in effect, no link named sendmail) |
 | `monplugins-3.0.3` | 46 plugins in `/opt/monplugins/libexec` (Monitoring Plugins 3.0.3; for `nrpe-4.2.0` and the like; no links, nothing set-uid; needs prngd for `check_curl`, `check_snmp` and TLS) |
+| `diffstat-1.69` | `/opt/diffstat/bin/diffstat` (diffstat 1.69; reads patches in gzip as they are, in bzip2, xz and zstd with those depots) |
+| `lzip-1.26` | `/opt/lzip/bin/lzip` (lzip 1.26; writes the same bytes as on Linux) |
+| `dialog-1.3.20260721` | `/opt/dialog/bin/dialog` (dialog 1.3-20260721; needs `ncurses-6.6` for the terminal descriptions) |
 | `python3-3.8.20` | `/opt/python3/bin/python3` (Python 3.8.20; needs `/opt/openssl`, `/opt/zlib`, and prngd) |
 | `tmux-3.8a` | `/opt/tmux/bin/tmux` (tmux 3.8a; libevent 2.1.13 linked in; needs `/opt/ncurses`; adds a `tmux-256color` entry to the HP-UX terminfo database) |
 | `bzip2-1.0.8` | `/opt/bzip2/bin/bzip2`, `bunzip2`, `bzcat` (bzip2 1.0.8; HP-UX 11.11 ships none) |
