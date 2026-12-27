@@ -20,6 +20,11 @@
 # and exits 1: on 2026-12-24 nano's trap stopped a tmux server that was not
 # running, and the failed build left no status file.  The form that is safe:
 #   trap 'rc=$?; echo BUILD_FAIL:$rc > status; rm -f file; command || true' EXIT
+# In a trap $? is the status of the last command, not the number given to
+# exit: after "echo text; exit 1" a trap that ends in "exit $rc" makes it 0.  On
+# 2026-12-27 the check of dash at a terminal failed that way and the build
+# passed.  The form that is safe, with ST=0 as the last line of the script:
+#   ST=1; trap 'command; exit $ST' EXIT
 
 [ $# -gt 0 ] || { echo "usage: $0 file..." >&2; exit 2; }
 awk '
@@ -89,6 +94,8 @@ FNR == 1 { SQ = DQ = 0; here = ""; pend = 0; open = 0 }
 	sub(/^[ \t]+/, "", t)
 	ind = length(line) - length(t)
 	iscomment = (incode && t ~ /^#/)
+	if (incode && !iscomment && t ~ /^trap \047.*rc=\$\?.*exit[ \t]+"?\$\{?rc.*\047[ \t]+(EXIT|0)[ \t]*$/)
+		report(FNR, "EXIT trap ends with the status of the last command, not that of exit")
 	if (incode && !iscomment && t ~ /^trap \047.*status.*\047[ \t]+(EXIT|0)[ \t]*$/) {
 		u = t
 		sub(/^trap \047/, "", u)

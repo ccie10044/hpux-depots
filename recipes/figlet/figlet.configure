@@ -1,0 +1,29 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/figlet
+link_one() {
+  src="$1"
+  dst="$2"
+  [ -e "$src" ] || return 0
+  dstdir=$(dirname "$dst")
+  [ -d "$dstdir" ] || mkdir -p "$dstdir"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    [ "$cur" = "$src" ] && return 0
+    echo "ERROR: collision at $dst -> $cur (wanted $src)" >&2
+    return 1
+  elif [ -e "$dst" ]; then
+    echo "ERROR: collision at $dst (exists and is not a symlink)" >&2
+    return 1
+  fi
+  ln -s "$src" "$dst"
+}
+link_one "$PREFIX/bin/figlet" "/usr/local/bin/figlet"
+link_one "$PREFIX/bin/chkfont" "/usr/local/bin/chkfont"
+link_one "$PREFIX/bin/figlist" "/usr/local/bin/figlist"
+link_one "$PREFIX/bin/showfigfonts" "/usr/local/bin/showfigfonts"
+link_one "$PREFIX/share/man/man6/figlet.6" "/usr/local/man/man6/figlet.6"
+link_one "$PREFIX/share/man/man6/chkfont.6" "/usr/local/man/man6/chkfont.6"
+link_one "$PREFIX/share/man/man6/figlist.6" "/usr/local/man/man6/figlist.6"
+link_one "$PREFIX/share/man/man6/showfigfonts.6" "/usr/local/man/man6/showfigfonts.6"
+exit 0

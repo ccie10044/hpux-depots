@@ -14,6 +14,16 @@
 # the libc function is right, and bash matches file names with code of its
 # own.
 #   depot-fnmatch.sh /build/pkg/ggrep-3.12/opt/ggrep
+# What a program imports. nm says "no symbols" of a stripped one and lists
+# nothing, which would read as "does not import it"; the list the loader uses
+# is still there.
+imports() {
+	if /usr/ccs/bin/nm -u "$1" 2>&1 | grep 'no symbols' > /dev/null; then
+		/usr/ccs/bin/odump -slimportlist "$1" 2>/dev/null | awk '$1 ~ /^[0-9]+$/ { print $NF }'
+	else
+		/usr/ccs/bin/nm -u "$1" 2>/dev/null | awk '{ print $1 }'
+	fi
+}
 rc=0
 for prefix in "$@"; do
 	[ -d "$prefix" ] || { echo "depot-fnmatch.sh: no directory $prefix" >&2; exit 2; }
@@ -21,13 +31,7 @@ for prefix in "$@"; do
 	for f in "$prefix"/bin/* "$prefix"/sbin/* "$prefix"/libexec/*; do
 		[ -f "$f" ] && [ -x "$f" ] && [ ! -h "$f" ] || continue
 		seen=1
-		# nm prints "no symbols" for a stripped program and lists nothing,
-		# which would read as "does not import it".
-		if /usr/ccs/bin/nm -u "$f" 2>&1 | grep 'no symbols' > /dev/null; then
-			echo "depot-fnmatch.sh: $f is stripped, nm cannot list its imports" >&2
-			exit 2
-		fi
-		n=`/usr/ccs/bin/nm -u "$f" 2>/dev/null | awk '$1 == "fnmatch"' | wc -l`
+		n=`imports "$f" | awk '$1 == "fnmatch"' | wc -l`
 		[ "$n" -gt 0 ] || continue
 		echo "LIBCFNMATCH:$f"
 		rc=1

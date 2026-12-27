@@ -1,0 +1,23 @@
+product
+tag cmark
+revision 0.31.2
+title cmark
+description cmark 0.31.2, the reference program for Markdown (CommonMark), built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/cmark
+is_locatable false
+fileset
+tag RUN
+revision 0.31.2
+title cmark runtime
+configure /build/src/cmark.configure
+unconfigure /build/src/cmark.unconfigure
+directory /build/pkg/cmark-0.31.2/opt/cmark = /opt/cmark
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

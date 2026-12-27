@@ -17,13 +17,23 @@
 # exit status is 1 when there is one, and 2 when a prefix has no program to
 # look at.
 #   depot-pread.sh /build/pkg/git-2.98.0/opt/git
+# What a program imports. nm says "no symbols" of a stripped one and lists
+# nothing, which would read as "does not import it"; the list the loader uses
+# is still there.
+imports() {
+	if /usr/ccs/bin/nm -u "$1" 2>&1 | grep 'no symbols' > /dev/null; then
+		/usr/ccs/bin/odump -slimportlist "$1" 2>/dev/null | awk '$1 ~ /^[0-9]+$/ { print $NF }'
+	else
+		/usr/ccs/bin/nm -u "$1" 2>/dev/null | awk '{ print $1 }'
+	fi
+}
 rc=0
 for prefix in "$@"; do
 	[ -d "$prefix" ] || { echo "depot-pread.sh: no directory $prefix" >&2; exit 2; }
 	seen=0
 	for f in `find "$prefix" -type f \( -perm -u+x -o -name '*.sl' -o -name '*.sl.*' \) -print`; do
 		# Scripts and data are passed over: nm lists nothing for them.
-		syms=`/usr/ccs/bin/nm -u "$f" 2>/dev/null | awk '{ print $1 }'`
+		syms=`imports "$f"`
 		[ -n "$syms" ] || continue
 		seen=1
 		p=`echo "$syms" | grep -c -E '^(pread|pwrite)$'`

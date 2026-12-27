@@ -1,0 +1,23 @@
+product
+tag libdeflate
+revision 1.27
+title libdeflate
+description libdeflate 1.27, a gzip twice as quick as gzip, for whole files, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/libdeflate
+is_locatable false
+fileset
+tag RUN
+revision 1.27
+title libdeflate runtime
+configure /build/src/libdeflate.configure
+unconfigure /build/src/libdeflate.unconfigure
+directory /build/pkg/libdeflate-1.27/opt/libdeflate = /opt/libdeflate
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

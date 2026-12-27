@@ -467,6 +467,21 @@ perl -e 'print pack("H*", join("", @ARGV))' \
 chk cabextract "hello" "$(cabextract -q -p a.cab 2>&1)"
 chk tcsh "8589934592 b a" "$(tcsh -f -c '@ n = 2147483648 * 4; set l = (a b); echo $n $l[2] $l[1]' 2>&1)"
 chk joe "Editor v4.8" "$(TERM=vt100 joe --version 2>&1 < /dev/null)"
+# The numbered packages of docs/NEXT-100.md, and byacc, jo, dash and units.
+out=$(pwgen -1 -s 20 3 2>&1)
+chk pwgen "3 20 20 20" "$(echo "$out" | sort -u | wc -l | tr -d ' ') $(echo "$out" | awk '{ printf "%d ", length($0) }')"
+chk lzop "hello" "$(lzop -c a.txt 2>/dev/null | lzop -dc 2>&1)"
+chk ged "hallo" "$(printf 's/e/a/\np\nq\nq\n' | ged -s a.txt 2>&1)"
+chk libdeflate "hello" "$(libdeflate-gzip -c a.txt 2>&1 | gzip -dc)"
+chk vttest "VT100 test program" "$(vttest -V 2>&1)"
+chk cmark "<h1>x</h1>" "$(printf '# x\n' | cmark 2>&1)"
+printf '%%%%\ns : %s ;\n' "'a'" > g.y
+chk byacc "y.tab.c" "$(byacc g.y 2>&1; ls y.tab.c)"
+chk jo '{"a":1,"b":[true,"x"]}' "$(jo a=1 b="$(jo -a true x)" 2>&1)"
+chk abduco "abduco-0.6" "$(abduco -v 2>&1)"
+chk cksfv "363A3020" "$(cksfv a.txt 2>&1 | tail -n 1)"
+chk figlet "|_| |_|_|" "$(figlet hi 2>&1)"
+chk dtach "dtach - version 0.9" "$(dtach --version 2>&1 | head -n 1)"
 echo "$n checks, $bad failed; scratch $V"
 echo VERIFY-DONE
 [ $bad = 0 ]

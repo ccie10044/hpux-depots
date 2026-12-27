@@ -1,0 +1,23 @@
+product
+tag jo
+revision 1.9
+title jo
+description jo 1.9, makes JSON from words on the command line, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/jo
+is_locatable false
+fileset
+tag RUN
+revision 1.9
+title jo runtime
+configure /build/src/jo.configure
+unconfigure /build/src/jo.unconfigure
+directory /build/pkg/jo-1.9/opt/jo = /opt/jo
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

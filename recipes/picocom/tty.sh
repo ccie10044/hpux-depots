@@ -5,7 +5,10 @@
 X=$1 TM=$2 PEER=$3 T=$4
 SOCK=picocom-check.$$
 LOCKS=/var/spool/locks
-trap 'rc=$?; "$TM" -L "$SOCK" kill-server > /dev/null 2>&1; exit $rc' EXIT
+# 0 only at the very end: in a trap HP's sh has the status of the last command
+# in $?, not the number given to exit.
+ST=1
+trap '"$TM" -L "$SOCK" kill-server > /dev/null 2>&1; exit $ST' EXIT
 trap 'exit 143' HUP INT TERM
 unset COLUMNS LINES
 fail() {
@@ -85,3 +88,4 @@ echo "ok: the bytes that went over the line"
 for f in one.sh name got out; do
   rm -f "${T:?}/$f"
 done
+ST=0

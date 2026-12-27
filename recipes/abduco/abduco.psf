@@ -1,0 +1,23 @@
+product
+tag abduco
+revision 0.6
+title abduco
+description abduco 0.6, sessions with a name that go on when the terminal is gone, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/abduco
+is_locatable false
+fileset
+tag RUN
+revision 0.6
+title abduco runtime
+configure /build/src/abduco.configure
+unconfigure /build/src/abduco.unconfigure
+directory /build/pkg/abduco-0.6/opt/abduco = /opt/abduco
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

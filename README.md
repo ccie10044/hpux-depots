@@ -245,6 +245,18 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | `cscope-15.9` | `/opt/cscope/bin/cscope` (cscope 15.9; reads its terminal database from `/opt/ncurses/share/terminfo`) |
 | `texinfo-7.3` | `/opt/texinfo/bin/info`, `install-info`, `texi2any`, `makeinfo`, `pod2texi`, `texindex` (GNU Texinfo 7.3; needs `/opt/perl`, and `/opt/ncurses/share/terminfo` for `info`; `texi2dvi` needs a TeX that is not in the depot) |
 | `mutt-2.5.0` | `/opt/mutt/bin/mutt`, `mutt_dotlock`, `mutt_pgpring`, `pgpewrap`, `smime_keys` (Mutt 2.5.0 with IMAP, POP and SMTP; OpenSSL 3.5.10 linked in; reads its terminal database from `/opt/ncurses/share/terminfo`; no CA certificates in the depot) |
+| `pwgen-2.08` | `/opt/pwgen/bin/pwgen` (pwgen 2.08, makes passwords that can be remembered, or random ones) |
+| `lzop-1.04` | `/opt/lzop/bin/lzop` (lzop 1.04, packs files a little and very fast) |
+| `ed-1.22.6` | `/opt/ed/bin/ged`, `gred` (GNU ed 1.22.6, the line editor) |
+| `libdeflate-1.27` | `/opt/libdeflate/bin/libdeflate-gzip`, `libdeflate-gunzip` (libdeflate 1.27, a gzip twice as quick as gzip, for whole files) |
+| `vttest-20251205` | `/opt/vttest/bin/vttest` (vttest 20251205, tests what a terminal program can do) |
+| `cmark-0.31.2` | `/opt/cmark/bin/cmark` (cmark 0.31.2, the reference program for Markdown (CommonMark)) |
+| `byacc-20260126` | `/opt/byacc/bin/byacc` (byacc 20260126, Berkeley Yacc, a parser generator) |
+| `jo-1.9` | `/opt/jo/bin/jo` (jo 1.9, makes JSON from words on the command line) |
+| `abduco-0.6` | `/opt/abduco/bin/abduco` (abduco 0.6, sessions with a name that go on when the terminal is gone) |
+| `cksfv-1.3.15` | `/opt/cksfv/bin/cksfv` (cksfv 1.3.15, makes and checks .sfv files (CRC-32)) |
+| `figlet-2.2.5` | `/opt/figlet/bin/figlet`, `chkfont`, `figlist`, `showfigfonts` (figlet 2.2.5, letters as big as a screen, made of letters) |
+| `dtach-0.9` | `/opt/dtach/bin/dtach` (dtach 0.9, a program that goes on when the terminal is gone) |
 
 ## Run a build
 

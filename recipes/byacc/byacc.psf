@@ -1,0 +1,23 @@
+product
+tag byacc
+revision 20260126
+title byacc
+description byacc 20260126, Berkeley Yacc, a parser generator, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/byacc
+is_locatable false
+fileset
+tag RUN
+revision 20260126
+title byacc runtime
+configure /build/src/byacc.configure
+unconfigure /build/src/byacc.unconfigure
+directory /build/pkg/byacc-20260126/opt/byacc = /opt/byacc
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

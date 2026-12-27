@@ -161,6 +161,27 @@ screen|`ver screen`|$G/screen/|screen-[0-9.]+\.tar\.gz|s/screen-//;s/\.tar\.gz//
 datamash|`ver datamash`|$G/datamash/|datamash-[0-9.]+\.tar\.gz|s/datamash-//;s/\.tar\.gz//|
 lftp|`ver lftp`|https://lftp.yar.ru/ftp/|lftp-[0-9.]+\.tar\.gz|s/lftp-//;s/\.tar\.gz//|
 EOF
+  # The numbered packages of docs/NEXT-100.md and the eight beside them: the
+  # version in Homebrew's formula, which is where their checksums come from.
+  # name:formula where the two differ.
+  for p in \
+    pwgen par figlet pigz wdiff detox fdupes duff dtach abduco lrzsz \
+    minicom cksfv rhash ncompress rzip lzo lzop brotli zopfli libdeflate \
+    bzip3 pbzip2 ed vttest mawk nawk:awk unrtf html2text cmark discount \
+    lowdown bbe nkf uchardet enca recode ispell aspell hunspell bvi \
+    vbindiff vile help2man moreutils re2c ragel nasm yasm bmake remake \
+    samurai cflow cdecl astyle uncrustify cppcheck splint global pmccabe \
+    rcs cvs quilt gettext peg tcl:tcl-tk quickjs duktape mujs jimtcl \
+    newlisp gforth yash ksh93 netcat ncftp axel dnstracer links tinyproxy \
+    lighttpd haproxy dropbear iperf2:iperf nuttcp siege memcached redis \
+    unbound nsd s-nail fetchmail ddrescue mtools stress gdbm calc remind \
+    calcurse vifm byacc jo dash:dash-shell units:gnu-units patchutils \
+    colordiff enscript hexedit
+  do
+    [ -f "$R/${p%%:*}/build.sh" ] || continue
+    printf '%s|%s|https://formulae.brew.sh/api/formula/%s.json|%s|%s|\n' "${p%%:*}" "`ver "${p%%:*}"`" "${p##*:}" \
+      '"versions": *\{"stable": *"[^"]+"' 's/.*"stable": *"//;s/"//'
+  done
 }
 
 status=0

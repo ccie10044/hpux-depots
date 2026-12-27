@@ -11,7 +11,10 @@
 X=$1 TM=$2 DEV=$3 T=$4 SPEED=${5:-115200}
 [ -c "$DEV" ] || { echo "$DEV is no character device" >&2; exit 2; }
 SOCK=picocom-modem.$$
-trap 'rc=$?; "$TM" -L "$SOCK" kill-server > /dev/null 2>&1; exit $rc' EXIT
+# 0 only at the very end: in a trap HP's sh has the status of the last command
+# in $?, not the number given to exit.
+ST=1
+trap '"$TM" -L "$SOCK" kill-server > /dev/null 2>&1; exit $ST' EXIT
 trap 'exit 143' HUP INT TERM
 unset COLUMNS LINES
 bad=0
@@ -89,4 +92,5 @@ key "ATZ" Enter
 sleep 2
 end
 echo "$bad failed"
-[ "$bad" = 0 ]
+[ "$bad" = 0 ] || exit 1
+ST=0

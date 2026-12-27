@@ -1,0 +1,23 @@
+product
+tag pwgen
+revision 2.08
+title pwgen
+description pwgen 2.08, makes passwords that can be remembered, or random ones, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/pwgen
+is_locatable false
+fileset
+tag RUN
+revision 2.08
+title pwgen runtime
+configure /build/src/pwgen.configure
+unconfigure /build/src/pwgen.unconfigure
+directory /build/pkg/pwgen-2.08/opt/pwgen = /opt/pwgen
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

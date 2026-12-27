@@ -4,7 +4,10 @@
 # Leaves the directory empty. HP-UX and Linux.
 X=$1 TM=$2 T=$3
 SOCK=tcsh-check.$$
-trap 'rc=$?; "$TM" -L "$SOCK" kill-server > /dev/null 2>&1; exit $rc' EXIT
+# 0 only at the very end: in a trap HP's sh has the status of the last command
+# in $?, not the number given to exit.
+ST=1
+trap '"$TM" -L "$SOCK" kill-server > /dev/null 2>&1; exit $ST' EXIT
 trap 'exit 143' HUP INT TERM
 unset COLUMNS LINES
 LC_ALL=en_US.utf8
@@ -67,3 +70,4 @@ key 'echo "status is $status"' Enter
 show "status is 1" "a command broken off (C-c)"
 "$TM" -L "$SOCK" kill-server
 rm -f "${T:?}/running-config.txt"
+ST=0

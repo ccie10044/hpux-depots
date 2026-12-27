@@ -1,0 +1,62 @@
+/* hpuxcxx.h - what the C++ library of /opt/gcc95 leaves out on HP-UX 11.11.
+ *
+ * libstdc++ has std::stoi() and its relatives only where the libc has all of
+ * C99's stdlib.h, and std::round() only with all of its math.h. The libc of
+ * 11.11 has neither. A C++ program that wants them is compiled with
+ * -include hpuxcxx.h and with the headers and the library of hpuxlibc.sh.
+ * It comes before -include hpuxc99.h: the macros of that one may only be seen
+ * when <cstdio> and <string> have been read.
+ */
+#ifndef HPUXCXX_H
+#define HPUXCXX_H
+#include <cerrno>
+#include <climits>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <stdexcept>
+#include <string>
+#include <math.h>
+#include <stdlib.h>
+
+#if !_GLIBCXX_USE_C99_STDLIB
+namespace hpuxcxx {
+template<typename Ret, typename T, typename... Base>
+Ret number(T (*f)(const char *, char **, Base...), const char *name, const std::string &s, std::size_t *used, Base... base)
+{
+	const int before = errno;
+	char *end;
+
+	errno = 0;
+	const T v = f(s.c_str(), &end, base...);
+	const int e = errno;
+	errno = before;
+	if (end == s.c_str())
+		throw std::invalid_argument(name);
+	if (e == ERANGE || static_cast<T>(static_cast<Ret>(v)) != v)
+		throw std::out_of_range(name);
+	if (used)
+		*used = end - s.c_str();
+	return static_cast<Ret>(v);
+}
+}
+namespace std {
+inline int stoi(const string &s, size_t *u = nullptr, int b = 10) { return hpuxcxx::number<int>(&::strtol, "stoi", s, u, b); }
+inline long stol(const string &s, size_t *u = nullptr, int b = 10) { return hpuxcxx::number<long>(&::strtol, "stol", s, u, b); }
+inline unsigned long stoul(const string &s, size_t *u = nullptr, int b = 10) { return hpuxcxx::number<unsigned long>(&::strtoul, "stoul", s, u, b); }
+inline long long stoll(const string &s, size_t *u = nullptr, int b = 10) { return hpuxcxx::number<long long>(&::strtoll, "stoll", s, u, b); }
+inline unsigned long long stoull(const string &s, size_t *u = nullptr, int b = 10) { return hpuxcxx::number<unsigned long long>(&::strtoull, "stoull", s, u, b); }
+inline double stod(const string &s, size_t *u = nullptr) { return hpuxcxx::number<double>(&::hpuxlibc_strtod, "stod", s, u); }
+}
+#endif
+
+#if !_GLIBCXX_USE_C99_MATH_TR1
+namespace std {
+using ::erf;
+using ::expm1;
+using ::log1p;
+using ::round;
+using ::tgamma;
+}
+#endif
+#endif

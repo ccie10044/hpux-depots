@@ -1,0 +1,18 @@
+#!/usr/bin/sh
+PREFIX=/opt/figlet
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in "$PREFIX"/*) rm -f "$dst" ;; esac
+  fi
+}
+unlink_one "/usr/local/bin/figlet"
+unlink_one "/usr/local/bin/chkfont"
+unlink_one "/usr/local/bin/figlist"
+unlink_one "/usr/local/bin/showfigfonts"
+unlink_one "/usr/local/man/man6/figlet.6"
+unlink_one "/usr/local/man/man6/chkfont.6"
+unlink_one "/usr/local/man/man6/figlist.6"
+unlink_one "/usr/local/man/man6/showfigfonts.6"
+exit 0

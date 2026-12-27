@@ -1,0 +1,23 @@
+product
+tag figlet
+revision 2.2.5
+title figlet
+description figlet 2.2.5, letters as big as a screen, made of letters, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/figlet
+is_locatable false
+fileset
+tag RUN
+revision 2.2.5
+title figlet runtime
+configure /build/src/figlet.configure
+unconfigure /build/src/figlet.unconfigure
+directory /build/pkg/figlet-2.2.5/opt/figlet = /opt/figlet
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

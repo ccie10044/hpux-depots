@@ -1,0 +1,23 @@
+product
+tag dtach
+revision 0.9
+title dtach
+description dtach 0.9, a program that goes on when the terminal is gone, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/dtach
+is_locatable false
+fileset
+tag RUN
+revision 0.9
+title dtach runtime
+configure /build/src/dtach.configure
+unconfigure /build/src/dtach.unconfigure
+directory /build/pkg/dtach-0.9/opt/dtach = /opt/dtach
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end
