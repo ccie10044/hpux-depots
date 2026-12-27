@@ -134,7 +134,7 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 - **`--with-lib<name>-prefix` that does nothing.** A `configure` made with an old gettext has the line `if test $gl_cv_elf; then`, which is true for the word `no` too. On a host without ELF it then turns down every library it looks at, says nothing, and the program is linked with the `iconv` of the libc. Later scripts have `if test $gl_cv_elf = yes; then`. Search the script for `gl_cv_elf`, and check after configure that the `Makefile` names the archive (`recipes/mutt/build.sh`).
 - **A terminal of size 0 by 0.** A serial console can report no rows and no columns, and so does the terminal `expect` gives a program. ncurses falls back on the size in the terminal description, but ncurses 6.6 does not for a program that has called `use_env(0)`, as Mutt does: it ends with `cannot initialize terminal type`. `stty rows 24 columns 80` sets the size; in an expect script, `set stty_init "rows 24 columns 80"` in front of `spawn`.
 - **`kill` of `sh` sends `SIGCONT` too.** The built-in `kill` of HP's `sh` sends `SIGCONT` behind every `SIGTERM`; perl's `kill` does not. A full-screen program that draws its screen in a `SIGCONT` handler can do so while it is on its way out, and leaves the terminal in raw mode. Mutt did; `recipes/mutt/hpux.patch` blocks `SIGCONT` in its exit handler.
-- **`patch` and unified diffs.** HP's `/usr/bin/patch` reads context diffs and not the unified diffs of git and `diff -u`: it answers "I can't seem to find a patch in there anywhere" and changes nothing. The patches of the recipes are context diffs for that reason. GNU patch (`recipes/gpatch`) reads both.
+- **`patch` and unified diffs.** HP's `/usr/bin/patch` reads context diffs and not the unified diffs of git and `diff -u`: it answers "I can't seem to find a patch in there anywhere" and changes nothing. The patches of the recipes are context diffs for that reason. `recipes/indent/memory.patch` is three fixes of Debian, converted; GNU patch (`recipes/gpatch`) reads both.
 - **300 baud.** A new pseudo-terminal on 11.11 says 300 baud, and in a pane of this repository's tmux `stty` says so too. A program that paces its output by the speed then crawls: joe wrote 30 characters a second. `recipes/joe/hpux.patch` takes 300 for "not set"; for another program, `stty 38400` in the pane before it starts does the same.
 
 ## Published
@@ -169,6 +169,7 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | `lzip-1.26` | `/opt/lzip/bin/lzip` (lzip 1.26; writes the same bytes as on Linux) |
 | `dialog-1.3.20260721` | `/opt/dialog/bin/dialog` (dialog 1.3-20260721; needs `ncurses-6.6` for the terminal descriptions) |
 | `picocom-3.1` | `/opt/picocom/bin/picocom` (picocom 3.1, a terminal program for serial lines) |
+| `indent-2.2.13` | `/opt/indent/bin/indent` (GNU indent 2.2.13 with three memory fixes, among them CVE-2023-40305) |
 | `gperf-3.3` | `/opt/gperf/bin/gperf` (GNU gperf 3.3) |
 | `cabextract-1.12` | `/opt/cabextract/bin/cabextract` (cabextract 1.12) |
 | `tcsh-6.24.16` | `/opt/tcsh/bin/tcsh` (tcsh 6.24.16; needs `ncurses-6.6` for the terminal descriptions) |

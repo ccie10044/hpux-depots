@@ -1,0 +1,23 @@
+product
+tag indent
+revision 2.2.13
+title indent
+description GNU indent 2.2.13, a formatter for C source, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/indent
+is_locatable false
+fileset
+tag RUN
+revision 2.2.13
+title indent runtime
+configure /build/src/indent.configure
+unconfigure /build/src/indent.unconfigure
+directory /build/pkg/indent-2.2.13/opt/indent = /opt/indent
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

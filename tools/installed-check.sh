@@ -457,6 +457,7 @@ chk lzip "hello" "$(echo hello | lzip -9 2>&1 | lzip -dc 2>&1)"
 chk dialog "Version: 1.3-20260721" "$(dialog --version 2>&1)"
 # picocom: no serial port is opened.
 chk picocom "picocom v3.1" "$(picocom --help 2>&1 | head -n 1)"
+chk indent "    return 0;" "$(echo 'int main(void){return 0;}' | indent -kr -st 2>&1 | grep return)"
 printf '%s\n' %% switch router %% > words.gperf
 chk gperf 1 "$(gperf -L ANSI-C words.gperf 2>&1 | grep -c '^in_word_set ')"
 # cabextract: a cabinet with one stored file, written here byte by byte.

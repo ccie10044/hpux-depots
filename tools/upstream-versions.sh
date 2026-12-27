@@ -148,6 +148,7 @@ diffstat|`ver diffstat`|https://invisible-island.net/archives/diffstat/|diffstat
 lzip|`ver lzip`|https://download.savannah.gnu.org/releases/lzip/|lzip-[0-9]+\.[0-9]+\.tar\.gz|s/lzip-//;s/\.tar\.gz//|
 dialog|`ver dialog`|https://invisible-island.net/archives/dialog/|dialog-1\.[0-9]+-[0-9]+\.tgz|s/dialog-//;s/\.tgz//;s/-/./|
 picocom|`ver picocom`|$H/npat-efault/picocom/tags|"name": *"[0-9]+\.[0-9]+"|s/.*"name": *"//;s/"//|
+indent|`ver indent`|https://ftp.gnu.org/gnu/indent/|indent-[0-9]+\.[0-9]+(\.[0-9]+)?\.tar\.gz|s/indent-//;s/\.tar\.gz//|
 gperf|`ver gperf`|https://ftp.gnu.org/gnu/gperf/|gperf-[0-9]+\.[0-9]+(\.[0-9]+)?\.tar\.gz|s/gperf-//;s/\.tar\.gz//|
 cabextract|`ver cabextract`|https://www.cabextract.org.uk/|cabextract-[0-9]+\.[0-9]+\.tar\.gz|s/cabextract-//;s/\.tar\.gz//|
 tcsh|`ver tcsh`|https://astron.com/pub/tcsh/|tcsh-[0-9]+\.[0-9]+\.[0-9]+\.tar\.gz|s/tcsh-//;s/\.tar\.gz//|

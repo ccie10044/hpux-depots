@@ -1,0 +1,58 @@
+Three memory fixes for GNU indent 2.2.13 by Petr Pisar (Red Hat), as Debian
+carries them in 2.2.13-9 and as they were sent to bug-indent:
+- a read past the buffer in search_brace() and lexi()
+- a write past the buffer in search_brace(), CVE-2023-40305
+  (both https://savannah.gnu.org/bugs/index.php?64503)
+- a read in front of the buffer in set_buf_break()
+  (https://lists.gnu.org/archive/html/bug-indent/2024-01/msg00001.html)
+As a context diff, because HP's patch reads no other kind.
+*** src/indent.c.orig
+--- src/indent.c
+***************
+*** 145,152 ****
+      parser_state_tos->search_brace = false;
+      bp_save = buf_ptr;
+      be_save = buf_end;
+-     buf_ptr = save_com.ptr;
+      need_chars (&save_com, 1);
+      buf_end = save_com.end;
+      save_com.end = save_com.ptr;        /* make save_com empty */
+  }
+--- 145,152 ----
+      parser_state_tos->search_brace = false;
+      bp_save = buf_ptr;
+      be_save = buf_end;
+      need_chars (&save_com, 1);
++     buf_ptr = save_com.ptr;
+      buf_end = save_com.end;
+      save_com.end = save_com.ptr;        /* make save_com empty */
+  }
+***************
+*** 228,233 ****
+--- 228,234 ----
+                   * a `dump_line' call, thus ensuring that the brace
+                   * will go into the right column. */
+  
++                 need_chars (&save_com, 2);
+                  *save_com.end++ = EOL;
+                  *save_com.end++ = '{';
+                  save_com.len += 2;
+*** src/output.c.orig
+--- src/output.c
+***************
+*** 290,296 ****
+      /* Did we just parse a bracket that will be put on the next line
+       * by this line break? */
+  
+!     if ((*token == '(') || (*token == '['))
+      {
+          --level;                        /* then don't take it into account */
+      }
+--- 290,296 ----
+      /* Did we just parse a bracket that will be put on the next line
+       * by this line break? */
+  
+!     if (level > 0 && ((*token == '(') || (*token == '[')))
+      {
+          --level;                        /* then don't take it into account */
+      }
