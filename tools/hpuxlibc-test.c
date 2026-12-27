@@ -11,6 +11,8 @@
 #include <getopt.h>
 #include <inttypes.h>
 #include <math.h>
+#include <sys/socket.h>
+#include <net/if.h>
 #include <paths.h>
 #include <pty.h>
 #include <signal.h>
@@ -20,6 +22,7 @@
 #include <string.h>
 #include <sys/cdefs.h>
 #include <sys/ioctl.h>
+#include <sys/mman.h>
 #include <sys/random.h>
 #include <sys/select.h>
 #include <sys/stat.h>
@@ -208,6 +211,132 @@ int main(int argc, char **argv)
 		OK(strtod("0x1fffffffffffff.8p0", NULL) == 9007199254740992.0);
 		OK(strtod("12.5e1z", &e) == 125.0 && *e == 'z');
 		OK(atof("+inf") > 1e308 && atof("1e3") == 1000.0);
+	}
+	{
+		char b[40];
+
+		uintmax_t u = 0;
+
+		OK(snprintf(b, sizeof(b), "%" PRIiMAX, (intmax_t) -5000000000LL) == 11 && strcmp(b, "-5000000000") == 0);
+		OK(snprintf(b, sizeof(b), "%" PRIdPTR " %" PRIXPTR, (intptr_t) -5, (uintptr_t) 0xabcdef12) == 11 && strcmp(b, "-5 ABCDEF12") == 0);
+		OK(sscanf("5000000000", "%" SCNuMAX, &u) == 1 && u == 5000000000ULL);
+		OK(snprintf(b, sizeof(b), "%" PRIXMAX, (uintmax_t) 0xfedcba9876543210ULL) == 16 && strcmp(b, "FEDCBA9876543210") == 0);
+	}
+	{
+		static const wchar_t w1[] = L"  -5000000000,", w2[] = L"0xfedcba9876543210z", w3[] = L" x";
+		wchar_t *e;
+		char b[20];
+		FILE *f;
+		int m, st = 0;
+		pid_t p;
+
+		OK(wcstoll(w1, &e, 10) == -5000000000LL && e == w1 + 13);
+		OK(wcstoull(w2, &e, 0) == 0xfedcba9876543210ULL && e == w2 + 18);
+		OK(wcstoull(w3, &e, 10) == 0 && e == w3);
+		errno = 0;
+		OK(wcstoll(L"99999999999999999999", NULL, 10) == LLONG_MAX && errno == ERANGE);
+		OK((f = fmemopen("ab\ncd", 5, "r")) != NULL);
+		OK(f != NULL && fgets(b, sizeof(b), f) != NULL && strcmp(b, "ab\n") == 0 &&
+		    fgets(b, sizeof(b), f) != NULL && strcmp(b, "cd") == 0 && fgets(b, sizeof(b), f) == NULL && feof(f));
+		if (f != NULL)
+			fclose(f);
+		errno = 0;
+		OK(fmemopen(b, sizeof(b), "w") == NULL && errno == EINVAL);
+		OK((m = posix_openpt(O_RDWR | O_NOCTTY)) >= 0 && ptsname(m) != NULL);
+		close(m);
+		fflush(stdout);
+		if ((p = fork()) == 0) {
+			printf("this must not come out");
+			_Exit(7);
+		}
+		OK(waitpid(p, &st, 0) == p && WIFEXITED(st) && WEXITSTATUS(st) == 7);
+	}
+	{
+		static const double t[][4] = {
+			{ 0x1.0000000000001p+0, 0x1.0000000000001p+0, 0x1.0000000000000p-53, 0x1.0000000000003p+0 },
+			{ 0x1.0000000400000p+0, 0x1.0000020000000p+0, -0x1.0000002000000p-53, 0x1.0000020400000p+0 },
+			{ 0x1.fffffffffffffp-1, 0x1.fffffffffffffp-1, 0x1.0000000000000p-106, 0x1.ffffffffffffep-1 },
+			{ 0x1.0000000000000p+0, 0x1.0000000000001p+0, 0x1.0000000000000p-53, 0x1.0000000000002p+0 },
+			{ 0x1.0000000000001p+0, 0x1.0000000000000p+0, 0x1.0000000000001p-53, 0x1.0000000000002p+0 },
+			{ 0x1.0000000000001p+0, 0x1.0000000000000p+0, 0x1.fffffffffffffp-54, 0x1.0000000000001p+0 },
+			{ 0x1.0000000000000p-540, 0x1.0000000000000p-540, 0x0.0000000000001p-1022, 0x0.0000000000001p-1022 },
+			{ 0x1.8000000000000p-539, 0x1.0000000000000p-535, -0x0.0000000000001p-1022, 0x0.0p+0 },
+			{ 0x1.e42d130773b76p+1023, 0x1.0000000000000p+1, -0x1.e42d130773b76p+1023, 0x1.e42d130773b76p+1023 },
+			{ 0x1.999999999999ap-4, 0x1.4000000000000p+3, -0x1.0000000000000p+0, 0x1.0000000000000p-54 },
+			{ 0x1.0000000000001p+0, 0x1.0000000000000p-53, 0x1.0000000000000p+0, 0x1.0000000000001p+0 },
+			{ 0x1.0000000000000p-60, 0x1.0000000000000p-60, 0x1.0000000000001p+0, 0x1.0000000000001p+0 },
+			{ -0x1.0000000000000p-60, 0x1.0000000000000p-60, 0x1.0000000000001p+0, 0x1.0000000000001p+0 },
+			{ -0x1.3b2edb26ef735p-3, -0x1.5d39057aa5670p-2, -0x1.470c85e78c1a4p-4, -0x1.c047edba9bb19p-6 },
+			{ 0x1.ad4d168b87174p+2, -0x1.8b6c3be0f8b0cp-1, 0x1.31d117b2ccabep-52, -0x1.4b8db95c6a7f6p+2 },
+			{ -0x1.8c396de938545p-2, -0x1.7000feba80858p+2, -0x1.5eb280fbbe3afp-1, 0x1.8a3ad7c3058e5p+0 },
+			{ 0x1.7ad18c673d612p+0, 0x1.644da6a445da2p-3, 0x1.f71f74cc60030p-2, 0x1.7f5f4e1da0c53p-1 },
+			{ 0x1.48138e01eca82p+0, -0x1.555b828d0a02ap-1, 0x1.60058761340e7p-3, -0x1.5d75f0926b9ddp-1 },
+			{ -0x1.2b2c9bf31fb04p+1, -0x1.2a928f67da34ap+1, 0x1.335aada7f5fa4p-50, 0x1.5ced34913c9c6p+2 },
+			{ -0x1.3054555c75010p+3, 0x1.6303496333b3ap-2, 0x1.4c2259c890b1dp+1, -0x1.679a0346803aap-1 },
+			{ -0x1.ce7652fc4041ep-3, -0x1.02e094c785eb0p-1, -0x1.fdb3831863647p-5, 0x1.a99e64c6f7518p-5 },
+			{ -0x1.94c88739f781cp-3, 0x1.3265c798841cep+2, -0x1.9789571a1e596p-2, -0x1.581ea5f35dfbfp+0 },
+			{ -0x1.20619ee13b4a7p+2, 0x1.70d08adaedba7p-4, 0x1.4aaac7d158b90p-3, -0x1.f443b86edce39p-3 },
+			{ 0x1.e5bf2983887f4p+1, 0x1.1e8848ec70984p+1, -0x1.5142c591a7bd0p+2, 0x1.9cd6c5777c5afp+1 },
+			{ -0x1.d142ad88d5130p+2, 0x1.2056951fa258bp-2, 0x1.111bab8e86ad3p+1, 0x1.62ef877848c63p-4 },
+			{ -0x1.59225194861e7p-1, 0x1.44f9f5f8eb906p+3, 0x1.6d4bd2709aab8p-2, -0x1.9f4bb017b8719p+2 },
+			{ -0x1.70b1ffa3b0adap+2, -0x1.5b5cedee61304p+0, -0x1.3f5a1b799c493p-2, 0x1.e0517a6f40a96p+2 },
+			{ -0x1.69436c13a23e4p+0, 0x1.929ede9833ce7p-4, 0x1.28b3814cfc310p-1, 0x1.c35bfe3d45f1dp-2 },
+			{ -0x1.aca39a1051fd1p+2, -0x1.46ebee68a380cp-2, -0x1.59d3508f6d07cp-52, 0x1.11b1afc7416c8p+1 },
+			{ -0x1.7aa946a4c84c8p+0, -0x1.643c6f1711adep+2, -0x1.4541f13fa1152p-2, 0x1.fa98ab2740154p+2 },
+			{ 0x1.eb156894ff82ep+2, -0x1.239c5d4fe8d28p-3, -0x1.9ad4ac8977a64p-3, -0x1.4b0d3a87c42fdp+0 },
+			{ 0x1.4ca674b6c7d46p+3, 0x1.d565bb3055f44p-4, -0x1.350fa9f5fe314p-2, 0x1.c7694fc04f445p-1 },
+			{ -0x1.355011a65175cp+0, -0x1.1ef6a7636a604p+2, 0x1.60bada8d7e6e2p+3, 0x1.070bcb80c6ec7p+4 },
+			{ -0x1.2fc2956ea8a36p+1, 0x1.d78b73b43f32cp-1, -0x1.f3a70bb0135b1p+1, -0x1.85b4a4100abfdp+2 },
+			{ -0x1.f2af6901022e1p+1, 0x1.f5de888d101d1p+0, -0x1.0ba613f7edba8p-4, -0x1.ecfffb9de0ad6p+2 },
+			{ 0x1.412cf7d095100p+2, 0x1.2802b10c5d64cp+1, 0x1.1eb13c624985ep+1, 0x1.bb0bae1b48fbbp+3 },
+			{ -0x1.21300f690d68fp+2, -0x1.5041c34f4444ap-2, -0x1.988dc9ca15875p-3, 0x1.48c7a4d5af455p+0 },
+			{ 0x1.d3e520fd4565bp-3, -0x1.4905e7cb21e09p+2, -0x1.00aa8c71af48dp+0, -0x1.16ac56da61c51p+1 },
+			{ 0x1.fbb49ba1e8e6fp-3, -0x1.23c3081166c20p-1, -0x1.481f3ae22dde4p+1, -0x1.5a34439e0bdc1p+1 },
+			{ -0x1.52fa0f9bfe328p+1, -0x1.066dd25514b38p-3, -0x1.5ffb645f36356p-2, -0x1.1f835ac859063p-8 }
+		};
+		size_t k, wrong = 0;
+
+		for (k = 0; k < sizeof(t) / sizeof(t[0]); k++)
+			if (fma(t[k][0], t[k][1], t[k][2]) != t[k][3])
+				wrong++;
+		OK(wrong == 0);
+		{
+			static const double c[3] = { NAN, INFINITY, -INFINITY };
+
+			OK(isnan(c[0]) && isinf(c[1]) && c[1] > 0 && isinf(c[2]) && c[2] < 0);
+		}
+		OK(isinf(fma(1e308, 1e308, -1e308)) && isnan(fma(HUGE_VAL, 0.0, 1.0)) && fma(0.0, 5.0, -2.0) == -2.0);
+	}
+	{
+		double l[4];
+		char b[IF_NAMESIZE];
+		const char *p;
+		wchar_t w[8], *e;
+		mbstate_t st;
+
+		l[0] = l[1] = l[2] = -1;
+		l[3] = 77;
+		OK(getloadavg(l, 4) == 3 && l[0] >= 0 && l[0] < 1000 && l[1] >= 0 && l[2] >= 0 && l[2] < 1000 && l[3] == 77);
+		{
+			char *m = mmap(NULL, 4096, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
+
+			OK(m != (char *) MAP_FAILED && m[0] == 0 && (m[4095] = 1) == 1 && munmap(m, 4096) == 0);
+		}
+		OK(if_nametoindex("lan0") == 0 && errno == ENXIO && if_indextoname(1, b) == NULL);
+		OK(wcstoimax(L"-7x", &e, 10) == -7 && *e == L'x' && wcstoumax(L"777", NULL, 8) == 0777);
+		memset(&st, 0, sizeof(st));
+		p = "abcdef";
+		OK(mbsnrtowcs(NULL, &p, 4, 0, &st) == 4 && *p == 'a');
+		OK(mbsnrtowcs(w, &p, 4, 8, &st) == 4 && *p == 'e' && w[0] == L'a' && w[3] == L'd');
+		OK(mbsnrtowcs(w, &p, 9, 8, &st) == 2 && p == NULL && w[1] == L'f' && w[2] == 0);
+	}
+	{
+		char b[1100], *r = realpath("/usr/../usr/include/.", NULL);
+
+		OK(r != NULL && strcmp(r, "/usr/include") == 0);
+		OK(realpath("/usr/include/..", b) == b && strcmp(b, "/usr") == 0);
+		errno = 0;
+		OK(realpath("/usr/no-such-dir/x", NULL) == NULL && errno == ENOENT);
 	}
 	OK((m = aligned_alloc(128, 256)) != NULL && (unsigned long) m % 128 == 0);
 

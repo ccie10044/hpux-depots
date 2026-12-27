@@ -9,7 +9,8 @@
 # its own under /build/tmp and removes nothing: the directory is left in place
 # and named in the last line but one. The only network traffic is to 127.0.0.1:
 # two echo requests (fping, mtr), connections to port 1, where nothing listens,
-# one between two ncat, and one to an nginx on port 18099.
+# one between two ncat, one to an nginx on port 18099 and one between two iperf
+# on port 18101.
 # Prints "ok" or "FAIL" for each check, then the counts. The exit status is 1
 # when a check failed.
 PATH=/usr/local/bin:/usr/bin:/usr/sbin:/sbin
@@ -490,6 +491,23 @@ chk duff "twins/two" "$(duff twins/* 2>&1 | sort | tail -n 1)"
 printf '{\\rtf1 {\\b bold} text}\n' > r.rtf
 chk unrtf "<b>bold</b> text" "$(unrtf --html r.rtf 2>&1 | grep bold)"
 chk help2man ".TH TREE" "$(help2man -N tree 2>&1 | grep '^.TH')"
+# A program or a test that writes to a device HP-UX lacks (/dev/full) leaves a
+# regular file there when root runs it. null2 has been there since 2026-12-16.
+chk dev-files "[]" "[$(find /dev -type f ! -name null2)]"
+echo 'print([1, 2, 3].join("-"), 0.1 + 0.2);' > dk.js
+chk duktape "1-2-3 0.30000000000000004" "$(duk dk.js 2>&1)"
+chk stress "successful run completed" "$(stress -c 1 -t 1 2>&1)"
+chk bzip3 "hello" "$(bzip3 -c a.txt 2>/dev/null | bzip3 -dc 2>&1)"
+# The server ends after one client (-P 1), or after 40 seconds.
+/opt/perl/bin/perl -e 'alarm 40; exec @ARGV' /usr/local/bin/iperf -s -B 127.0.0.1 -p 18101 -P 1 > iperf-s.out 2>&1 &
+srv=$!
+sleep 3
+chk iperf2 "1.00 MBytes" "$(/opt/perl/bin/perl -e 'alarm 30; exec @ARGV' /usr/local/bin/iperf -c 127.0.0.1 -p 18101 -n 1M -f M 2>&1 | tail -n 1)"
+wait $srv
+chk links "one two" "$(echo '<p>one <b>two</b>' > l.html; links -dump l.html 2>&1)"
+chk bbe "hallo" "$(bbe -e 's/ello/allo/' a.txt 2>&1)"
+chk nkf "UTF-8" "$(printf '\343\201\202\n' | nkf -g 2>&1)"
+chk mawk "3 5" "$(mawk 'BEGIN { print length("abc"), index("hello", "o") }' 2>&1)"
 echo "$n checks, $bad failed; scratch $V"
 echo VERIFY-DONE
 [ $bad = 0 ]

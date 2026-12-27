@@ -261,6 +261,14 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | `duff-0.5.2` | `/opt/duff/bin/duff` (duff 0.5.2, lists files that are the same) |
 | `unrtf-0.21.14` | `/opt/unrtf/bin/unrtf` (UnRTF 0.21.14, turns RTF files into text, HTML or LaTeX) |
 | `help2man-1.49.3` | `/opt/help2man/bin/help2man` (help2man 1.49.3, makes a manual page from --help) |
+| `duktape-2.7.0` | `/opt/duktape/bin/duk` (Duktape 2.7.0, a small JavaScript (ES5) for programs and a shell) |
+| `stress-1.0.7` | `/opt/stress/bin/stress` (stress 1.0.7, keeps processors, memory and disks busy) |
+| `bzip3-1.5.5` | `/opt/bzip3/bin/bzip3`, `bunzip3`, `bz3cat` (bzip3 1.5.5, packs text tighter than bzip2 and often than xz) |
+| `iperf2-2.2.2` | `/opt/iperf2/bin/iperf` (iperf 2.2.2, measures what a network carries (TCP and UDP)) |
+| `links-2.30` | `/opt/links/bin/links` (Links 2.30, a web browser for the terminal with frames and tables) |
+| `bbe-0.2.2` | `/opt/bbe/bin/bbe` (bbe 0.2.2, sed for binary files) |
+| `nkf-2.1.5` | `/opt/nkf/bin/nkf` (nkf 2.1.5, converts Japanese text and finds out how it is coded) |
+| `mawk-1.3.4-20260302` | `/opt/mawk/bin/mawk` (mawk 1.3.4, the quickest of the awks) |
 
 ## Run a build
 

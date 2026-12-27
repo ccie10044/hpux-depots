@@ -161,7 +161,7 @@ alias pair 'echo \!:2 \!:1'
 pair x y
 /usr/bin/false
 echo status $status
-(echo to-stderr > /dev/tty.nowhere) >& /dev/null
+(echo to-stderr > /nowhere/tty) >& /dev/null
 echo {a,b}{1,2}
 @ big = 2147483648 * 4
 echo $big

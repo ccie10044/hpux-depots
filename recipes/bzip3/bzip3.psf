@@ -1,0 +1,23 @@
+product
+tag bzip3
+revision 1.5.5
+title bzip3
+description bzip3 1.5.5, packs text tighter than bzip2 and often than xz, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/bzip3
+is_locatable false
+fileset
+tag RUN
+revision 1.5.5
+title bzip3 runtime
+configure /build/src/bzip3.configure
+unconfigure /build/src/bzip3.unconfigure
+directory /build/pkg/bzip3-1.5.5/opt/bzip3 = /opt/bzip3
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

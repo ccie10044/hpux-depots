@@ -1,0 +1,23 @@
+product
+tag nkf
+revision 2.1.5
+title nkf
+description nkf 2.1.5, converts Japanese text and finds out how it is coded, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/nkf
+is_locatable false
+fileset
+tag RUN
+revision 2.1.5
+title nkf runtime
+configure /build/src/nkf.configure
+unconfigure /build/src/nkf.unconfigure
+directory /build/pkg/nkf-2.1.5/opt/nkf = /opt/nkf
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

@@ -23,7 +23,9 @@
 # For a C++ package with libstdc++ linked in, compiled without hpuxc99.h: that
 # library has "%zu" in messages it writes with code of its own, so the program
 # always holds one. This form looks at the objects of the package instead and
-# reports each one that has a C99 format.
+# reports each one that has a C99 format. A message of the headers of that
+# library, "vector::_M_range_check: __n (which is %zu) ...", is no such format:
+# the library puts in the number itself.
 #
 # All forms also report "%lc". In a multibyte locale the 11.11 libc writes
 # MB_CUR_MAX bytes for it: the character, and then what followed it in a
@@ -38,6 +40,7 @@
 # under the length it prints by default.
 C99='%[-+ #0-9.*]*[jtz][diouxX]'
 WIDE='%[-+ #0-9.*]*lc'
+STL='(which is %zu)'
 FAMILY='$NF ~ /^v?f?printf$/ || $NF ~ /^v?sn?printf$/ { print $NF }'
 # inside <program>: how many of its C99 formats a printf could be given. The
 # bytes of a symbol table or an unwind table can spell "%zx" by chance (vim
@@ -79,7 +82,7 @@ if [ "$1" = "-o" ]; then
 	seen=0
 	for o in `find "$2" -name '*.o' -print`; do
 		seen=1
-		n=`strings -a -n 3 "$o" | grep -c -E "$C99|$WIDE"`
+		n=`strings -a -n 3 "$o" | grep -v -F "$STL" | grep -c -E "$C99|$WIDE"`
 		if [ "$n" -gt 0 ]; then
 			echo "$o: $n C99 formats"
 			rc=1

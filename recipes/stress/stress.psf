@@ -1,0 +1,23 @@
+product
+tag stress
+revision 1.0.7
+title stress
+description stress 1.0.7, keeps processors, memory and disks busy, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/stress
+is_locatable false
+fileset
+tag RUN
+revision 1.0.7
+title stress runtime
+configure /build/src/stress.configure
+unconfigure /build/src/stress.unconfigure
+directory /build/pkg/stress-1.0.7/opt/stress = /opt/stress
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

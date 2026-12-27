@@ -1,0 +1,23 @@
+product
+tag links
+revision 2.30
+title links
+description Links 2.30, a web browser for the terminal with frames and tables, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/links
+is_locatable false
+fileset
+tag RUN
+revision 2.30
+title links runtime
+configure /build/src/links.configure
+unconfigure /build/src/links.unconfigure
+directory /build/pkg/links-2.30/opt/links = /opt/links
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

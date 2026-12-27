@@ -1,0 +1,16 @@
+#!/usr/bin/sh
+PREFIX=/opt/bzip3
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in "$PREFIX"/*) rm -f "$dst" ;; esac
+  fi
+}
+unlink_one "/usr/local/bin/bzip3"
+unlink_one "/usr/local/bin/bunzip3"
+unlink_one "/usr/local/bin/bz3cat"
+unlink_one "/usr/local/man/man1/bzip3.1"
+unlink_one "/usr/local/man/man1/bunzip3.1"
+unlink_one "/usr/local/man/man1/bz3cat.1"
+exit 0

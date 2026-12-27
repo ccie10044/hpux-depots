@@ -1,0 +1,23 @@
+product
+tag duktape
+revision 2.7.0
+title duktape
+description Duktape 2.7.0, a small JavaScript (ES5) for programs and a shell, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/duktape
+is_locatable false
+fileset
+tag RUN
+revision 2.7.0
+title duktape runtime
+configure /build/src/duktape.configure
+unconfigure /build/src/duktape.unconfigure
+directory /build/pkg/duktape-2.7.0/opt/duktape = /opt/duktape
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

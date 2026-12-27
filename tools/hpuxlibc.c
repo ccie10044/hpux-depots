@@ -12,6 +12,7 @@
 #include <ctype.h>
 #include <errno.h>
 #include <fcntl.h>
+#include <float.h>
 #include <limits.h>
 #include <signal.h>
 #include <stdarg.h>
@@ -33,6 +34,205 @@ unsigned long long strtoull(const char *s, char **e, int b) { return __strtoull(
 long long strtoimax(const char *s, char **e, int b) { return __strtoll(s, e, b); }
 unsigned long long strtoumax(const char *s, char **e, int b) { return __strtoull(s, e, b); }
 long long atoll(const char *s) { return __strtoll(s, NULL, 10); }
+#endif
+
+#ifdef PART_exit
+void _Exit(int status)
+{
+	_exit(status);
+}
+#endif
+
+#ifdef PART_wcstoll
+#include <wchar.h>
+#include <wctype.h>
+extern long long __strtoll(const char *, char **, int);
+extern unsigned long long __strtoull(const char *, char **, int);
+/* A number is written in ASCII, so it is read by strtoll() from a copy. */
+static char *narrow(const wchar_t *s, size_t *skipped)
+{
+	size_t i = 0, n;
+	char *b;
+
+	while (iswspace(s[i]))
+		i++;
+	*skipped = i;
+	for (n = 0; (s[i + n] >= '0' && s[i + n] <= '9') || (s[i + n] >= 'a' && s[i + n] <= 'z') ||
+	    (s[i + n] >= 'A' && s[i + n] <= 'Z') || (n == 0 && (s[i] == '+' || s[i] == '-')); n++)
+		;
+	if ((b = malloc(n + 1)) == NULL)
+		return NULL;
+	b[n] = 0;
+	while (n-- > 0)
+		b[n] = (char) s[i + n];
+	return b;
+}
+#define WCSTO(type, name, with) \
+type name(const wchar_t *s, wchar_t **e, int base) \
+{ \
+	size_t skipped; \
+	char *end, *b = narrow(s, &skipped); \
+	type r; \
+	int saved; \
+\
+	if (b == NULL) { \
+		if (e != NULL) \
+			*e = (wchar_t *) s; \
+		return 0; \
+	} \
+	r = with(b, &end, base); \
+	if (e != NULL) \
+		*e = (wchar_t *) (end == b ? s : s + skipped + (end - b)); \
+	saved = errno; \
+	free(b); \
+	errno = saved; \
+	return r; \
+}
+WCSTO(long long, wcstoll, __strtoll)
+WCSTO(unsigned long long, wcstoull, __strtoull)
+long long wcstoimax(const wchar_t *s, wchar_t **e, int b) { return wcstoll(s, e, b); }
+unsigned long long wcstoumax(const wchar_t *s, wchar_t **e, int b) { return wcstoull(s, e, b); }
+#endif
+
+#ifdef PART_mbsnrtowcs
+#include <wchar.h>
+size_t mbsnrtowcs(wchar_t *to, const char **from, size_t bytes, size_t len, mbstate_t *ps)
+{
+	static mbstate_t own;
+	mbstate_t copy;
+	const char *s = *from;
+	size_t n = 0, r;
+	wchar_t c;
+
+	if (ps == NULL)
+		ps = &own;
+	/* Counting changes neither the state nor the pointer. */
+	if (to == NULL) {
+		copy = *ps;
+		ps = &copy;
+	}
+	while (bytes > 0 && (to == NULL || n < len)) {
+		r = mbrtowc(&c, s, bytes, ps);
+		if (r == (size_t) -1) {
+			if (to != NULL)
+				*from = s;
+			return r;
+		}
+		if (r == (size_t) -2) {
+			s += bytes;
+			break;
+		}
+		if (to != NULL)
+			to[n] = c;
+		if (r == 0) {
+			if (to != NULL)
+				*from = NULL;
+			return n;
+		}
+		n++;
+		s += r;
+		bytes -= r;
+	}
+	if (to != NULL)
+		*from = s;
+	return n;
+}
+#endif
+
+#ifdef PART_loadavg
+/* The 32-bit calls fail on a 64-bit kernel: see tools/depot-pstat.sh. */
+#define _PSTAT64
+#include <sys/param.h>
+#include <sys/pstat.h>
+int getloadavg(double *avg, int n)
+{
+	struct pst_dynamic d;
+
+	if (pstat_getdynamic(&d, sizeof(d), 1, 0) != 1)
+		return -1;
+	if (n > 3)
+		n = 3;
+	if (n > 0)
+		avg[0] = d.psd_avg_1_min;
+	if (n > 1)
+		avg[1] = d.psd_avg_5_min;
+	if (n > 2)
+		avg[2] = d.psd_avg_15_min;
+	return n;
+}
+#endif
+
+#ifdef PART_ifindex
+/* Interfaces have no numbers that a program could use here. */
+unsigned int if_nametoindex(const char *name)
+{
+	(void) name;
+	errno = ENXIO;
+	return 0;
+}
+char *if_indextoname(unsigned int index, char *name)
+{
+	(void) index;
+	(void) name;
+	errno = ENXIO;
+	return NULL;
+}
+#endif
+
+#ifdef PART_fma
+#include <math.h>
+/* The product of two doubles is exact in the long double of HP (113 bits). The
+ * sum is rounded to odd there: what is lost shows in the last bit, and the
+ * rounding to double is then the only one. */
+double fma(double a, double b, double c)
+{
+	union {
+		long double d;
+		unsigned int w[4];
+	} s;
+	long double p, t, e;
+
+	if (!(fabs(a) <= DBL_MAX && fabs(b) <= DBL_MAX && fabs(c) <= DBL_MAX) || a == 0 || b == 0 || c == 0)
+		return a * b + c;
+	p = (long double) a * b;
+	s.d = p + c;
+	if (s.d == 0)
+		return (double) s.d;
+	t = s.d - p;
+	e = (p - (s.d - t)) + (c - t);
+	if (e != 0 && !(s.w[3] & 1)) {
+		/* One step towards e, in the direction of the size of the number. */
+		if ((e > 0) == (s.d > 0))
+			s.w[3]++;
+		else if (s.w[3]-- == 0 && s.w[2]-- == 0 && s.w[1]-- == 0)
+			s.w[0]--;
+	}
+	return (double) s.d;
+}
+#endif
+
+#ifdef PART_fmemopen
+/* For reading only, from a file without a name that holds a copy: there is no
+ * way to give stdio other functions here. Anything else is refused. */
+FILE *fmemopen(void *buf, size_t size, const char *mode)
+{
+	FILE *f;
+	int saved;
+
+	if (buf == NULL || mode[0] != 'r' || strchr(mode, '+') != NULL) {
+		errno = EINVAL;
+		return NULL;
+	}
+	if ((f = tmpfile()) == NULL)
+		return NULL;
+	if (fwrite(buf, 1, size, f) != size || fflush(f) != 0 || fseek(f, 0L, SEEK_SET) != 0) {
+		saved = errno;
+		fclose(f);
+		errno = saved;
+		return NULL;
+	}
+	return f;
+}
 #endif
 
 #ifdef PART_strtof
@@ -531,6 +731,10 @@ void cfmakeraw(struct termios *t)
 	t->c_cc[VMIN] = 1;
 	t->c_cc[VTIME] = 0;
 }
+int posix_openpt(int flags)
+{
+	return open("/dev/ptmx", flags);
+}
 int openpty(int *master, int *slave, char *name, const struct termios *tio, const struct winsize *ws)
 {
 	int m, s = -1, saved;
@@ -857,6 +1061,28 @@ int pselect(int n, fd_set *r, fd_set *w, fd_set *e, const struct timespec *ts, c
 		return -1;
 	}
 	return rc;
+}
+#endif
+
+#ifdef PART_realpath
+#include <errno.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/param.h>
+#undef realpath
+/* realpath() that takes memory for its answer when it is given none, as POSIX
+ * has had it since 2008. The one of this libc says EINVAL. */
+char *hpuxlibc_realpath(const char *path, char *to)
+{
+	char b[MAXPATHLEN + 1];
+
+	if (to != NULL)
+		return realpath(path, to);
+	if (path == NULL) {
+		errno = EINVAL;
+		return NULL;
+	}
+	return realpath(path, b) != NULL ? strdup(b) : NULL;
 }
 #endif
 

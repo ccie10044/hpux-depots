@@ -104,6 +104,7 @@ int dprintf(int, const char *, ...);
 int vdprintf(int, const char *, va_list);
 ssize_t getline(char **, size_t *, FILE *);
 ssize_t getdelim(char **, size_t *, int, FILE *);
+FILE *fmemopen(void *, size_t, const char *);
 EOF
 	tail
 } > $I/stdio.h
@@ -115,6 +116,9 @@ float strtof(const char *, char **);
 long long strtoll(const char *, char **, int);
 unsigned long long strtoull(const char *, char **, int);
 long long atoll(const char *);
+void _Exit(int) __attribute__((noreturn));
+int posix_openpt(int);
+int getloadavg(double *, int);
 int setenv(const char *, const char *, int);
 int unsetenv(const char *);
 char *mkdtemp(char *);
@@ -131,7 +135,10 @@ void arc4random_buf(void *, size_t);
 #define alloca(size) __builtin_alloca(size)
 #endif
 double hpuxlibc_strtod(const char *, char **);
+char *hpuxlibc_realpath(const char *, char *);
 #ifndef __cplusplus
+#undef realpath
+#define realpath hpuxlibc_realpath
 #undef strtod
 #undef atof
 #define strtod hpuxlibc_strtod
@@ -158,6 +165,12 @@ EOF
 {
 	head math.h
 	echo 'double tgamma(double);'
+	echo 'double fma(double, double, double);'
+	# In HP's header they are variables, and cannot be in an initializer.
+	echo '#undef NAN'
+	echo '#undef INFINITY'
+	echo '#define NAN __builtin_nanf("")'
+	echo '#define INFINITY __builtin_inff()'
 	tail
 } > $I/math.h
 {
@@ -184,18 +197,62 @@ EOF
 {
 	head inttypes.h
 	cat << 'EOF'
+#include <stddef.h>
+intmax_t wcstoimax(const wchar_t *, wchar_t **, int);
+uintmax_t wcstoumax(const wchar_t *, wchar_t **, int);
 #ifndef strtoimax
 intmax_t strtoimax(const char *, char **, int);
 #endif
 #ifndef strtoumax
 uintmax_t strtoumax(const char *, char **, int);
 #endif
+#ifndef PRIiMAX
+#define PRIiMAX PRIi64
+#endif
+#ifndef PRIXMAX
+#define PRIXMAX PRIX64
+#endif
+#ifndef SCNuMAX
+#define SCNuMAX SCNu64
+#endif
+#ifndef PRIdPTR
+#define PRIdPTR PRId32
+#define PRIiPTR PRIi32
+#define PRIoPTR PRIo32
+#define PRIuPTR PRIu32
+#define PRIxPTR PRIx32
+#define PRIXPTR PRIX32
+#endif
 EOF
 	tail
 } > $I/inttypes.h
+mkdir -p $I/net $I/sys
+{
+	head sys/mman.h
+	cat << 'EOF'
+#ifndef MAP_ANON
+#define MAP_ANON MAP_ANONYMOUS
+#endif
+EOF
+	tail
+} > $I/sys/mman.h
+{
+	head net/if.h
+	cat << 'EOF'
+#ifndef IF_NAMESIZE
+#define IF_NAMESIZE IFNAMSIZ
+#endif
+unsigned int if_nametoindex(const char *);
+char *if_indextoname(unsigned int, char *);
+EOF
+	tail
+} > $I/net/if.h
 {
 	head wchar.h
 	echo 'wchar_t *wcsdup(const wchar_t *);'
+	echo 'long long wcstoll(const wchar_t *, wchar_t **, int);'
+	echo 'unsigned long long wcstoull(const wchar_t *, wchar_t **, int);'
+	echo 'size_t mbsnrtowcs(wchar_t *, const char **, size_t, size_t, mbstate_t *);'
 	tail
 } > $I/wchar.h
 {

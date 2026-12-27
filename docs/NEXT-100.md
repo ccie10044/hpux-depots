@@ -36,19 +36,19 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1018 | brotli | 1.2.1 | Generic-purpose lossless compression algorithm by Google | released |
 | 1019 | zopfli | 1.0.3 | New zlib (gzip, deflate) compatible compressor | listed |
 | 1020 | libdeflate | 1.27 | Heavily optimized DEFLATE/zlib/gzip compression and decompression | released |
-| 1021 | bzip3 | 1.5.5 | Better and stronger spiritual successor to BZip2 | listed |
+| 1021 | bzip3 | 1.5.5 | Better and stronger spiritual successor to BZip2 | released |
 | 1022 | pbzip2 | 1.1.13 | Parallel bzip2 | listed |
 | 1023 | ed | 1.22.6 | Classic UNIX line editor | released |
 | 1024 | vttest | 20251205 | Test compatibility of VT100-compatible terminals | released |
-| 1025 | mawk | 1.3.4-20260302 | Interpreter for the AWK Programming Language | listed |
+| 1025 | mawk | 1.3.4-20260302 | Interpreter for the AWK Programming Language | released |
 | 1026 | nawk | 20261106 | Text processing scripting language | listed |
 | 1027 | unrtf | 0.21.14 | RTF to other formats converter | released |
 | 1028 | html2text | 2.5.0 | Advanced HTML-to-text converter | listed |
 | 1029 | cmark | 0.31.2 | Strongly specified, highly compatible implementation of Markdown | released |
 | 1030 | discount | 3.0.2.0 | C implementation of Markdown | listed |
 | 1031 | lowdown | 3.2.1 | Simple markdown translator | listed |
-| 1032 | bbe | 0.2.2 | Sed-like editor for binary files | listed |
-| 1033 | nkf | 2.1.5 | Network Kanji code conversion Filter (NKF) | listed |
+| 1032 | bbe | 0.2.2 | Sed-like editor for binary files | released |
+| 1033 | nkf | 2.1.5 | Network Kanji code conversion Filter (NKF) | released |
 | 1034 | uchardet | 0.0.8 | Encoding detector library | listed |
 | 1035 | enca | 1.22 | Charset analyzer and converter | listed |
 | 1036 | recode | 3.7.17 | Convert character set (charsets) | listed |
@@ -82,7 +82,7 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1064 | peg | 0.1.19 | Program to perform pattern matching on text | listed |
 | 1065 | tcl | 9.1.0 | Tool Command Language | listed |
 | 1066 | quickjs | 2026-06-04 | Small and embeddable JavaScript engine | listed |
-| 1067 | duktape | 2.7.0 | Embeddable Javascript engine with compact footprint | listed |
+| 1067 | duktape | 2.7.0 | Embeddable Javascript engine with compact footprint | released |
 | 1068 | mujs | 1.3.11 | Embeddable Javascript interpreter | listed |
 | 1069 | jimtcl | 0.84 | Small footprint implementation of Tcl | listed |
 | 1070 | newlisp | 10.7.5 | Lisp-like, general-purpose scripting language | listed |
@@ -93,12 +93,12 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1075 | ncftp | 3.3.0 | FTP client with an advanced user interface | listed |
 | 1076 | axel | 2.17.14 | Light UNIX download accelerator | listed |
 | 1077 | dnstracer | 1.9 | Trace a chain of DNS servers to the source | listed |
-| 1078 | links | 2.30 | Lynx-like WWW browser that supports tables, menus, etc | listed |
+| 1078 | links | 2.30 | Lynx-like WWW browser that supports tables, menus, etc | released |
 | 1079 | tinyproxy | 1.11.3 | HTTP/HTTPS proxy for POSIX systems | listed |
 | 1080 | lighttpd | 1.4.85 | Small memory footprint, flexible web-server | listed |
 | 1081 | haproxy | 3.5.2 | Reliable, high performance TCP/HTTP load balancer | listed |
 | 1082 | dropbear | 2026.95 | Small SSH server/client for POSIX-based system | listed |
-| 1083 | iperf2 | 2.2.2 | Tool to measure maximum TCP and UDP bandwidth | listed |
+| 1083 | iperf2 | 2.2.2 | Tool to measure maximum TCP and UDP bandwidth | released |
 | 1084 | nuttcp | 8.2.2 | Network performance measurement tool | listed |
 | 1085 | siege | 4.2.2 | HTTP regression testing and benchmarking utility | listed |
 | 1086 | memcached | 1.6.47 | High performance, distributed memory object caching system | listed |
@@ -109,7 +109,7 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1091 | fetchmail | 6.6.10 | Client for fetching mail from POP, IMAP, ETRN or ODMR-capable servers | listed |
 | 1092 | ddrescue | 1.30 | GNU data recovery tool | listed |
 | 1093 | mtools | 4.0.50 | Tools for manipulating MSDOS files | listed |
-| 1094 | stress | 1.0.7 | Tool to impose load on and stress test a computer system | listed |
+| 1094 | stress | 1.0.7 | Tool to impose load on and stress test a computer system | released |
 | 1095 | gdbm | 1.26 | GNU database manager | listed |
 | 1096 | calc | 2.17.0.2 | Arbitrary precision calculator | listed |
 | 1097 | remind | 06.03.09 | Sophisticated calendar and alarm | listed |
