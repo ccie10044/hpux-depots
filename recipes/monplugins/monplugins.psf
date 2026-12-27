@@ -1,0 +1,23 @@
+product
+tag monplugins
+revision 3.0.3
+title Monitoring Plugins
+description Monitoring Plugins 3.0.3 (check_disk, check_load, check_procs, check_http, check_curl, check_snmp and others, for NRPE and Nagios) built on HP-UX 11.11 with GCC 9.5.0. OpenSSL 3.5.10 is linked into check_curl, check_http, check_smtp, check_snmp and check_tcp, libcurl 8.24.0, uriparser 1.0.3 and zlib 1.4 into check_curl, and the Net-SNMP 5.9.5.2 library into check_snmp. IPv4 only. Installs under /opt/monplugins and makes no link; ships no setuid file, creates no account and starts nothing. check_icmp and check_dhcp need root. Read /opt/monplugins/share/doc/monplugins/README.hpux for what each plugin needs, which ones the build tested, and what release 3 changed.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/monplugins
+is_locatable false
+fileset
+tag RUN
+revision 3.0.3
+title Monitoring Plugins runtime
+configure /build/src/monplugins.configure
+unconfigure /build/src/monplugins.unconfigure
+directory /build/pkg/monplugins-3.0.3/opt/monplugins = /opt/monplugins
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

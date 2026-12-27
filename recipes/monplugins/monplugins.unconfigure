@@ -1,0 +1,4 @@
+#!/usr/bin/sh
+# monplugins.configure makes nothing, so there is nothing to take back. A
+# link /opt/nrpe/libexec that the owner of the host made is left alone.
+exit 0

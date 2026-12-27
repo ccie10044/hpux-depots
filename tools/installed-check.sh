@@ -442,6 +442,13 @@ echo "a line for lftp" > lftp-from/source.txt
 LFTP_HOME=$V/lftp-home lftp -c "open file://$V/lftp-from; get source.txt -o $V/lftp-copy.txt" 2>&1 < /dev/null
 chk lftp "a line for lftp" "$(cat lftp-copy.txt 2>&1)"
 chk lftp-libs 0 "$(/usr/ccs/bin/odump -sllibloadlist /opt/lftp/bin/lftp | grep '\^' | grep -v -c '/usr/lib/')"
+# Monitoring Plugins: called by their full path, there are no links.
+MP=/opt/monplugins/libexec
+out=$($MP/check_dummy 2 "text of the check" 2>&1); rc=$?
+chk monplugins "CRITICAL: text of the check 2" "$out $rc"
+$MP/check_disk -w 1 -c 1 -p /build > disk.txt 2>&1; rc=$?
+chk monplugins-disk "0 1" "$rc $(grep -c "'/build'=[0-9]*B" disk.txt)"
+chk monplugins-setuid 0 "$(find /opt/monplugins/libexec -type f \( -perm -4000 -o -perm -2000 \) -print | wc -l | tr -d ' ')"
 echo "$n checks, $bad failed; scratch $V"
 echo VERIFY-DONE
 [ $bad = 0 ]

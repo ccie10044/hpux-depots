@@ -1,0 +1,535 @@
+*** gl/mountlist.c.orig
+--- gl/mountlist.c
+***************
+*** 249,255 ****
+       || streq (Fs_type, "gpfs")           \
+       || streq (Fs_type, "ibrix")          \
+       || streq (Fs_type, "ocfs2")          \
+!      || streq (Fs_type, "vxfs")           \
+       || streq ("-hosts", Fs_name))
+  #endif
+  
+--- 249,256 ----
+       || streq (Fs_type, "gpfs")           \
+       || streq (Fs_type, "ibrix")          \
+       || streq (Fs_type, "ocfs2")          \
+!      /* HP-UX 11.11 (recipes/monplugins/hpux.patch): no "vxfs" here. It is the \
+!         local file system of this system, and check_disk -l would drop it. */ \
+       || streq ("-hosts", Fs_name))
+  #endif
+  
+*** plugins/netutils.h.orig
+--- plugins/netutils.h
+***************
+*** 41,48 ****
+--- 41,55 ----
+  #ifdef HAVE_SYS_UN_H
+  #	include <sys/un.h>
+  #	ifndef UNIX_PATH_MAX
++ #		ifdef __hpux
++ /* HP-UX 11.11 (recipes/monplugins/hpux.patch): the bytes sun_path has on this
++    system. np_net_connect() fills UNIX_PATH_MAX of them with strncpy(), and
++    nothing says that there are 104. */
++ #			define UNIX_PATH_MAX (sizeof(((struct sockaddr_un *)0)->sun_path))
++ #		else
+  /* linux uses this, on sun it's hard-coded at 108 without a define, on BSD at 104 */
+  #		define UNIX_PATH_MAX 104
++ #		endif
+  #	endif /* UNIX_PATH_MAX */
+  #endif     /* HAVE_SYS_UN_H */
+  
+***************
+*** 87,92 ****
+--- 94,107 ----
+  extern bool was_refused;
+  extern int address_family;
+  
++ #ifdef __hpux
++ /* HP-UX 11.11 (recipes/monplugins/hpux.patch): see netutils.c */
++ int hpux_getaddrinfo(const char *host, const char *port, const struct addrinfo *hints,
++ 					 struct addrinfo **res);
++ #else
++ #	define hpux_getaddrinfo getaddrinfo
++ #endif
++ 
+  void socket_timeout_alarm_handler(int) __attribute__((noreturn));
+  
+  /* SSL-Related functionality */
+*** plugins/netutils.c.orig
+--- plugins/netutils.c
+***************
+*** 38,44 ****
+--- 38,73 ----
+  mp_state_enum econn_refuse_state = STATE_CRITICAL;
+  bool was_refused = false;
+  
++ #ifdef __hpux
++ /* HP-UX 11.11 (recipes/monplugins/hpux.patch): this kernel has no IPv6.
++    getaddrinfo() knows the addresses all the same, socket(AF_INET6) fails, and
++    np_net_connect() gives up at the first socket it does not get, without a
++    look at the IPv4 address behind it. AF_INET is what -4 sets. */
++ int address_family = AF_INET;
++ 
++ /* An address in digits is asked for with AI_NUMERICHOST first, so that
++    "127.0.0.1" never becomes a question to a name server under "hosts: files
++    dns". A family the caller left open is IPv4. For AF_INET6 there is no second
++    question: the plugins ask "is this an IPv6 address", and a name that has
++    nothing but an IPv6 address cannot be reached from here. */
++ int hpux_getaddrinfo(const char *host, const char *port, const struct addrinfo *hints,
++ 					 struct addrinfo **res) {
++ 	struct addrinfo mine = *hints;
++ 
++ 	if (mine.ai_family == AF_UNSPEC) {
++ 		mine.ai_family = AF_INET;
++ 	}
++ 	mine.ai_flags = hints->ai_flags | AI_NUMERICHOST;
++ 	int result = getaddrinfo(host, port, &mine, res);
++ 	if (result == 0 || mine.ai_family == AF_INET6) {
++ 		return result;
++ 	}
++ 	mine.ai_flags = hints->ai_flags;
++ 	return getaddrinfo(host, port, &mine, res);
++ }
++ #else
+  int address_family = AF_UNSPEC;
++ #endif
+  
+  /* handles socket timeouts */
+  void socket_timeout_alarm_handler(int sig) {
+***************
+*** 72,78 ****
+  		return STATE_CRITICAL;
+  	}
+  
+! 	mp_state_enum result;
+  	ssize_t send_result = send(socket, send_buffer, strlen(send_buffer), 0);
+  	if (send_result < 0 || (size_t)send_result != strlen(send_buffer)) {
+  		// printf("%s\n", _("Send failed"));
+--- 101,109 ----
+  		return STATE_CRITICAL;
+  	}
+  
+! 	/* recipes/monplugins/hpux.patch: the release returns this without a value
+! 	   when all went well */
+! 	mp_state_enum result = STATE_OK;
+  	ssize_t send_result = send(socket, send_buffer, strlen(send_buffer), 0);
+  	if (send_result < 0 || (size_t)send_result != strlen(send_buffer)) {
+  		// printf("%s\n", _("Send failed"));
+***************
+*** 190,196 ****
+  
+  		char port_str[6];
+  		snprintf(port_str, sizeof(port_str), "%d", port);
+! 		int getaddrinfo_err = getaddrinfo(host, port_str, &hints, &res);
+  
+  		if (getaddrinfo_err != 0) {
+  			// printf("%s\n", gai_strerror(result));
+--- 221,228 ----
+  
+  		char port_str[6];
+  		snprintf(port_str, sizeof(port_str), "%d", port);
+! 		/* HP-UX 11.11 (recipes/monplugins/hpux.patch): see the function */
+! 		int getaddrinfo_err = hpux_getaddrinfo(host, port_str, &hints, &res);
+  
+  		if (getaddrinfo_err != 0) {
+  			// printf("%s\n", gai_strerror(result));
+***************
+*** 361,367 ****
+  	hints.ai_family = family;
+  
+  	struct addrinfo *res;
+! 	int retval = getaddrinfo(node_string, NULL, &hints, &res);
+  	if (retval != 0) {
+  		return false;
+  	}
+--- 393,400 ----
+  	hints.ai_family = family;
+  
+  	struct addrinfo *res;
+! 	/* HP-UX 11.11 (recipes/monplugins/hpux.patch): see the function */
+! 	int retval = hpux_getaddrinfo(node_string, NULL, &hints, &res);
+  	if (retval != 0) {
+  		return false;
+  	}
+*** plugins/check_tcp.c.orig
+--- plugins/check_tcp.c
+***************
+*** 41,47 ****
+  
+  #include <sys/types.h>
+  #include <ctype.h>
+! #include <sys/select.h>
+  
+  ssize_t my_recv(int socket_descriptor, char *buf, size_t len, bool use_tls) {
+  #ifdef HAVE_SSL
+--- 41,51 ----
+  
+  #include <sys/types.h>
+  #include <ctype.h>
+! /* HP-UX 11.11 (recipes/monplugins/hpux.patch): no <sys/select.h>; select() and
+!    fd_set are in <sys/time.h>, which common.h includes. */
+! #ifndef __hpux
+! #	include <sys/select.h>
+! #endif
+  
+  ssize_t my_recv(int socket_descriptor, char *buf, size_t len, bool use_tls) {
+  #ifdef HAVE_SSL
+*** plugins/check_ntp_time.c.orig
+--- plugins/check_ntp_time.c
+***************
+*** 349,355 ****
+  		is_socket = false;
+  
+  		/* fill in ai with the list of hosts resolved by the host name */
+! 		int ga_result = getaddrinfo(host, port, &hints, &addresses);
+  		if (ga_result != 0) {
+  			die(STATE_UNKNOWN, "error getting address for %s: %s\n", host, gai_strerror(ga_result));
+  		}
+--- 349,356 ----
+  		is_socket = false;
+  
+  		/* fill in ai with the list of hosts resolved by the host name */
+! 		/* HP-UX 11.11 (recipes/monplugins/hpux.patch): see netutils.c */
+! 		int ga_result = hpux_getaddrinfo(host, port, &hints, &addresses);
+  		if (ga_result != 0) {
+  			die(STATE_UNKNOWN, "error getting address for %s: %s\n", host, gai_strerror(ga_result));
+  		}
+*** plugins/check_swap.d/swap.c.orig
+--- plugins/check_swap.d/swap.c
+***************
+*** 244,250 ****
+  
+  	result.metrics.free = free_swap_mb * 1024 * 1024;
+  	result.metrics.used = used_swap_mb * 1024 * 1024;
+! 	result.metrics.total = free_swap_mb * 1024 * 1024;
+  
+  	/* If we get anything on STDERR, at least set warning */
+  	while (fgets(input_buffer, MAX_INPUT_BUFFER - 1, child_stderr)) {
+--- 244,252 ----
+  
+  	result.metrics.free = free_swap_mb * 1024 * 1024;
+  	result.metrics.used = used_swap_mb * 1024 * 1024;
+! 	/* recipes/monplugins/hpux.patch: the release has free_swap_mb here too, and
+! 	   the plugin then says "100% free" whatever is in use */
+! 	result.metrics.total = total_swap_mb * 1024 * 1024;
+  
+  	/* If we get anything on STDERR, at least set warning */
+  	while (fgets(input_buffer, MAX_INPUT_BUFFER - 1, child_stderr)) {
+*** plugins/check_disk.c.orig
+--- plugins/check_disk.c
+***************
+*** 238,243 ****
+--- 238,247 ----
+  					if (!stat_path(path, config.ignore_missing) && config.ignore_missing) {
+  					}
+  				}
++ 				/* recipes/monplugins/hpux.patch: the release goes on with the
++ 				   same entry, and -l with an NFS file system mounted never
++ 				   ends */
++ 				path = mp_int_fs_list_del(&config.path_select_list, path);
+  				continue;
+  			}
+  
+***************
+*** 266,275 ****
+  			*filesystem = get_path_stats(*filesystem, fsp, config.freespace_ignore_reserved);
+  
+  			if (verbose >= 3) {
+! 				printf("For %s, used_units=%lu free_units=%lu total_units=%lu "
+! 					   "fsp.fsu_blocksize=%lu\n",
+! 					   mount_entry->me_mountdir, filesystem->used_bytes, filesystem->free_bytes,
+! 					   filesystem->total_bytes, fsp.fsu_blocksize);
+  			}
+  		} else {
+  			// failed to retrieve file system data or not mounted?
+--- 270,283 ----
+  			*filesystem = get_path_stats(*filesystem, fsp, config.freespace_ignore_reserved);
+  
+  			if (verbose >= 3) {
+! 				/* HP-UX 11.11 (recipes/monplugins/hpux.patch): these have 64
+! 				   bits and a long has 32 */
+! 				printf("For %s, used_units=%llu free_units=%llu total_units=%llu "
+! 					   "fsp.fsu_blocksize=%llu\n",
+! 					   mount_entry->me_mountdir, (unsigned long long)filesystem->used_bytes,
+! 					   (unsigned long long)filesystem->free_bytes,
+! 					   (unsigned long long)filesystem->total_bytes,
+! 					   (unsigned long long)fsp.fsu_blocksize);
+  			}
+  		} else {
+  			// failed to retrieve file system data or not mounted?
+*** plugins/check_smtp.c.orig
+--- plugins/check_smtp.c
+***************
+*** 745,760 ****
+  			if (tmp.error != MP_PARSING_SUCCESS) {
+  				die(STATE_UNKNOWN, "failed to parse critical time threshold");
+  			}
+  			result.config.connection_time =
+! 				mp_thresholds_set_warn(result.config.connection_time, tmp.range);
+  		} break;
+  		case 'w': /* warning time threshold */ {
+  			mp_range_parsed tmp = mp_parse_range_string(optarg);
+  			if (tmp.error != MP_PARSING_SUCCESS) {
+  				die(STATE_UNKNOWN, "failed to parse warning time threshold");
+  			}
+  			result.config.connection_time =
+! 				mp_thresholds_set_crit(result.config.connection_time, tmp.range);
+  		} break;
+  		case 'v': /* verbose */
+  			verbose++;
+--- 745,763 ----
+  			if (tmp.error != MP_PARSING_SUCCESS) {
+  				die(STATE_UNKNOWN, "failed to parse critical time threshold");
+  			}
++ 			/* recipes/monplugins/hpux.patch: the release sets the warning
++ 			   threshold here and the critical one under -w */
+  			result.config.connection_time =
+! 				mp_thresholds_set_crit(result.config.connection_time, tmp.range);
+  		} break;
+  		case 'w': /* warning time threshold */ {
+  			mp_range_parsed tmp = mp_parse_range_string(optarg);
+  			if (tmp.error != MP_PARSING_SUCCESS) {
+  				die(STATE_UNKNOWN, "failed to parse warning time threshold");
+  			}
++ 			/* recipes/monplugins/hpux.patch: see -c */
+  			result.config.connection_time =
+! 				mp_thresholds_set_warn(result.config.connection_time, tmp.range);
+  		} break;
+  		case 'v': /* verbose */
+  			verbose++;
+*** plugins/check_curl.d/check_curl_helpers.c.orig
+--- plugins/check_curl.d/check_curl_helpers.c
+***************
+*** 9,14 ****
+--- 9,16 ----
+  #include <string.h>
+  #include <sys/socket.h>
+  #include "../utils.h"
++ /* recipes/monplugins/hpux.patch: for hpux_getaddrinfo() */
++ #include "../netutils.h"
+  #include "check_curl.d/config.h"
+  #include "output.h"
+  #include "perfdata.h"
+***************
+*** 1207,1213 ****
+  	};
+  
+  	struct addrinfo *result;
+! 	int errcode = getaddrinfo(host, NULL, &hints, &result);
+  	if (errcode != 0) {
+  		return errcode;
+  	}
+--- 1209,1217 ----
+  	};
+  
+  	struct addrinfo *result;
+! 	/* HP-UX 11.11 (recipes/monplugins/hpux.patch): see netutils.c. This list is
+! 	   only for https; libcurl looks for the address itself otherwise. */
+! 	int errcode = hpux_getaddrinfo(host, NULL, &hints, &result);
+  	if (errcode != 0) {
+  		return errcode;
+  	}
+*** plugins/check_snmp.d/check_snmp_helpers.c.orig
+--- plugins/check_snmp.d/check_snmp_helpers.c
+***************
+*** 242,248 ****
+  				printf("Debug: Got counter64\n");
+  			}
+  			struct counter64 tmp = *(vars->val.counter64);
+! 			uint64_t counter = (tmp.high << 32) + tmp.low;
+  			result.response_values[result.number_of_results].value.uIntVal = counter;
+  			result.response_values[result.number_of_results].type = vars->type;
+  		} break;
+--- 242,250 ----
+  				printf("Debug: Got counter64\n");
+  			}
+  			struct counter64 tmp = *(vars->val.counter64);
+! 			/* HP-UX 11.11 (recipes/monplugins/hpux.patch): a u_long has 32
+! 			   bits here, and a shift by 32 of it has no defined result */
+! 			uint64_t counter = ((uint64_t)tmp.high << 32) + tmp.low;
+  			result.response_values[result.number_of_results].value.uIntVal = counter;
+  			result.response_values[result.number_of_results].type = vars->type;
+  		} break;
+***************
+*** 898,904 ****
+  char *_np_state_generate_key(int argc, char **argv) {
+  	unsigned char result[256];
+  
+! #ifdef USE_OPENSSL
+  	/*
+  	 * This code path is chosen if openssl is available (which should be the most common
+  	 * scenario). Alternatively, the gnulib implementation/
+--- 900,908 ----
+  char *_np_state_generate_key(int argc, char **argv) {
+  	unsigned char result[256];
+  
+! 	/* recipes/monplugins/hpux.patch: the name configure gives it. Nothing
+! 	   defines USE_OPENSSL any more, and the other half does not compile. */
+! #ifdef MOPL_USE_OPENSSL
+  	/*
+  	 * This code path is chosen if openssl is available (which should be the most common
+  	 * scenario). Alternatively, the gnulib implementation/
+*** plugins-root/check_dhcp.c.orig
+--- plugins-root/check_dhcp.c
+***************
+*** 85,91 ****
+  
+  #	include <signal.h>
+  #	include <ctype.h>
+! #	include <sys/stropts.h>
+  #	include <sys/poll.h>
+  #	include <sys/dlpi.h>
+  
+--- 85,93 ----
+  
+  #	include <signal.h>
+  #	include <ctype.h>
+! /* HP-UX 11.11 (recipes/monplugins/hpux.patch): getmsg(), putmsg() and struct
+!    strbuf are documented for <stropts.h> */
+! #	include <stropts.h>
+  #	include <sys/poll.h>
+  #	include <sys/dlpi.h>
+  
+*** plugins-root/check_icmp.c.orig
+--- plugins-root/check_icmp.c
+***************
+*** 76,82 ****
+  #include <stdint.h>
+  #include <sys/socket.h>
+  #include <assert.h>
+! #include <sys/select.h>
+  
+  #include "../lib/states.h"
+  #include "./check_icmp.d/config.h"
+--- 76,86 ----
+  #include <stdint.h>
+  #include <sys/socket.h>
+  #include <assert.h>
+! /* HP-UX 11.11 (recipes/monplugins/hpux.patch): no <sys/select.h>; select() and
+!    fd_set are in <sys/time.h>, which is included above. */
+! #ifndef __hpux
+! #	include <sys/select.h>
+! #endif
+  
+  #include "../lib/states.h"
+  #include "./check_icmp.d/config.h"
+***************
+*** 832,838 ****
+  	textdomain(PACKAGE);
+  
+  	/* POSIXLY_CORRECT might break things, so unset it (the portable way) */
+! 	environ = NULL;
+  
+  	/* determine program- and service-name quickly */
+  	progname = strrchr(argv[0], '/');
+--- 836,846 ----
+  	textdomain(PACKAGE);
+  
+  	/* POSIXLY_CORRECT might break things, so unset it (the portable way) */
+! 	/* HP-UX 11.11 (recipes/monplugins/hpux.patch): an empty list and not a null
+! 	   pointer. The libc reads the list again later on (getenv() for TZ, NLSPATH
+! 	   and others). */
+! 	static char *no_environment[] = {NULL};
+! 	environ = no_environment;
+  
+  	/* determine program- and service-name quickly */
+  	progname = strrchr(argv[0], '/');
+***************
+*** 1520,1526 ****
+  		gettimeofday(received_timestamp, NULL);
+  	}
+  #else
+! 	gettimeofday(tv, NULL);
+  #endif // SO_TIMESTAMP
+  
+  	return (result);
+--- 1528,1536 ----
+  		gettimeofday(received_timestamp, NULL);
+  	}
+  #else
+! 	/* HP-UX 11.11 (recipes/monplugins/hpux.patch): no SO_TIMESTAMP, and nobody
+! 	   compiled this line since the name of the argument changed */
+! 	gettimeofday(received_timestamp, NULL);
+  #endif // SO_TIMESTAMP
+  
+  	return (result);
+***************
+*** 1744,1750 ****
+  
+  	int error;
+  	struct addrinfo *res;
+! 	if ((error = getaddrinfo(arg, NULL, &hints, &res)) != 0) {
+  		errno = 0;
+  		crash("Failed to resolve %s: %s", arg, gai_strerror(error));
+  		result.error_code = ERROR;
+--- 1754,1762 ----
+  
+  	int error;
+  	struct addrinfo *res;
+! 	/* HP-UX 11.11 (recipes/monplugins/hpux.patch): IPv4 only, see netutils.c. An
+! 	   IPv6 address among the targets ends the run at socket(). */
+! 	if ((error = hpux_getaddrinfo(arg, NULL, &hints, &res)) != 0) {
+  		errno = 0;
+  		crash("Failed to resolve %s: %s", arg, gai_strerror(error));
+  		result.error_code = ERROR;
+***************
+*** 2078,2084 ****
+--- 2090,2102 ----
+  
+  	/* mop up the occasional odd byte */
+  	if (packet_size == 1) {
++ #ifdef __hpux
++ 		/* HP-UX 11.11 (recipes/monplugins/hpux.patch): the first byte of a pair
++ 		   is the upper half on this processor (-b with an odd number) */
++ 		sum += *((uint8_t *)packet) << 8;
++ #else
+  		sum += *((uint8_t *)packet);
++ #endif
+  	}
+  
+  	sum = (sum >> 16) + (sum & 0xffff); /* add hi 16 to low 16 */
+*** plugins-scripts/check_log.sh.orig
+--- plugins-scripts/check_log.sh
+***************
+*** 196,209 ****
+  
+  # The temporary file that the script should use while
+  # processing the log file.
+! if [ -x /bin/mktemp ]; then
+! 
+!     tempdiff=$(/bin/mktemp /tmp/check_log.XXXXXXXXXX)
+  else
+!     tempdiff=$(/bin/date '+%H%M%S')
+!     tempdiff="/tmp/check_log.${tempdiff}"
+!     touch "$tempdiff"
+!     chmod 600 "$tempdiff"
+  fi
+  
+  diff "$logfile" "$oldlog" | grep -v "^>" > "$tempdiff"
+--- 196,210 ----
+  
+  # The temporary file that the script should use while
+  # processing the log file.
+! # HP-UX 11.11 (recipes/monplugins/hpux.patch): HP's mktemp takes no
+! # template and creates no private file. The file is made in a directory of
+! # its own; mkdir fails when the name is there already, as a link too.
+! tempdir="${TMPDIR:-/var/tmp}/chklog.$$"
+! if (umask 077 && mkdir "$tempdir"); then
+!     tempdiff="$tempdir/diff"
+  else
+!     echo "Log check error: Cannot create the directory $tempdir"
+!     exit "$STATE_UNKNOWN"
+  fi
+  
+  diff "$logfile" "$oldlog" | grep -v "^>" > "$tempdiff"
+***************
+*** 231,236 ****
+--- 232,239 ----
+  fi
+  
+  rm -f "$tempdiff"
++ # HP-UX 11.11 (recipes/monplugins/hpux.patch): and the directory above.
++ rmdir "$tempdir"
+  cat "$logfile" > "$oldlog"
+  
+  if [ "$count" = "0" ]; then # no matches, exit with no error

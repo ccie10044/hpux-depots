@@ -1,0 +1,7 @@
+#!/usr/bin/sh
+# Nothing to do, on purpose. The plugins are called by their full path, so
+# there is no link in /usr/local/bin; the release has no manual pages; and
+# /opt/nrpe/libexec, where the sample configuration of the NRPE depot looks
+# for them, is the owner's to make
+# (/opt/monplugins/share/doc/monplugins/README.hpux).
+exit 0

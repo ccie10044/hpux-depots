@@ -1,0 +1,23 @@
+product
+tag msmtp
+revision 1.8.34
+title msmtp
+description msmtp 1.8.34 (SMTP client with a sendmail command line) built on HP-UX 11.11 with GCC 9.5.0, with OpenSSL 3.5.10 linked in. TLS, and the authentication methods plain, login, cram-md5, external, oauthbearer and xoauth2. Installs under /opt/msmtp; ships no configuration file, no certificate bundle and no link named sendmail.
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/msmtp
+is_locatable false
+fileset
+tag RUN
+revision 1.8.34
+title msmtp runtime
+configure /build/src/msmtp.configure
+unconfigure /build/src/msmtp.unconfigure
+directory /build/pkg/msmtp-1.8.34/opt/msmtp = /opt/msmtp
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

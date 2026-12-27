@@ -1,0 +1,294 @@
+*** src/msgid.c.orig
+--- src/msgid.c
+***************
+*** 29,37 ****
+--- 29,50 ----
+  #include "xalloc.h"
+  #include "md5-apps.h"
+  
++ #if defined(__hpux) && !defined(CLOCK_BOOTTIME) && !defined(CLOCK_MONOTONIC)
++ /* HP-UX 11.11 (recipes/msmtp/hpux.patch): <time.h> has CLOCK_REALTIME,
++  * CLOCK_VIRTUAL and CLOCK_PROFILE and neither of the two clocks asked for
++  * below. The second reading is one more input of the MD5 that makes the
++  * Message-ID, beside the first reading, the process id, the host name and
++  * the sender; the real time is read twice. */
++ # define CLOCK_BOOTTIME CLOCK_REALTIME
++ #endif
+  #ifndef CLOCK_BOOTTIME
+  # define CLOCK_BOOTTIME CLOCK_MONOTONIC
+  #endif
++ #ifdef __hpux
++ /* src/tools.c. tools.h is not included here: this file has no config.h,
++  * and tools.h declares by what config.h found. */
++ extern char *get_hostname(void);
++ #endif
+  
+  char* create_msgid(const char* host, const char* domain, const char* envelope_from)
+  {
+***************
+*** 54,60 ****
+--- 67,84 ----
+      clock_gettime(CLOCK_REALTIME, &ts_real);
+      clock_gettime(CLOCK_BOOTTIME, &ts_boot);
+      pid = getpid();
++ #ifdef __hpux
++     /* HP-UX 11.11 (recipes/msmtp/hpux.patch): net_get_canonical_hostname()
++      * asks the name services of the host ("hosts: files dns") for the
++      * canonical name of this host, once for every mail that has no
++      * Message-ID, and the answer is used for nothing but the MD5 below. A
++      * mail must not wait for a name server for that: the name
++      * gethostname() gives is hashed instead (HOSTNAME from the environment
++      * first, as for %H in the configuration file). */
++     hostname = get_hostname();
++ #else
+      hostname = net_get_canonical_hostname(NULL);
++ #endif
+      hostname_len = strlen(hostname);
+      envelope_from_len = strlen(envelope_from);
+  
+*** src/msmtp.c.orig
+--- src/msmtp.c
+***************
+*** 27,32 ****
+--- 27,42 ----
+  #ifdef HAVE_CONFIG_H
+  # include "config.h"
+  #endif
++ #ifdef __hpux
++ /* HP-UX 11.11 (recipes/msmtp/hpux.patch): no --configure. It asks the name
++  * server for SRV records with res_query() and reads the answer in
++  * src/net.c through an unsigned short pointer into the packet, which is a
++  * bus error on PA-RISC when the record starts at an odd address; and it
++  * cannot be tried on a host whose test may ask no name server. Whatever
++  * configure found, the option answers "this system lacks libresolv" and
++  * the status 69, and the recipe links no resolver library. */
++ # undef HAVE_LIBRESOLV
++ #endif
+  
+  #include <stdio.h>
+  #include <stdlib.h>
+*** src/net.c.orig
+--- src/net.c
+***************
+*** 25,30 ****
+--- 25,36 ----
+  #ifdef HAVE_CONFIG_H
+  # include "config.h"
+  #endif
++ #ifdef __hpux
++ /* HP-UX 11.11 (recipes/msmtp/hpux.patch): no SRV lookup, see the same
++  * lines in msmtp.c. net_get_srv_record() below then returns
++  * NET_ELIBFAILED and has no caller. */
++ # undef HAVE_LIBRESOLV
++ #endif
+  
+  #ifdef W32_NATIVE
+  # define WIN32_LEAN_AND_MEAN    /* do not include more than necessary */
+***************
+*** 669,674 ****
+--- 675,685 ----
+      int cause;
+      char nameinfo_buffer[NI_MAXHOST];
+      char *idn_hostname = NULL;
++ #if defined(__hpux) && defined(AI_NUMERICHOST)
++     /* HP-UX 11.11 (recipes/msmtp/hpux.patch): set when the host was given
++      * as an IPv4 address in digits, see below. */
++     int numeric_host = 0;
++ #endif
+  
+      if (socketname)
+      {
+***************
+*** 752,759 ****
+--- 763,795 ----
+  #elif defined(HAVE_LIBIDN)
+      idn2_to_ascii_lz(hostname, &idn_hostname, IDN2_NFC_INPUT | IDN2_NONTRANSITIONAL);
+  #endif
++ #if defined(__hpux) && defined(AI_NUMERICHOST)
++     /* HP-UX 11.11 (recipes/msmtp/hpux.patch): the host is tried as an IPv4
++      * address in digits first, with AI_NUMERICHOST, which keeps the name
++      * services of the system ("hosts: files dns") out of it. Whether the
++      * getaddrinfo() of that libc asks them about a string like "127.0.0.1"
++      * without the flag was not seen, and an msmtp that is given an address
++      * has to send with the name server down. A host that is not such an
++      * address goes on to the lookup as before. */
++     hints.ai_family = AF_INET;
++     hints.ai_protocol = IPPROTO_TCP;
++     hints.ai_flags = AI_NUMERICHOST;
++     error_code = getaddrinfo(hostname, port_string, &hints, &res0);
++     if (error_code == 0)
++     {
++         numeric_host = 1;
++     }
++     else
++     {
++         hints.ai_family = PF_UNSPEC;
++         hints.ai_protocol = 0;
++         hints.ai_flags = 0;
++         error_code = getaddrinfo(hostname, port_string, &hints, &res0);
++     }
++ #else
+      error_code = getaddrinfo(idn_hostname ? idn_hostname : hostname,
+              port_string, &hints, &res0);
++ #endif
+      free(idn_hostname);
+      free(port_string);
+      if (error_code)
+***************
+*** 829,834 ****
+--- 865,881 ----
+      {
+          if (canonical_name)
+          {
++ #if defined(__hpux) && defined(AI_NUMERICHOST)
++             /* HP-UX 11.11 (recipes/msmtp/hpux.patch): no reverse lookup
++              * for a host that was given as an address. --serverinfo then
++              * prints the address alone, as it does on any system for an
++              * address that has no name. */
++             if (numeric_host)
++             {
++                 *canonical_name = NULL;
++             }
++             else
++ #endif
+              if (getnameinfo(res->ai_addr, res->ai_addrlen, nameinfo_buffer,
+                          sizeof(nameinfo_buffer), NULL, 0, NI_NAMEREQD) == 0)
+              {
+*** src/tools.c.orig
+--- src/tools.c
+***************
+*** 176,181 ****
+--- 176,230 ----
+  }
+  #endif
+  
++ #ifdef __hpux
++ /*
++  * tmpfile() for HP-UX 11.11 (recipes/msmtp/hpux.patch)
++  *
++  * The tmpfile() of that libc takes its name from tmpnam(), which knows the
++  * directory P_tmpdir of <stdio.h> (/var/tmp) and nothing else: TMPDIR is
++  * not asked, and the file gets the mode the umask of the caller leaves.
++  * msmtp keeps the header of every mail in such a file. This one is made in
++  * the directory TMPDIR names (/var/tmp when it is not set), with the mode
++  * 600 whatever the umask is, and is unlinked before it is used.
++  */
++ FILE *hpux_tmpfile(void)
++ {
++     const char *dir;
++     char *name;
++     mode_t mask;
++     int fd;
++     int e;
++     FILE *f;
++ 
++     dir = getenv("TMPDIR");
++     if (!dir || dir[0] == '\0')
++     {
++         dir = "/var/tmp";
++     }
++     name = xasprintf("%s/msmtpXXXXXX", dir);
++     mask = umask(077);
++     fd = mkstemp(name);
++     e = errno;
++     (void)umask(mask);
++     if (fd < 0)
++     {
++         free(name);
++         errno = e;
++         return NULL;
++     }
++     (void)unlink(name);
++     free(name);
++     if (!(f = fdopen(fd, "w+")))
++     {
++         e = errno;
++         (void)close(fd);
++         errno = e;
++         return NULL;
++     }
++     return f;
++ }
++ #endif
++ 
+  /*
+   * link()
+   *
+***************
+*** 911,917 ****
+--- 960,998 ----
+      saved_locale = xstrdup(old_locale);
+      setlocale(LC_ALL, "C");
+  #endif
++ #ifdef __hpux
++     /* HP-UX 11.11 (recipes/msmtp/hpux.patch): the strftime() of that libc
++      * writes the name of the time zone for %z ("EST"), and RFC 5322 wants
++      * the offset from UTC in digits ("-0500"). The offset is the difference
++      * between the local time and the UTC of the same moment, in minutes;
++      * the two differ by one day at most. gmtime() may answer in the buffer
++      * of localtime(), hence the copy. */
++     {
++         struct tm local = *lt;
++         struct tm *utc = gmtime(&t);
++         long minutes;
++         int days;
++         size_t n;
++ 
++         days = local.tm_yday - utc->tm_yday;
++         if (local.tm_year != utc->tm_year)
++         {
++             days = (local.tm_year > utc->tm_year) ? 1 : -1;
++         }
++         minutes = days * 1440L + (local.tm_hour - utc->tm_hour) * 60L
++             + (local.tm_min - utc->tm_min);
++         n = strftime(rfc2822_timestamp, 32, "%a, %d %b %Y %H:%M:%S", &local);
++         if (n > 0 && n + 7 <= 32)
++         {
++             snprintf(rfc2822_timestamp + n, 32 - n, " %c%02ld%02ld",
++                     minutes < 0 ? '-' : '+',
++                     (minutes < 0 ? -minutes : minutes) / 60,
++                     (minutes < 0 ? -minutes : minutes) % 60);
++         }
++     }
++ #else
+      strftime(rfc2822_timestamp, 32, "%a, %d %b %Y %T %z", lt);
++ #endif
+  #ifdef ENABLE_NLS
+      /* Restore the original locale */
+      setlocale(LC_ALL, saved_locale);
+*** src/tools.h.orig
+--- src/tools.h
+***************
+*** 81,86 ****
+--- 81,94 ----
+  #define tmpfile() w32_tmpfile()
+  FILE *w32_tmpfile(void);
+  #endif
++ #ifdef __hpux
++ /* HP-UX 11.11 (recipes/msmtp/hpux.patch): the tmpfile() of that libc does
++  * not ask TMPDIR; see hpux_tmpfile() in tools.c. <stdio.h> is included
++  * above, so its own declaration of tmpfile() is not rewritten by this. */
++ #undef tmpfile
++ #define tmpfile() hpux_tmpfile()
++ FILE *hpux_tmpfile(void);
++ #endif
+  
+  /*
+   * link() - only for systems that lack it
+*** src/xalloc.c.orig
+--- src/xalloc.c
+***************
+*** 29,34 ****
+--- 29,40 ----
+  #include <stdint.h>
+  #include <string.h>
+  #include <stdarg.h>
++ #ifdef __hpux
++ /* HP-UX 11.11 (recipes/msmtp/hpux.patch): INT_MAX in the vasprintf() below,
++  * which is compiled where the libc has no vasprintf(). The headers above
++  * bring <limits.h> with them on glibc; whether HP's do was not seen. */
++ # include <limits.h>
++ #endif
+  
+  #include "xalloc.h"
+  
