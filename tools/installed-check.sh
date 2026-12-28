@@ -146,6 +146,9 @@ cd $V
 chk git-commit "1 commit, 0 lines of complaint" "$commits commit, `wc -l < git.out | tr -d ' '` lines of complaint"
 out=$(cd repo && git fsck --full 2>&1 | grep -v -c '^Checking')
 chk git-fsck "0" "$out"
+# HP's fflush(NULL) drops what was read from a pipe; git calls it before a filter.
+out=$(cd repo && git config filter.up.clean 'tr a-z A-Z' && echo 'f* filter=up' > .gitattributes && for f in f1 f2 f3; do echo $f > $f; done && ls f? | git hash-object --stdin-paths | wc -l | tr -d ' ')
+chk git-pipe "3" "$out"
 out=$(xxhsum a.txt > x.sum 2> /dev/null && xxhsum -c x.sum 2>&1)
 chk xxhsum "a.txt: OK" "$out"
 out=$(sipcalc 192.0.2.0/24 2>&1 | grep 'Broadcast address')
@@ -623,6 +626,13 @@ chk nuttcp "nuttcp-" "$(nuttcp -V 2>&1)"
 chk nawk "3 5" "$(nawk 'BEGIN { print length("abc"), index("hello", "o") }' 2>&1)"
 chk dropbear "Dropbear v20" "$(dbclient -V 2>&1) $(dropbear -V 2>&1)"
 chk uncrustify "Uncrustify-0" "$(uncrustify --version 2>&1)"
+mkdir cc; printf '12/27/2026 @ 10:00 -> 12/27/2026 @ 11:00 |a meeting\n' > cc/apts
+chk calcurse "a meeting" "$(calcurse -D cc -q -a -d 12/27/2026 2>&1)"
+# Berlin in July is two hours before UTC; the libc does not know the name.
+mkdir cz; printf 'BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\nDTSTART;TZID=Europe/Berlin:20270701T120000\nDURATION:PT1H\nSUMMARY:a zone\nEND:VEVENT\nEND:VCALENDAR\n' > z.ics
+TZ=UTC0 calcurse -D cz -q -i z.ics > /dev/null 2>&1
+chk calcurse-zone "07/01/2027 @ 10:00" "$(cat cz/apts)"
+chk siege "SIEGE 4" "$(siege -V 2>&1 | grep SIEGE)"
 echo "$n checks, $bad failed; scratch $V"
 echo VERIFY-DONE
 [ $bad = 0 ]

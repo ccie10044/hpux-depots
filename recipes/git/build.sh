@@ -277,6 +277,12 @@ grep "hpux_weak_bytes" wrapper.c > /dev/null
 #   CURL_LDFLAGS    set, so that git does not ask curl-config --libs, which
 #                   names the shared libcurl. CURLDIR and ZLIB_PATH are not
 #                   used: both add -Wl,-rpath, which HP ld does not know.
+#   -Dfflush=hpux_fflush  git calls fflush(NULL) before it starts a program, and
+#                   that of the 11.11 libc drops what was read from a pipe:
+#                   with a clean filter, "git update-index --stdin" and "git
+#                   hash-object --stdin-paths" did the first name of the list
+#                   and left out the others without a word.
+"$CC" -std=gnu99 -O2 -c /sd/xfer/tools/hpux-fflush.c -o hpux-fflush.o
 cat > config.mak << EOF
 CC = $CC
 CFLAGS = -O2
@@ -307,6 +313,8 @@ INSTALL_SYMLINKS = YesPlease
 BASIC_CFLAGS += -D_REENTRANT -D_LARGEFILE_SOURCE -Dstrtoull=strtoumax
 BASIC_CFLAGS += $C99DEF$C99FMT
 BASIC_CFLAGS += -I$ZLIB/include -I$CURL/include
+BASIC_CFLAGS += -Dfflush=hpux_fflush
+EXTLIBS += $SRC/hpux-fflush.o
 LDFLAGS = -L$STATIC
 CURL_CONFIG = $CURL/bin/curl-config
 CURL_LDFLAGS =$CURLLIBS
@@ -480,6 +488,20 @@ if "$GIT" commit -q -a -m "the hook says no" > "$T/hook.out" 2>&1; then
 fi
 n=$("$GIT" log --oneline | wc -l | tr -d ' ')
 eq "$n" 5 "commits in clone b after the two hook cases"
+
+# A filter is a program started while the list of names is read from a pipe.
+"$GIT" init -q "$T/f"
+cd "$T/f"
+"$GIT" config filter.up.clean 'tr a-z A-Z'
+echo '*.txt filter=up' > .gitattributes
+for i in 1 2 3 4 5; do echo "file $i" > $i.txt; done
+n=$(ls *.txt | "$GIT" hash-object --stdin-paths | wc -l | tr -d ' ')
+eq "$n" 5 "hash-object --stdin-paths with a filter"
+ls *.txt | "$GIT" update-index --add --stdin
+v=$(echo $("$GIT" ls-files))
+eq "$v" "1.txt 2.txt 3.txt 4.txt 5.txt" "update-index --stdin with a filter"
+v=$("$GIT" cat-file blob :5.txt)
+eq "$v" "FILE 5" "a filtered file"
 cd "$T"
 
 # The built-ins are links, not 145 copies of a program of several megabytes.

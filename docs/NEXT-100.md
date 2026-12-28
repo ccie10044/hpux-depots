@@ -100,7 +100,7 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1082 | dropbear | 2026.95 | Small SSH server/client for POSIX-based system | released |
 | 1083 | iperf2 | 2.2.2 | Tool to measure maximum TCP and UDP bandwidth | released |
 | 1084 | nuttcp | 8.2.2 | Network performance measurement tool | released |
-| 1085 | siege | 4.2.2 | HTTP regression testing and benchmarking utility | listed |
+| 1085 | siege | 4.2.2 | HTTP regression testing and benchmarking utility | released |
 | 1086 | memcached | 1.6.47 | High performance, distributed memory object caching system | released |
 | 1087 | redis | 8.12.2 | Persistent key-value database, with built-in net interface | released |
 | 1088 | unbound | 1.26.3 | Validating, recursive, caching DNS resolver | released |
@@ -113,5 +113,5 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1095 | gdbm | 1.26 | GNU database manager | released |
 | 1096 | calc | 2.17.0.2 | Arbitrary precision calculator | released |
 | 1097 | remind | 06.03.09 | Sophisticated calendar and alarm | released |
-| 1098 | calcurse | 4.9.1 | Text-based personal organizer | listed |
+| 1098 | calcurse | 4.9.1 | Text-based personal organizer | released |
 | 1099 | vifm | 0.14.5 | Ncurses-based file manager with vi-like keybindings | released |

@@ -1,0 +1,23 @@
+product
+tag siege
+revision 4.2.2
+title siege
+description Siege 4.2.2, puts load on a web server and measures it, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/siege
+is_locatable false
+fileset
+tag RUN
+revision 4.2.2
+title siege runtime
+configure /build/src/siege.configure
+unconfigure /build/src/siege.unconfigure
+directory /build/pkg/siege-4.2.2/opt/siege = /opt/siege
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end
