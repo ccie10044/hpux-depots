@@ -9,6 +9,9 @@
 #   OTHER:<p>  another program, and the exit status is 1
 #   NOTHING    no program; before swinstall that is every name the depot links.
 #              With -i, for an installed depot, the exit status is 1 here too
+# A script whose first line names an interpreter that is not here is listed as
+# NOINTERPRETER, and the exit status is 1: patchutils 0.4.5 brings scripts for
+# /usr/bin/python3. One of the depot itself is looked for under the prefix.
 # It reads scripts only, and only a name written out as a command. A compiled
 # program that starts another by name, as GNU diff3 and sdiff start "diff",
 # is not seen here, and neither is a name kept in a variable, as xzgrep keeps
@@ -32,6 +35,12 @@ for P in "$@"; do
 		[ -f "$s" ] && [ ! -h "$s" ] || continue
 		sn=$(basename "$s")
 		head -n 1 "$s" 2>/dev/null | grep '^#!' > /dev/null || continue
+		i=$(head -n 1 "$s" | sed 's/^#! *//' | awk '{ print $1 }')
+		case "$i" in
+		"$inst"/*) t=$P${i#$inst} ;;
+		*) t=$i ;;
+		esac
+		[ -x "$t" ] || { echo "$(basename "$P"): $sn is for $i -> NOINTERPRETER"; rc=1; }
 		# One look for any of the names, then one for each.
 		pat='(^[[:space:]]*|exec |[|;&(][[:space:]]*)('"$all"')([[:space:]]|$)'
 		grep -E -e "$pat" "$s" < /dev/null > /dev/null || continue

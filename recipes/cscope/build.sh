@@ -491,7 +491,7 @@ cmp "$T/sort.out" "$T/sort.want" ||
 mancheck "$K/man/cscope.1" "Notices" "interactively examine a C program" \
   "CSCOPE_EDITOR" "cscope.po.out" "Find assignments to this symbol" "ParseTable::Recognize(int"
 
-# 0e. getopt_long(), built and tested by its own script (55 cases).
+# 0e. getopt_long(), built and tested by its own script.
 sh /sd/xfer/tools/hpux-getopt.sh "$K" "$CC"
 for f in "$K/libhpuxgetopt.a" "$K/include/getopt.h"; do
   [ -f "$f" ] || { echo "FAIL: hpux-getopt.sh left no $f"; exit 1; }

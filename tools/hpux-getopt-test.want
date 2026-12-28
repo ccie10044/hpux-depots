@@ -1,184 +1,906 @@
-== 
-end ind=1 rest=(none)
+==
+end ind=1 words:
 == -u
-r=u arg=(null) ind=2 idx=-1 flag=0
-end ind=2 rest=(none)
+r=u arg=(null) ind=2 idx=-1 flag=0 next=(none)
+end ind=2 words: -u
 == -p 5201
-r=p arg=5201 ind=3 idx=-1 flag=0
-end ind=3 rest=(none)
+r=p arg=5201 ind=3 idx=-1 flag=0 next=(none)
+end ind=3 words: -p 5201
 == -p5201
-r=p arg=5201 ind=2 idx=-1 flag=0
-end ind=2 rest=(none)
+r=p arg=5201 ind=2 idx=-1 flag=0 next=(none)
+end ind=2 words: -p5201
 == -uD1 -p 80
-r=u arg=(null) ind=1 idx=-1 flag=0
-r=D arg=(null) ind=1 idx=-1 flag=0
-r=1 arg=(null) ind=2 idx=-1 flag=0
-r=p arg=80 ind=4 idx=-1 flag=0
-end ind=4 rest=(none)
+r=u arg=(null) ind=1 idx=-1 flag=0 next=-uD1
+r=D arg=(null) ind=1 idx=-1 flag=0 next=-uD1
+r=1 arg=(null) ind=2 idx=-1 flag=0 next=-p
+r=p arg=80 ind=4 idx=-1 flag=0 next=(none)
+end ind=4 words: -uD1 -p 80
 == -ub 10M
-r=u arg=(null) ind=1 idx=-1 flag=0
-r=b arg=10M ind=3 idx=-1 flag=0
-end ind=3 rest=(none)
+r=u arg=(null) ind=1 idx=-1 flag=0 next=-ub
+r=b arg=10M ind=3 idx=-1 flag=0 next=(none)
+end ind=3 words: -ub 10M
 == -ub10M
-r=u arg=(null) ind=1 idx=-1 flag=0
-r=b arg=10M ind=2 idx=-1 flag=0
-end ind=2 rest=(none)
+r=u arg=(null) ind=1 idx=-1 flag=0 next=-ub10M
+r=b arg=10M ind=2 idx=-1 flag=0 next=(none)
+end ind=2 words: -ub10M
 == --port 5201
-r=p arg=5201 ind=3 idx=0 flag=0
-end ind=3 rest=(none)
+r=p arg=5201 ind=3 idx=0 flag=0 next=(none)
+end ind=3 words: --port 5201
 == --port=5201
-r=p arg=5201 ind=2 idx=0 flag=0
-end ind=2 rest=(none)
+r=p arg=5201 ind=2 idx=0 flag=0 next=(none)
+end ind=2 words: --port=5201
 == --port=
-r=p arg= ind=2 idx=0 flag=0
-end ind=2 rest=(none)
+r=p arg= ind=2 idx=0 flag=0 next=(none)
+end ind=2 words: --port=
 == --udp --bidir
-r=u arg=(null) ind=2 idx=6 flag=0
-r=301 arg=(null) ind=3 idx=11 flag=0
-end ind=3 rest=(none)
+r=u arg=(null) ind=2 idx=6 flag=0 next=--bidir
+r=301 arg=(null) ind=3 idx=11 flag=0 next=(none)
+end ind=3 words: --udp --bidir
 == --bidir=x
-r=? arg=(null) ind=2 idx=-1 flag=0 opt=301
-end ind=2 rest=(none)
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=301 next=(none)
+end ind=2 words: --bidir=x
 == --udp=1
-r=? arg=(null) ind=2 idx=-1 flag=0 opt=u
-end ind=2 rest=(none)
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=u next=(none)
+end ind=2 words: --udp=1
 == --port
-r=? arg=(null) ind=2 idx=-1 flag=0 opt=p
-end ind=2 rest=(none)
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=p next=(none)
+end ind=2 words: --port
 == -p
-r=? arg=(null) ind=2 idx=-1 flag=0 opt=p
-end ind=2 rest=(none)
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=p next=(none)
+end ind=2 words: -p
 == --nosuch
-r=? arg=(null) ind=2 idx=-1 flag=0 opt=0
-end ind=2 rest=(none)
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=0 next=(none)
+end ind=2 words: --nosuch
 == --nosuch=1
-r=? arg=(null) ind=2 idx=-1 flag=0 opt=0
-end ind=2 rest=(none)
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=0 next=(none)
+end ind=2 words: --nosuch=1
 == -x
-r=? arg=(null) ind=2 idx=-1 flag=0 opt=x
-end ind=2 rest=(none)
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=x next=(none)
+end ind=2 words: -x
 == -ux -p 1
-r=u arg=(null) ind=1 idx=-1 flag=0
-r=? arg=(null) ind=2 idx=-1 flag=0 opt=x
-r=p arg=1 ind=4 idx=-1 flag=0
-end ind=4 rest=(none)
+r=u arg=(null) ind=1 idx=-1 flag=0 next=-ux
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=x next=-p
+r=p arg=1 ind=4 idx=-1 flag=0 next=(none)
+end ind=4 words: -ux -p 1
 == -:
-r=? arg=(null) ind=2 idx=-1 flag=0 opt=:
-end ind=2 rest=(none)
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=: next=(none)
+end ind=2 words: -:
 == --debug
-r=d arg=(null) ind=2 idx=8 flag=0
-end ind=2 rest=(none)
+r=d arg=(null) ind=2 idx=8 flag=0 next=(none)
+end ind=2 words: --debug
 == --debug=3
-r=d arg=3 ind=2 idx=8 flag=0
-end ind=2 rest=(none)
+r=d arg=3 ind=2 idx=8 flag=0 next=(none)
+end ind=2 words: --debug=3
 == --debug 3
-r=d arg=(null) ind=2 idx=8 flag=0
-end ind=2 rest=3
+r=d arg=(null) ind=2 idx=8 flag=0 next=3
+end ind=2 words: --debug 3
 == -d
-r=d arg=(null) ind=2 idx=-1 flag=0
-end ind=2 rest=(none)
+r=d arg=(null) ind=2 idx=-1 flag=0 next=(none)
+end ind=2 words: -d
 == -d3
-r=d arg=3 ind=2 idx=-1 flag=0
-end ind=2 rest=(none)
+r=d arg=3 ind=2 idx=-1 flag=0 next=(none)
+end ind=2 words: -d3
 == -d 3
-r=d arg=(null) ind=2 idx=-1 flag=0
-end ind=2 rest=3
+r=d arg=(null) ind=2 idx=-1 flag=0 next=3
+end ind=2 words: -d 3
 == -ud3
-r=u arg=(null) ind=1 idx=-1 flag=0
-r=d arg=3 ind=2 idx=-1 flag=0
-end ind=2 rest=(none)
+r=u arg=(null) ind=1 idx=-1 flag=0 next=-ud3
+r=d arg=3 ind=2 idx=-1 flag=0 next=(none)
+end ind=2 words: -ud3
 == --timestamps
-r=300 arg=(null) ind=2 idx=10 flag=0
-end ind=2 rest=(none)
+r=300 arg=(null) ind=2 idx=10 flag=0 next=(none)
+end ind=2 words: --timestamps
 == --timestamps=%H:%M
-r=300 arg=%H:%M ind=2 idx=10 flag=0
-end ind=2 rest=(none)
+r=300 arg=%H:%M ind=2 idx=10 flag=0 next=(none)
+end ind=2 words: --timestamps=%H:%M
 == --pre
-r=303 arg=(null) ind=2 idx=14 flag=0
-end ind=2 rest=(none)
+r=303 arg=(null) ind=2 idx=14 flag=0 next=(none)
+end ind=2 words: --pre
 == --pref
-r=304 arg=(null) ind=2 idx=15 flag=0
-end ind=2 rest=(none)
+r=304 arg=(null) ind=2 idx=15 flag=0 next=(none)
+end ind=2 words: --pref
 == --pr
-r=? arg=(null) ind=2 idx=-1 flag=0 opt=0
-end ind=2 rest=(none)
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=0 next=(none)
+end ind=2 words: --pr
 == --po 80
-r=p arg=80 ind=3 idx=0 flag=0
-end ind=3 rest=(none)
+r=p arg=80 ind=3 idx=0 flag=0 next=(none)
+end ind=3 words: --po 80
 == --po=80
-r=p arg=80 ind=2 idx=0 flag=0
-end ind=2 rest=(none)
+r=p arg=80 ind=2 idx=0 flag=0 next=(none)
+end ind=2 words: --po=80
 == --b
-r=? arg=(null) ind=2 idx=-1 flag=0 opt=0
-end ind=2 rest=(none)
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=0 next=(none)
+end ind=2 words: --b
 == --bi
-r=? arg=(null) ind=2 idx=-1 flag=0 opt=0
-end ind=2 rest=(none)
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=0 next=(none)
+end ind=2 words: --bi
 == --same
-r=305 arg=(null) ind=2 idx=16 flag=0
-end ind=2 rest=(none)
+r=305 arg=(null) ind=2 idx=16 flag=0 next=(none)
+end ind=2 words: --same
 == --flagopt
-r=0 arg=(null) ind=2 idx=13 flag=7
-end ind=2 rest=(none)
+r=0 arg=(null) ind=2 idx=13 flag=7 next=(none)
+end ind=2 words: --flagopt
 == --flagopt --udp
-r=0 arg=(null) ind=2 idx=13 flag=7
-r=u arg=(null) ind=3 idx=6 flag=7
-end ind=3 rest=(none)
+r=0 arg=(null) ind=2 idx=13 flag=7 next=--udp
+r=u arg=(null) ind=3 idx=6 flag=7 next=(none)
+end ind=3 words: --flagopt --udp
 == -- -u
-end ind=2 rest=-u
+end ind=2 words: -- -u
 == -u -- -p
-r=u arg=(null) ind=2 idx=-1 flag=0
-end ind=3 rest=-p
+r=u arg=(null) ind=2 idx=-1 flag=0 next=--
+end ind=3 words: -u -- -p
 == -u file -p 1
-r=u arg=(null) ind=2 idx=-1 flag=0
-end ind=2 rest=file
+r=u arg=(null) ind=2 idx=-1 flag=0 next=file
+r=p arg=1 ind=5 idx=-1 flag=0 next=(none)
+end ind=4 words: -u -p 1 file
 == file -u
-end ind=1 rest=file
+r=u arg=(null) ind=3 idx=-1 flag=0 next=(none)
+end ind=2 words: -u file
 == -
-end ind=1 rest=-
+end ind=1 words: -
 == -u - -p 1
-r=u arg=(null) ind=2 idx=-1 flag=0
-end ind=2 rest=-
+r=u arg=(null) ind=2 idx=-1 flag=0 next=-
+r=p arg=1 ind=5 idx=-1 flag=0 next=(none)
+end ind=4 words: -u -p 1 -
 == --bind-dev eth0 -c host
-r=302 arg=eth0 ind=3 idx=12 flag=0
-r=c arg=host ind=5 idx=-1 flag=0
-end ind=5 rest=(none)
+r=302 arg=eth0 ind=3 idx=12 flag=0 next=-c
+r=c arg=host ind=5 idx=-1 flag=0 next=(none)
+end ind=5 words: --bind-dev eth0 -c host
 == -c host --bind-dev=eth0 -V
-r=c arg=host ind=3 idx=-1 flag=0
-r=302 arg=eth0 ind=4 idx=12 flag=0
-r=V arg=(null) ind=5 idx=-1 flag=0
-end ind=5 rest=(none)
+r=c arg=host ind=3 idx=-1 flag=0 next=--bind-dev=eth0
+r=302 arg=eth0 ind=4 idx=12 flag=0 next=-V
+r=V arg=(null) ind=5 idx=-1 flag=0 next=(none)
+end ind=5 words: -c host --bind-dev=eth0 -V
 == -1V
-r=1 arg=(null) ind=1 idx=-1 flag=0
-r=V arg=(null) ind=2 idx=-1 flag=0
-end ind=2 rest=(none)
+r=1 arg=(null) ind=1 idx=-1 flag=0 next=-1V
+r=V arg=(null) ind=2 idx=-1 flag=0 next=(none)
+end ind=2 words: -1V
 == --help -h
-r=h arg=(null) ind=2 idx=9 flag=0
-r=h arg=(null) ind=3 idx=-1 flag=0
-end ind=3 rest=(none)
+r=h arg=(null) ind=2 idx=9 flag=0 next=-h
+r=h arg=(null) ind=3 idx=-1 flag=0 next=(none)
+end ind=3 words: --help -h
 == -h --help extra
-r=h arg=(null) ind=2 idx=-1 flag=0
-r=h arg=(null) ind=3 idx=9 flag=0
-end ind=3 rest=extra
+r=h arg=(null) ind=2 idx=-1 flag=0 next=--help
+r=h arg=(null) ind=3 idx=9 flag=0 next=extra
+end ind=3 words: -h --help extra
 == -uu -V -V
-r=u arg=(null) ind=1 idx=-1 flag=0
-r=u arg=(null) ind=2 idx=-1 flag=0
-r=V arg=(null) ind=3 idx=-1 flag=0
-r=V arg=(null) ind=4 idx=-1 flag=0
-end ind=4 rest=(none)
+r=u arg=(null) ind=1 idx=-1 flag=0 next=-uu
+r=u arg=(null) ind=2 idx=-1 flag=0 next=-V
+r=V arg=(null) ind=3 idx=-1 flag=0 next=-V
+r=V arg=(null) ind=4 idx=-1 flag=0 next=(none)
+end ind=4 words: -uu -V -V
 == -f k -fm --format=g --fo m
-r=f arg=k ind=3 idx=-1 flag=0
-r=f arg=m ind=4 idx=-1 flag=0
-r=f arg=g ind=5 idx=1 flag=0
-r=f arg=m ind=7 idx=1 flag=0
-end ind=7 rest=(none)
+r=f arg=k ind=3 idx=-1 flag=0 next=-fm
+r=f arg=m ind=4 idx=-1 flag=0 next=--format=g
+r=f arg=g ind=5 idx=1 flag=0 next=--fo
+r=f arg=m ind=7 idx=1 flag=0 next=(none)
+end ind=7 words: -f k -fm --format=g --fo m
 == --client
-r=? arg=(null) ind=2 idx=-1 flag=0 opt=c
-end ind=2 rest=(none)
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=c next=(none)
+end ind=2 words: --client
 == -pb
-r=p arg=b ind=2 idx=-1 flag=0
-end ind=2 rest=(none)
+r=p arg=b ind=2 idx=-1 flag=0 next=(none)
+end ind=2 words: -pb
 == -up
-r=u arg=(null) ind=1 idx=-1 flag=0
-r=? arg=(null) ind=2 idx=-1 flag=0 opt=p
-end ind=2 rest=(none)
+r=u arg=(null) ind=1 idx=-1 flag=0 next=-up
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=p next=(none)
+end ind=2 words: -up
+== file -u -p 1
+r=u arg=(null) ind=3 idx=-1 flag=0 next=-p
+r=p arg=1 ind=5 idx=-1 flag=0 next=(none)
+end ind=4 words: -u -p 1 file
+== a b -u c -p 80 d --udp e
+r=u arg=(null) ind=4 idx=-1 flag=0 next=c
+r=p arg=80 ind=7 idx=-1 flag=0 next=d
+r=u arg=(null) ind=9 idx=6 flag=0 next=e
+end ind=5 words: -u -p 80 --udp a b c d e
+== a -ub 10M b
+r=u arg=(null) ind=2 idx=-1 flag=0 next=-ub
+r=b arg=10M ind=4 idx=-1 flag=0 next=b
+end ind=3 words: -ub 10M a b
+== a -- -u b
+end ind=2 words: -- a -u b
+== a b -- c -u
+end ind=2 words: -- a b c -u
+== a -u -- b -p 1
+r=u arg=(null) ind=3 idx=-1 flag=0 next=--
+end ind=3 words: -u -- a b -p 1
+== a --debug 3 -d 4
+r=d arg=(null) ind=3 idx=8 flag=0 next=3
+r=d arg=(null) ind=5 idx=-1 flag=0 next=4
+end ind=3 words: --debug -d a 3 4
+== a --nosuch b -u
+r=? arg=(null) ind=3 idx=-1 flag=0 opt=0 next=b
+r=u arg=(null) ind=5 idx=-1 flag=0 next=(none)
+end ind=3 words: --nosuch -u a b
+== a -p
+r=? arg=(null) ind=3 idx=-1 flag=0 opt=p next=(none)
+end ind=2 words: -p a
+== a b c
+end ind=1 words: a b c
+== a -u - -V -
+r=u arg=(null) ind=3 idx=-1 flag=0 next=-
+r=V arg=(null) ind=5 idx=-1 flag=0 next=-
+end ind=3 words: -u -V a - -
+== a --port 80 b --one-off c
+r=p arg=80 ind=4 idx=0 flag=0 next=b
+r=1 arg=(null) ind=6 idx=3 flag=0 next=c
+end ind=4 words: --port 80 --one-off a b c
+== POSIXLY_CORRECT:
+end ind=1 words:
+== POSIXLY_CORRECT: -u
+r=u arg=(null) ind=2 idx=-1 flag=0 next=(none)
+end ind=2 words: -u
+== POSIXLY_CORRECT: -p 5201
+r=p arg=5201 ind=3 idx=-1 flag=0 next=(none)
+end ind=3 words: -p 5201
+== POSIXLY_CORRECT: -p5201
+r=p arg=5201 ind=2 idx=-1 flag=0 next=(none)
+end ind=2 words: -p5201
+== POSIXLY_CORRECT: -uD1 -p 80
+r=u arg=(null) ind=1 idx=-1 flag=0 next=-uD1
+r=D arg=(null) ind=1 idx=-1 flag=0 next=-uD1
+r=1 arg=(null) ind=2 idx=-1 flag=0 next=-p
+r=p arg=80 ind=4 idx=-1 flag=0 next=(none)
+end ind=4 words: -uD1 -p 80
+== POSIXLY_CORRECT: -ub 10M
+r=u arg=(null) ind=1 idx=-1 flag=0 next=-ub
+r=b arg=10M ind=3 idx=-1 flag=0 next=(none)
+end ind=3 words: -ub 10M
+== POSIXLY_CORRECT: -ub10M
+r=u arg=(null) ind=1 idx=-1 flag=0 next=-ub10M
+r=b arg=10M ind=2 idx=-1 flag=0 next=(none)
+end ind=2 words: -ub10M
+== POSIXLY_CORRECT: --port 5201
+r=p arg=5201 ind=3 idx=0 flag=0 next=(none)
+end ind=3 words: --port 5201
+== POSIXLY_CORRECT: --port=5201
+r=p arg=5201 ind=2 idx=0 flag=0 next=(none)
+end ind=2 words: --port=5201
+== POSIXLY_CORRECT: --port=
+r=p arg= ind=2 idx=0 flag=0 next=(none)
+end ind=2 words: --port=
+== POSIXLY_CORRECT: --udp --bidir
+r=u arg=(null) ind=2 idx=6 flag=0 next=--bidir
+r=301 arg=(null) ind=3 idx=11 flag=0 next=(none)
+end ind=3 words: --udp --bidir
+== POSIXLY_CORRECT: --bidir=x
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=301 next=(none)
+end ind=2 words: --bidir=x
+== POSIXLY_CORRECT: --udp=1
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=u next=(none)
+end ind=2 words: --udp=1
+== POSIXLY_CORRECT: --port
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=p next=(none)
+end ind=2 words: --port
+== POSIXLY_CORRECT: -p
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=p next=(none)
+end ind=2 words: -p
+== POSIXLY_CORRECT: --nosuch
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=0 next=(none)
+end ind=2 words: --nosuch
+== POSIXLY_CORRECT: --nosuch=1
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=0 next=(none)
+end ind=2 words: --nosuch=1
+== POSIXLY_CORRECT: -x
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=x next=(none)
+end ind=2 words: -x
+== POSIXLY_CORRECT: -ux -p 1
+r=u arg=(null) ind=1 idx=-1 flag=0 next=-ux
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=x next=-p
+r=p arg=1 ind=4 idx=-1 flag=0 next=(none)
+end ind=4 words: -ux -p 1
+== POSIXLY_CORRECT: -:
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=: next=(none)
+end ind=2 words: -:
+== POSIXLY_CORRECT: --debug
+r=d arg=(null) ind=2 idx=8 flag=0 next=(none)
+end ind=2 words: --debug
+== POSIXLY_CORRECT: --debug=3
+r=d arg=3 ind=2 idx=8 flag=0 next=(none)
+end ind=2 words: --debug=3
+== POSIXLY_CORRECT: --debug 3
+r=d arg=(null) ind=2 idx=8 flag=0 next=3
+end ind=2 words: --debug 3
+== POSIXLY_CORRECT: -d
+r=d arg=(null) ind=2 idx=-1 flag=0 next=(none)
+end ind=2 words: -d
+== POSIXLY_CORRECT: -d3
+r=d arg=3 ind=2 idx=-1 flag=0 next=(none)
+end ind=2 words: -d3
+== POSIXLY_CORRECT: -d 3
+r=d arg=(null) ind=2 idx=-1 flag=0 next=3
+end ind=2 words: -d 3
+== POSIXLY_CORRECT: -ud3
+r=u arg=(null) ind=1 idx=-1 flag=0 next=-ud3
+r=d arg=3 ind=2 idx=-1 flag=0 next=(none)
+end ind=2 words: -ud3
+== POSIXLY_CORRECT: --timestamps
+r=300 arg=(null) ind=2 idx=10 flag=0 next=(none)
+end ind=2 words: --timestamps
+== POSIXLY_CORRECT: --timestamps=%H:%M
+r=300 arg=%H:%M ind=2 idx=10 flag=0 next=(none)
+end ind=2 words: --timestamps=%H:%M
+== POSIXLY_CORRECT: --pre
+r=303 arg=(null) ind=2 idx=14 flag=0 next=(none)
+end ind=2 words: --pre
+== POSIXLY_CORRECT: --pref
+r=304 arg=(null) ind=2 idx=15 flag=0 next=(none)
+end ind=2 words: --pref
+== POSIXLY_CORRECT: --pr
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=0 next=(none)
+end ind=2 words: --pr
+== POSIXLY_CORRECT: --po 80
+r=p arg=80 ind=3 idx=0 flag=0 next=(none)
+end ind=3 words: --po 80
+== POSIXLY_CORRECT: --po=80
+r=p arg=80 ind=2 idx=0 flag=0 next=(none)
+end ind=2 words: --po=80
+== POSIXLY_CORRECT: --b
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=0 next=(none)
+end ind=2 words: --b
+== POSIXLY_CORRECT: --bi
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=0 next=(none)
+end ind=2 words: --bi
+== POSIXLY_CORRECT: --same
+r=305 arg=(null) ind=2 idx=16 flag=0 next=(none)
+end ind=2 words: --same
+== POSIXLY_CORRECT: --flagopt
+r=0 arg=(null) ind=2 idx=13 flag=7 next=(none)
+end ind=2 words: --flagopt
+== POSIXLY_CORRECT: --flagopt --udp
+r=0 arg=(null) ind=2 idx=13 flag=7 next=--udp
+r=u arg=(null) ind=3 idx=6 flag=7 next=(none)
+end ind=3 words: --flagopt --udp
+== POSIXLY_CORRECT: -- -u
+end ind=2 words: -- -u
+== POSIXLY_CORRECT: -u -- -p
+r=u arg=(null) ind=2 idx=-1 flag=0 next=--
+end ind=3 words: -u -- -p
+== POSIXLY_CORRECT: -u file -p 1
+r=u arg=(null) ind=2 idx=-1 flag=0 next=file
+end ind=2 words: -u file -p 1
+== POSIXLY_CORRECT: file -u
+end ind=1 words: file -u
+== POSIXLY_CORRECT: -
+end ind=1 words: -
+== POSIXLY_CORRECT: -u - -p 1
+r=u arg=(null) ind=2 idx=-1 flag=0 next=-
+end ind=2 words: -u - -p 1
+== POSIXLY_CORRECT: --bind-dev eth0 -c host
+r=302 arg=eth0 ind=3 idx=12 flag=0 next=-c
+r=c arg=host ind=5 idx=-1 flag=0 next=(none)
+end ind=5 words: --bind-dev eth0 -c host
+== POSIXLY_CORRECT: -c host --bind-dev=eth0 -V
+r=c arg=host ind=3 idx=-1 flag=0 next=--bind-dev=eth0
+r=302 arg=eth0 ind=4 idx=12 flag=0 next=-V
+r=V arg=(null) ind=5 idx=-1 flag=0 next=(none)
+end ind=5 words: -c host --bind-dev=eth0 -V
+== POSIXLY_CORRECT: -1V
+r=1 arg=(null) ind=1 idx=-1 flag=0 next=-1V
+r=V arg=(null) ind=2 idx=-1 flag=0 next=(none)
+end ind=2 words: -1V
+== POSIXLY_CORRECT: --help -h
+r=h arg=(null) ind=2 idx=9 flag=0 next=-h
+r=h arg=(null) ind=3 idx=-1 flag=0 next=(none)
+end ind=3 words: --help -h
+== POSIXLY_CORRECT: -h --help extra
+r=h arg=(null) ind=2 idx=-1 flag=0 next=--help
+r=h arg=(null) ind=3 idx=9 flag=0 next=extra
+end ind=3 words: -h --help extra
+== POSIXLY_CORRECT: -uu -V -V
+r=u arg=(null) ind=1 idx=-1 flag=0 next=-uu
+r=u arg=(null) ind=2 idx=-1 flag=0 next=-V
+r=V arg=(null) ind=3 idx=-1 flag=0 next=-V
+r=V arg=(null) ind=4 idx=-1 flag=0 next=(none)
+end ind=4 words: -uu -V -V
+== POSIXLY_CORRECT: -f k -fm --format=g --fo m
+r=f arg=k ind=3 idx=-1 flag=0 next=-fm
+r=f arg=m ind=4 idx=-1 flag=0 next=--format=g
+r=f arg=g ind=5 idx=1 flag=0 next=--fo
+r=f arg=m ind=7 idx=1 flag=0 next=(none)
+end ind=7 words: -f k -fm --format=g --fo m
+== POSIXLY_CORRECT: --client
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=c next=(none)
+end ind=2 words: --client
+== POSIXLY_CORRECT: -pb
+r=p arg=b ind=2 idx=-1 flag=0 next=(none)
+end ind=2 words: -pb
+== POSIXLY_CORRECT: -up
+r=u arg=(null) ind=1 idx=-1 flag=0 next=-up
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=p next=(none)
+end ind=2 words: -up
+== POSIXLY_CORRECT: file -u -p 1
+end ind=1 words: file -u -p 1
+== POSIXLY_CORRECT: a b -u c -p 80 d --udp e
+end ind=1 words: a b -u c -p 80 d --udp e
+== POSIXLY_CORRECT: a -ub 10M b
+end ind=1 words: a -ub 10M b
+== POSIXLY_CORRECT: a -- -u b
+end ind=1 words: a -- -u b
+== POSIXLY_CORRECT: a b -- c -u
+end ind=1 words: a b -- c -u
+== POSIXLY_CORRECT: a -u -- b -p 1
+end ind=1 words: a -u -- b -p 1
+== POSIXLY_CORRECT: a --debug 3 -d 4
+end ind=1 words: a --debug 3 -d 4
+== POSIXLY_CORRECT: a --nosuch b -u
+end ind=1 words: a --nosuch b -u
+== POSIXLY_CORRECT: a -p
+end ind=1 words: a -p
+== POSIXLY_CORRECT: a b c
+end ind=1 words: a b c
+== POSIXLY_CORRECT: a -u - -V -
+end ind=1 words: a -u - -V -
+== POSIXLY_CORRECT: a --port 80 b --one-off c
+end ind=1 words: a --port 80 b --one-off c
+== +:
+end ind=1 words:
+== +: -u
+r=u arg=(null) ind=2 idx=-1 flag=0 next=(none)
+end ind=2 words: -u
+== +: -p 5201
+r=p arg=5201 ind=3 idx=-1 flag=0 next=(none)
+end ind=3 words: -p 5201
+== +: -p5201
+r=p arg=5201 ind=2 idx=-1 flag=0 next=(none)
+end ind=2 words: -p5201
+== +: -uD1 -p 80
+r=u arg=(null) ind=1 idx=-1 flag=0 next=-uD1
+r=D arg=(null) ind=1 idx=-1 flag=0 next=-uD1
+r=1 arg=(null) ind=2 idx=-1 flag=0 next=-p
+r=p arg=80 ind=4 idx=-1 flag=0 next=(none)
+end ind=4 words: -uD1 -p 80
+== +: -ub 10M
+r=u arg=(null) ind=1 idx=-1 flag=0 next=-ub
+r=b arg=10M ind=3 idx=-1 flag=0 next=(none)
+end ind=3 words: -ub 10M
+== +: -ub10M
+r=u arg=(null) ind=1 idx=-1 flag=0 next=-ub10M
+r=b arg=10M ind=2 idx=-1 flag=0 next=(none)
+end ind=2 words: -ub10M
+== +: --port 5201
+r=p arg=5201 ind=3 idx=0 flag=0 next=(none)
+end ind=3 words: --port 5201
+== +: --port=5201
+r=p arg=5201 ind=2 idx=0 flag=0 next=(none)
+end ind=2 words: --port=5201
+== +: --port=
+r=p arg= ind=2 idx=0 flag=0 next=(none)
+end ind=2 words: --port=
+== +: --udp --bidir
+r=u arg=(null) ind=2 idx=6 flag=0 next=--bidir
+r=301 arg=(null) ind=3 idx=11 flag=0 next=(none)
+end ind=3 words: --udp --bidir
+== +: --bidir=x
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=301 next=(none)
+end ind=2 words: --bidir=x
+== +: --udp=1
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=u next=(none)
+end ind=2 words: --udp=1
+== +: --port
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=p next=(none)
+end ind=2 words: --port
+== +: -p
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=p next=(none)
+end ind=2 words: -p
+== +: --nosuch
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=0 next=(none)
+end ind=2 words: --nosuch
+== +: --nosuch=1
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=0 next=(none)
+end ind=2 words: --nosuch=1
+== +: -x
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=x next=(none)
+end ind=2 words: -x
+== +: -ux -p 1
+r=u arg=(null) ind=1 idx=-1 flag=0 next=-ux
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=x next=-p
+r=p arg=1 ind=4 idx=-1 flag=0 next=(none)
+end ind=4 words: -ux -p 1
+== +: -:
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=: next=(none)
+end ind=2 words: -:
+== +: --debug
+r=d arg=(null) ind=2 idx=8 flag=0 next=(none)
+end ind=2 words: --debug
+== +: --debug=3
+r=d arg=3 ind=2 idx=8 flag=0 next=(none)
+end ind=2 words: --debug=3
+== +: --debug 3
+r=d arg=(null) ind=2 idx=8 flag=0 next=3
+end ind=2 words: --debug 3
+== +: -d
+r=d arg=(null) ind=2 idx=-1 flag=0 next=(none)
+end ind=2 words: -d
+== +: -d3
+r=d arg=3 ind=2 idx=-1 flag=0 next=(none)
+end ind=2 words: -d3
+== +: -d 3
+r=d arg=(null) ind=2 idx=-1 flag=0 next=3
+end ind=2 words: -d 3
+== +: -ud3
+r=u arg=(null) ind=1 idx=-1 flag=0 next=-ud3
+r=d arg=3 ind=2 idx=-1 flag=0 next=(none)
+end ind=2 words: -ud3
+== +: --timestamps
+r=300 arg=(null) ind=2 idx=10 flag=0 next=(none)
+end ind=2 words: --timestamps
+== +: --timestamps=%H:%M
+r=300 arg=%H:%M ind=2 idx=10 flag=0 next=(none)
+end ind=2 words: --timestamps=%H:%M
+== +: --pre
+r=303 arg=(null) ind=2 idx=14 flag=0 next=(none)
+end ind=2 words: --pre
+== +: --pref
+r=304 arg=(null) ind=2 idx=15 flag=0 next=(none)
+end ind=2 words: --pref
+== +: --pr
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=0 next=(none)
+end ind=2 words: --pr
+== +: --po 80
+r=p arg=80 ind=3 idx=0 flag=0 next=(none)
+end ind=3 words: --po 80
+== +: --po=80
+r=p arg=80 ind=2 idx=0 flag=0 next=(none)
+end ind=2 words: --po=80
+== +: --b
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=0 next=(none)
+end ind=2 words: --b
+== +: --bi
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=0 next=(none)
+end ind=2 words: --bi
+== +: --same
+r=305 arg=(null) ind=2 idx=16 flag=0 next=(none)
+end ind=2 words: --same
+== +: --flagopt
+r=0 arg=(null) ind=2 idx=13 flag=7 next=(none)
+end ind=2 words: --flagopt
+== +: --flagopt --udp
+r=0 arg=(null) ind=2 idx=13 flag=7 next=--udp
+r=u arg=(null) ind=3 idx=6 flag=7 next=(none)
+end ind=3 words: --flagopt --udp
+== +: -- -u
+end ind=2 words: -- -u
+== +: -u -- -p
+r=u arg=(null) ind=2 idx=-1 flag=0 next=--
+end ind=3 words: -u -- -p
+== +: -u file -p 1
+r=u arg=(null) ind=2 idx=-1 flag=0 next=file
+end ind=2 words: -u file -p 1
+== +: file -u
+end ind=1 words: file -u
+== +: -
+end ind=1 words: -
+== +: -u - -p 1
+r=u arg=(null) ind=2 idx=-1 flag=0 next=-
+end ind=2 words: -u - -p 1
+== +: --bind-dev eth0 -c host
+r=302 arg=eth0 ind=3 idx=12 flag=0 next=-c
+r=c arg=host ind=5 idx=-1 flag=0 next=(none)
+end ind=5 words: --bind-dev eth0 -c host
+== +: -c host --bind-dev=eth0 -V
+r=c arg=host ind=3 idx=-1 flag=0 next=--bind-dev=eth0
+r=302 arg=eth0 ind=4 idx=12 flag=0 next=-V
+r=V arg=(null) ind=5 idx=-1 flag=0 next=(none)
+end ind=5 words: -c host --bind-dev=eth0 -V
+== +: -1V
+r=1 arg=(null) ind=1 idx=-1 flag=0 next=-1V
+r=V arg=(null) ind=2 idx=-1 flag=0 next=(none)
+end ind=2 words: -1V
+== +: --help -h
+r=h arg=(null) ind=2 idx=9 flag=0 next=-h
+r=h arg=(null) ind=3 idx=-1 flag=0 next=(none)
+end ind=3 words: --help -h
+== +: -h --help extra
+r=h arg=(null) ind=2 idx=-1 flag=0 next=--help
+r=h arg=(null) ind=3 idx=9 flag=0 next=extra
+end ind=3 words: -h --help extra
+== +: -uu -V -V
+r=u arg=(null) ind=1 idx=-1 flag=0 next=-uu
+r=u arg=(null) ind=2 idx=-1 flag=0 next=-V
+r=V arg=(null) ind=3 idx=-1 flag=0 next=-V
+r=V arg=(null) ind=4 idx=-1 flag=0 next=(none)
+end ind=4 words: -uu -V -V
+== +: -f k -fm --format=g --fo m
+r=f arg=k ind=3 idx=-1 flag=0 next=-fm
+r=f arg=m ind=4 idx=-1 flag=0 next=--format=g
+r=f arg=g ind=5 idx=1 flag=0 next=--fo
+r=f arg=m ind=7 idx=1 flag=0 next=(none)
+end ind=7 words: -f k -fm --format=g --fo m
+== +: --client
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=c next=(none)
+end ind=2 words: --client
+== +: -pb
+r=p arg=b ind=2 idx=-1 flag=0 next=(none)
+end ind=2 words: -pb
+== +: -up
+r=u arg=(null) ind=1 idx=-1 flag=0 next=-up
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=p next=(none)
+end ind=2 words: -up
+== +: file -u -p 1
+end ind=1 words: file -u -p 1
+== +: a b -u c -p 80 d --udp e
+end ind=1 words: a b -u c -p 80 d --udp e
+== +: a -ub 10M b
+end ind=1 words: a -ub 10M b
+== +: a -- -u b
+end ind=1 words: a -- -u b
+== +: a b -- c -u
+end ind=1 words: a b -- c -u
+== +: a -u -- b -p 1
+end ind=1 words: a -u -- b -p 1
+== +: a --debug 3 -d 4
+end ind=1 words: a --debug 3 -d 4
+== +: a --nosuch b -u
+end ind=1 words: a --nosuch b -u
+== +: a -p
+end ind=1 words: a -p
+== +: a b c
+end ind=1 words: a b c
+== +: a -u - -V -
+end ind=1 words: a -u - -V -
+== +: a --port 80 b --one-off c
+end ind=1 words: a --port 80 b --one-off c
+== -:
+end ind=1 words:
+== -: -u
+r=u arg=(null) ind=2 idx=-1 flag=0 next=(none)
+end ind=2 words: -u
+== -: -p 5201
+r=p arg=5201 ind=3 idx=-1 flag=0 next=(none)
+end ind=3 words: -p 5201
+== -: -p5201
+r=p arg=5201 ind=2 idx=-1 flag=0 next=(none)
+end ind=2 words: -p5201
+== -: -uD1 -p 80
+r=u arg=(null) ind=1 idx=-1 flag=0 next=-uD1
+r=D arg=(null) ind=1 idx=-1 flag=0 next=-uD1
+r=1 arg=(null) ind=2 idx=-1 flag=0 next=-p
+r=p arg=80 ind=4 idx=-1 flag=0 next=(none)
+end ind=4 words: -uD1 -p 80
+== -: -ub 10M
+r=u arg=(null) ind=1 idx=-1 flag=0 next=-ub
+r=b arg=10M ind=3 idx=-1 flag=0 next=(none)
+end ind=3 words: -ub 10M
+== -: -ub10M
+r=u arg=(null) ind=1 idx=-1 flag=0 next=-ub10M
+r=b arg=10M ind=2 idx=-1 flag=0 next=(none)
+end ind=2 words: -ub10M
+== -: --port 5201
+r=p arg=5201 ind=3 idx=0 flag=0 next=(none)
+end ind=3 words: --port 5201
+== -: --port=5201
+r=p arg=5201 ind=2 idx=0 flag=0 next=(none)
+end ind=2 words: --port=5201
+== -: --port=
+r=p arg= ind=2 idx=0 flag=0 next=(none)
+end ind=2 words: --port=
+== -: --udp --bidir
+r=u arg=(null) ind=2 idx=6 flag=0 next=--bidir
+r=301 arg=(null) ind=3 idx=11 flag=0 next=(none)
+end ind=3 words: --udp --bidir
+== -: --bidir=x
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=301 next=(none)
+end ind=2 words: --bidir=x
+== -: --udp=1
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=u next=(none)
+end ind=2 words: --udp=1
+== -: --port
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=p next=(none)
+end ind=2 words: --port
+== -: -p
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=p next=(none)
+end ind=2 words: -p
+== -: --nosuch
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=0 next=(none)
+end ind=2 words: --nosuch
+== -: --nosuch=1
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=0 next=(none)
+end ind=2 words: --nosuch=1
+== -: -x
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=x next=(none)
+end ind=2 words: -x
+== -: -ux -p 1
+r=u arg=(null) ind=1 idx=-1 flag=0 next=-ux
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=x next=-p
+r=p arg=1 ind=4 idx=-1 flag=0 next=(none)
+end ind=4 words: -ux -p 1
+== -: -:
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=: next=(none)
+end ind=2 words: -:
+== -: --debug
+r=d arg=(null) ind=2 idx=8 flag=0 next=(none)
+end ind=2 words: --debug
+== -: --debug=3
+r=d arg=3 ind=2 idx=8 flag=0 next=(none)
+end ind=2 words: --debug=3
+== -: --debug 3
+r=d arg=(null) ind=2 idx=8 flag=0 next=3
+r=1 arg=3 ind=3 idx=-1 flag=0 next=(none)
+end ind=3 words: --debug 3
+== -: -d
+r=d arg=(null) ind=2 idx=-1 flag=0 next=(none)
+end ind=2 words: -d
+== -: -d3
+r=d arg=3 ind=2 idx=-1 flag=0 next=(none)
+end ind=2 words: -d3
+== -: -d 3
+r=d arg=(null) ind=2 idx=-1 flag=0 next=3
+r=1 arg=3 ind=3 idx=-1 flag=0 next=(none)
+end ind=3 words: -d 3
+== -: -ud3
+r=u arg=(null) ind=1 idx=-1 flag=0 next=-ud3
+r=d arg=3 ind=2 idx=-1 flag=0 next=(none)
+end ind=2 words: -ud3
+== -: --timestamps
+r=300 arg=(null) ind=2 idx=10 flag=0 next=(none)
+end ind=2 words: --timestamps
+== -: --timestamps=%H:%M
+r=300 arg=%H:%M ind=2 idx=10 flag=0 next=(none)
+end ind=2 words: --timestamps=%H:%M
+== -: --pre
+r=303 arg=(null) ind=2 idx=14 flag=0 next=(none)
+end ind=2 words: --pre
+== -: --pref
+r=304 arg=(null) ind=2 idx=15 flag=0 next=(none)
+end ind=2 words: --pref
+== -: --pr
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=0 next=(none)
+end ind=2 words: --pr
+== -: --po 80
+r=p arg=80 ind=3 idx=0 flag=0 next=(none)
+end ind=3 words: --po 80
+== -: --po=80
+r=p arg=80 ind=2 idx=0 flag=0 next=(none)
+end ind=2 words: --po=80
+== -: --b
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=0 next=(none)
+end ind=2 words: --b
+== -: --bi
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=0 next=(none)
+end ind=2 words: --bi
+== -: --same
+r=305 arg=(null) ind=2 idx=16 flag=0 next=(none)
+end ind=2 words: --same
+== -: --flagopt
+r=0 arg=(null) ind=2 idx=13 flag=7 next=(none)
+end ind=2 words: --flagopt
+== -: --flagopt --udp
+r=0 arg=(null) ind=2 idx=13 flag=7 next=--udp
+r=u arg=(null) ind=3 idx=6 flag=7 next=(none)
+end ind=3 words: --flagopt --udp
+== -: -- -u
+end ind=2 words: -- -u
+== -: -u -- -p
+r=u arg=(null) ind=2 idx=-1 flag=0 next=--
+end ind=3 words: -u -- -p
+== -: -u file -p 1
+r=u arg=(null) ind=2 idx=-1 flag=0 next=file
+r=1 arg=file ind=3 idx=-1 flag=0 next=-p
+r=p arg=1 ind=5 idx=-1 flag=0 next=(none)
+end ind=5 words: -u file -p 1
+== -: file -u
+r=1 arg=file ind=2 idx=-1 flag=0 next=-u
+r=u arg=(null) ind=3 idx=-1 flag=0 next=(none)
+end ind=3 words: file -u
+== -: -
+r=1 arg=- ind=2 idx=-1 flag=0 next=(none)
+end ind=2 words: -
+== -: -u - -p 1
+r=u arg=(null) ind=2 idx=-1 flag=0 next=-
+r=1 arg=- ind=3 idx=-1 flag=0 next=-p
+r=p arg=1 ind=5 idx=-1 flag=0 next=(none)
+end ind=5 words: -u - -p 1
+== -: --bind-dev eth0 -c host
+r=302 arg=eth0 ind=3 idx=12 flag=0 next=-c
+r=c arg=host ind=5 idx=-1 flag=0 next=(none)
+end ind=5 words: --bind-dev eth0 -c host
+== -: -c host --bind-dev=eth0 -V
+r=c arg=host ind=3 idx=-1 flag=0 next=--bind-dev=eth0
+r=302 arg=eth0 ind=4 idx=12 flag=0 next=-V
+r=V arg=(null) ind=5 idx=-1 flag=0 next=(none)
+end ind=5 words: -c host --bind-dev=eth0 -V
+== -: -1V
+r=1 arg=(null) ind=1 idx=-1 flag=0 next=-1V
+r=V arg=(null) ind=2 idx=-1 flag=0 next=(none)
+end ind=2 words: -1V
+== -: --help -h
+r=h arg=(null) ind=2 idx=9 flag=0 next=-h
+r=h arg=(null) ind=3 idx=-1 flag=0 next=(none)
+end ind=3 words: --help -h
+== -: -h --help extra
+r=h arg=(null) ind=2 idx=-1 flag=0 next=--help
+r=h arg=(null) ind=3 idx=9 flag=0 next=extra
+r=1 arg=extra ind=4 idx=-1 flag=0 next=(none)
+end ind=4 words: -h --help extra
+== -: -uu -V -V
+r=u arg=(null) ind=1 idx=-1 flag=0 next=-uu
+r=u arg=(null) ind=2 idx=-1 flag=0 next=-V
+r=V arg=(null) ind=3 idx=-1 flag=0 next=-V
+r=V arg=(null) ind=4 idx=-1 flag=0 next=(none)
+end ind=4 words: -uu -V -V
+== -: -f k -fm --format=g --fo m
+r=f arg=k ind=3 idx=-1 flag=0 next=-fm
+r=f arg=m ind=4 idx=-1 flag=0 next=--format=g
+r=f arg=g ind=5 idx=1 flag=0 next=--fo
+r=f arg=m ind=7 idx=1 flag=0 next=(none)
+end ind=7 words: -f k -fm --format=g --fo m
+== -: --client
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=c next=(none)
+end ind=2 words: --client
+== -: -pb
+r=p arg=b ind=2 idx=-1 flag=0 next=(none)
+end ind=2 words: -pb
+== -: -up
+r=u arg=(null) ind=1 idx=-1 flag=0 next=-up
+r=? arg=(null) ind=2 idx=-1 flag=0 opt=p next=(none)
+end ind=2 words: -up
+== -: file -u -p 1
+r=1 arg=file ind=2 idx=-1 flag=0 next=-u
+r=u arg=(null) ind=3 idx=-1 flag=0 next=-p
+r=p arg=1 ind=5 idx=-1 flag=0 next=(none)
+end ind=5 words: file -u -p 1
+== -: a b -u c -p 80 d --udp e
+r=1 arg=a ind=2 idx=-1 flag=0 next=b
+r=1 arg=b ind=3 idx=-1 flag=0 next=-u
+r=u arg=(null) ind=4 idx=-1 flag=0 next=c
+r=1 arg=c ind=5 idx=-1 flag=0 next=-p
+r=p arg=80 ind=7 idx=-1 flag=0 next=d
+r=1 arg=d ind=8 idx=-1 flag=0 next=--udp
+r=u arg=(null) ind=9 idx=6 flag=0 next=e
+r=1 arg=e ind=10 idx=-1 flag=0 next=(none)
+end ind=10 words: a b -u c -p 80 d --udp e
+== -: a -ub 10M b
+r=1 arg=a ind=2 idx=-1 flag=0 next=-ub
+r=u arg=(null) ind=2 idx=-1 flag=0 next=-ub
+r=b arg=10M ind=4 idx=-1 flag=0 next=b
+r=1 arg=b ind=5 idx=-1 flag=0 next=(none)
+end ind=5 words: a -ub 10M b
+== -: a -- -u b
+r=1 arg=a ind=2 idx=-1 flag=0 next=--
+end ind=3 words: a -- -u b
+== -: a b -- c -u
+r=1 arg=a ind=2 idx=-1 flag=0 next=b
+r=1 arg=b ind=3 idx=-1 flag=0 next=--
+end ind=4 words: a b -- c -u
+== -: a -u -- b -p 1
+r=1 arg=a ind=2 idx=-1 flag=0 next=-u
+r=u arg=(null) ind=3 idx=-1 flag=0 next=--
+end ind=4 words: a -u -- b -p 1
+== -: a --debug 3 -d 4
+r=1 arg=a ind=2 idx=-1 flag=0 next=--debug
+r=d arg=(null) ind=3 idx=8 flag=0 next=3
+r=1 arg=3 ind=4 idx=-1 flag=0 next=-d
+r=d arg=(null) ind=5 idx=-1 flag=0 next=4
+r=1 arg=4 ind=6 idx=-1 flag=0 next=(none)
+end ind=6 words: a --debug 3 -d 4
+== -: a --nosuch b -u
+r=1 arg=a ind=2 idx=-1 flag=0 next=--nosuch
+r=? arg=(null) ind=3 idx=-1 flag=0 opt=0 next=b
+r=1 arg=b ind=4 idx=-1 flag=0 next=-u
+r=u arg=(null) ind=5 idx=-1 flag=0 next=(none)
+end ind=5 words: a --nosuch b -u
+== -: a -p
+r=1 arg=a ind=2 idx=-1 flag=0 next=-p
+r=? arg=(null) ind=3 idx=-1 flag=0 opt=p next=(none)
+end ind=3 words: a -p
+== -: a b c
+r=1 arg=a ind=2 idx=-1 flag=0 next=b
+r=1 arg=b ind=3 idx=-1 flag=0 next=c
+r=1 arg=c ind=4 idx=-1 flag=0 next=(none)
+end ind=4 words: a b c
+== -: a -u - -V -
+r=1 arg=a ind=2 idx=-1 flag=0 next=-u
+r=u arg=(null) ind=3 idx=-1 flag=0 next=-
+r=1 arg=- ind=4 idx=-1 flag=0 next=-V
+r=V arg=(null) ind=5 idx=-1 flag=0 next=-
+r=1 arg=- ind=6 idx=-1 flag=0 next=(none)
+end ind=6 words: a -u - -V -
+== -: a --port 80 b --one-off c
+r=1 arg=a ind=2 idx=-1 flag=0 next=--port
+r=p arg=80 ind=4 idx=0 flag=0 next=b
+r=1 arg=b ind=5 idx=-1 flag=0 next=--one-off
+r=1 arg=(null) ind=6 idx=3 flag=0 next=c
+r=1 arg=c ind=7 idx=-1 flag=0 next=(none)
+end ind=7 words: a --port 80 b --one-off c

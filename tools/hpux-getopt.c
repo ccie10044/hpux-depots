@@ -1,24 +1,55 @@
 /*
  * getopt_long() for HP-UX 11.11.
  *
- * It does what glibc's does when POSIXLY_CORRECT is set: options end at the
- * first argument that is not one, and the arguments are never moved. A long
+ * It does what glibc's does: options may stand behind operands, and the
+ * operands are moved behind them, "prog file -u" becomes "prog -u file". With
+ * POSIXLY_CORRECT in the environment or a leading '+' in the option string,
+ * options end at the first operand and nothing is moved; with a leading '-'
+ * an operand is answered in its place, as the argument of an option 1. A long
  * option may be cut short as far as it stays unlike every other one, and
  * takes its argument as "--name=value" or, when the argument is required, as
- * the next word. A leading '+' in the option string is accepted and means
- * what is done anyway; a leading '-' and "W;" are not known here.
+ * the next word. "W;" is not known here.
  *
  * tools/hpux-getopt-test.c runs the same calls through this file and through
  * the getopt_long() of the system it is built on; hpux-getopt-test.want is
  * what glibc 2.43 answered.
  */
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "getopt.h"
 
 /* What is left of an argument that holds several short options. */
 static const char	*hpux_next = "";
+
+/*
+ * Operands passed over: hpux_held of them from argv[hpux_start] on. They are
+ * moved when the next call comes, so that until then argv[optind] is the word
+ * behind the option, as with glibc.
+ */
+static int	hpux_start, hpux_held;
+
+/* Move the words from a to b - 1 behind those from b to c - 1. */
+static void
+hpux_move(char **argv, int a, int b, int c)
+{
+	char	*word;
+	int	 i;
+
+	for (; b < c; a++, b++) {
+		word = argv[b];
+		for (i = b; i > a; i--)
+			argv[i] = argv[i - 1];
+		argv[a] = word;
+	}
+}
+
+static int
+hpux_operand(const char *arg)
+{
+	return (arg[0] != '-' || arg[1] == '\0');	/* "-" is one, too */
+}
 
 static int
 hpux_same(const struct option *a, const struct option *b)
@@ -34,26 +65,51 @@ getopt_long(int argc, char * const *argv, const char *optstring,
 	const struct option	*o, *found;
 	const char		*arg, *eq, *spec;
 	size_t			 len;
-	int			 c, i, idx, quiet, colon, ambiguous;
+	int			 c, i, idx, quiet, colon, ambiguous, mode;
 
 	optarg = NULL;
 	if (optind == 0) {		/* glibc: start over */
 		optind = 1;
 		hpux_next = "";
+		hpux_held = 0;
 	}
+	mode = 0;
 	if (*optstring == '+' || *optstring == '-')
-		optstring++;
+		mode = *optstring++;
+	else if (getenv("POSIXLY_CORRECT") != NULL)
+		mode = '+';
 	colon = (*optstring == ':');
 	quiet = (colon || opterr == 0);
 
 	if (*hpux_next == '\0') {
-		if (optind >= argc)
+		if (optind < hpux_start + hpux_held)
+			hpux_held = 0;		/* the caller starts over */
+		if (hpux_held > 0)
+			hpux_move((char **)argv, hpux_start,
+			    hpux_start + hpux_held, optind);
+		hpux_start = optind - hpux_held;
+		if (mode == 0)
+			while (optind < argc && hpux_operand(argv[optind]))
+				optind++;
+		hpux_held = optind - hpux_start;
+		if (optind >= argc) {
+			optind = hpux_start;
+			hpux_held = 0;
 			return (-1);
+		}
 		arg = argv[optind];
-		if (arg[0] != '-' || arg[1] == '\0')
-			return (-1);		/* an operand, or "-" */
+		if (hpux_operand(arg)) {
+			if (mode == '+')
+				return (-1);
+			optarg = argv[optind++];
+			return (1);
+		}
 		if (arg[1] == '-' && arg[2] == '\0') {
 			optind++;		/* "--" ends the options */
+			hpux_move((char **)argv, hpux_start,
+			    hpux_start + hpux_held, optind);
+			optind -= hpux_held;
+			hpux_held = 0;
 			return (-1);
 		}
 		if (arg[1] == '-' && longopts != NULL) {

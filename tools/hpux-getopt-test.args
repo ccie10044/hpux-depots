@@ -53,3 +53,15 @@ file -u
 --client
 -pb
 -up
+file -u -p 1
+a b -u c -p 80 d --udp e
+a -ub 10M b
+a -- -u b
+a b -- c -u
+a -u -- b -p 1
+a --debug 3 -d 4
+a --nosuch b -u
+a -p
+a b c
+a -u - -V -
+a --port 80 b --one-off c
