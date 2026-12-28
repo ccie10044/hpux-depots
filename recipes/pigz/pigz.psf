@@ -1,0 +1,23 @@
+product
+tag pigz
+revision 2.8
+title pigz
+description pigz 2.8, gzip that uses all processors, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/pigz
+is_locatable false
+fileset
+tag RUN
+revision 2.8
+title pigz runtime
+configure /build/src/pigz.configure
+unconfigure /build/src/pigz.unconfigure
+directory /build/pkg/pigz-2.8/opt/pigz = /opt/pigz
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

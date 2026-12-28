@@ -18,9 +18,9 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1000 | pwgen | 2.08 | Password generator | released |
 | 1001 | par | 1.53.0 | Paragraph reflow for email | released |
 | 1002 | figlet | 2.2.5 | Banner-like program prints strings as ASCII art | released |
-| 1003 | pigz | 2.8 | Parallel gzip | listed |
-| 1004 | wdiff | 1.2.3 | Display word differences between text files | listed |
-| 1005 | detox | 3.0.1 | Utility to replace problematic characters in filenames | listed |
+| 1003 | pigz | 2.8 | Parallel gzip | released |
+| 1004 | wdiff | 1.2.3 | Display word differences between text files | released |
+| 1005 | detox | 3.0.1 | Utility to replace problematic characters in filenames | released |
 | 1006 | fdupes | 2.5.2 | Identify or delete duplicate files | listed |
 | 1007 | duff | 0.5.2 | Quickly find duplicates in a set of files from the command-line | released |
 | 1008 | dtach | 0.9 | Emulates the detach feature of screen | released |
@@ -30,11 +30,11 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1012 | cksfv | 1.3.15 | File verification utility | released |
 | 1013 | rhash | 1.4.7 | Utility for computing and verifying hash sums of files | listed |
 | 1014 | ncompress | 5.0 | Fast, simple LZW file compressor | released |
-| 1015 | rzip | 2.1 | File compression tool (like gzip or bzip2) | listed |
+| 1015 | rzip | 2.1 | File compression tool (like gzip or bzip2) | released |
 | 1016 | lzo | 2.10 | Real-time data compression library | released |
 | 1017 | lzop | 1.04 | File compressor | released |
 | 1018 | brotli | 1.2.1 | Generic-purpose lossless compression algorithm by Google | released |
-| 1019 | zopfli | 1.0.3 | New zlib (gzip, deflate) compatible compressor | listed |
+| 1019 | zopfli | 1.0.3 | New zlib (gzip, deflate) compatible compressor | released |
 | 1020 | libdeflate | 1.27 | Heavily optimized DEFLATE/zlib/gzip compression and decompression | released |
 | 1021 | bzip3 | 1.5.5 | Better and stronger spiritual successor to BZip2 | released |
 | 1022 | pbzip2 | 1.1.13 | Parallel bzip2 | listed |

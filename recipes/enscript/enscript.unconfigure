@@ -1,0 +1,19 @@
+#!/usr/bin/sh
+PREFIX=/opt/enscript
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in "$PREFIX"/*) rm -f "$dst" ;; esac
+  fi
+}
+unlink_one "/usr/local/bin/enscript"
+unlink_one "/usr/local/bin/mkafmmap"
+unlink_one "/usr/local/bin/states"
+unlink_one "/usr/local/bin/diffpp"
+unlink_one "/usr/local/bin/sliceprint"
+unlink_one "/usr/local/man/man1/enscript.1"
+unlink_one "/usr/local/man/man1/states.1"
+unlink_one "/usr/local/man/man1/diffpp.1"
+unlink_one "/usr/local/man/man1/sliceprint.1"
+exit 0

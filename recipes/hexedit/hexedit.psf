@@ -1,0 +1,23 @@
+product
+tag hexedit
+revision 1.6
+title hexedit
+description hexedit 1.6, looks at files and disks in hexadecimal and changes them, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/hexedit
+is_locatable false
+fileset
+tag RUN
+revision 1.6
+title hexedit runtime
+configure /build/src/hexedit.configure
+unconfigure /build/src/hexedit.unconfigure
+directory /build/pkg/hexedit-1.6/opt/hexedit = /opt/hexedit
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

@@ -1,0 +1,16 @@
+#!/usr/bin/sh
+PREFIX=/opt/detox
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in "$PREFIX"/*) rm -f "$dst" ;; esac
+  fi
+}
+unlink_one "/usr/local/bin/detox"
+unlink_one "/usr/local/bin/inline-detox"
+unlink_one "/usr/local/man/man1/detox.1"
+unlink_one "/usr/local/man/man1/inline-detox.1"
+unlink_one "/usr/local/man/man5/detoxrc.5"
+unlink_one "/usr/local/man/man5/detox.tbl.5"
+exit 0

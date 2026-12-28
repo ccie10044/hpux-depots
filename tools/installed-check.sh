@@ -537,6 +537,17 @@ chk ncompress "hello" "$(ncompress -c a.txt | uncompress -c 2>&1)"
 chk tcl "9.1.0 1267650600228229401496703205376" "$(echo 'puts "[info patchlevel] [expr {2**100}]"' | tclsh9.1 2>&1)"
 printf 'int f(void) { int a[2]; a[2] = 0; return a[0]; }\n' > cp.c
 chk cppcheck "arrayIndexOutOfBounds" "$(cppcheck -q cp.c 2>&1)"
+chk pigz "hello" "$(pigz -p 2 -c a.txt 2>&1 | gzip -dc)"
+chk hexedit "usage: hexedit" "$(hexedit --help 2>&1 | head -n 1)"
+chk wdiff "a [-b-] {+x+} c" "$(echo a b c > w1; echo a x c > w2; wdiff w1 w2 2>&1)"
+mkdir detox-dir; echo x > "detox-dir/a b&c"
+detox detox-dir/* 2>&1
+chk detox "a_b" "$(ls detox-dir)"
+chk zopfli "hello" "$(zopfli -c a.txt 2>&1 | gzip -dc)"
+chk colordiff "+world" "$(colordiff --color=no -u a.txt b.txt 2>&1)"
+chk enscript "%!PS-Adobe" "$(enscript -q -p - a.txt 2>&1 | head -n 1)"
+cp b.txt rz.txt
+chk rzip "hello world" "$(rzip rz.txt 2>&1; rzip -d rz.txt.rz 2>&1; tr '\n' ' ' < rz.txt)"
 echo "$n checks, $bad failed; scratch $V"
 echo VERIFY-DONE
 [ $bad = 0 ]

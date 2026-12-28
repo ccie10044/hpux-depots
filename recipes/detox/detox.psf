@@ -1,0 +1,23 @@
+product
+tag detox
+revision 3.0.1
+title detox
+description detox 3.0.1, renames files whose names have blanks and odd characters, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/detox
+is_locatable false
+fileset
+tag RUN
+revision 3.0.1
+title detox runtime
+configure /build/src/detox.configure
+unconfigure /build/src/detox.unconfigure
+directory /build/pkg/detox-3.0.1/opt/detox = /opt/detox
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

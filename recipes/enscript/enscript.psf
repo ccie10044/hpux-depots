@@ -1,0 +1,23 @@
+product
+tag enscript
+revision 1.6.6
+title enscript
+description GNU Enscript 1.6.6, turns text into PostScript, HTML or RTF, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/enscript
+is_locatable false
+fileset
+tag RUN
+revision 1.6.6
+title enscript runtime
+configure /build/src/enscript.configure
+unconfigure /build/src/enscript.unconfigure
+directory /build/pkg/enscript-1.6.6/opt/enscript = /opt/enscript
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

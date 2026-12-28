@@ -1,0 +1,23 @@
+product
+tag colordiff
+revision 1.0.22
+title colordiff
+description colordiff 1.0.22, shows the output of diff in colours, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/colordiff
+is_locatable false
+fileset
+tag RUN
+revision 1.0.22
+title colordiff runtime
+configure /build/src/colordiff.configure
+unconfigure /build/src/colordiff.unconfigure
+directory /build/pkg/colordiff-1.0.22/opt/colordiff = /opt/colordiff
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

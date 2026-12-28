@@ -1,0 +1,23 @@
+product
+tag rzip
+revision 2.1
+title rzip
+description rzip 2.1, small archives of large files with repeats far apart, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/rzip
+is_locatable false
+fileset
+tag RUN
+revision 2.1
+title rzip runtime
+configure /build/src/rzip.configure
+unconfigure /build/src/rzip.unconfigure
+directory /build/pkg/rzip-2.1/opt/rzip = /opt/rzip
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end
