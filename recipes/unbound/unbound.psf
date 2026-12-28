@@ -1,0 +1,23 @@
+product
+tag unbound
+revision 1.26.3
+title unbound
+description Unbound 1.26.3, a DNS resolver that checks signatures, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/unbound
+is_locatable false
+fileset
+tag RUN
+revision 1.26.3
+title unbound runtime
+configure /build/src/unbound.configure
+unconfigure /build/src/unbound.unconfigure
+directory /build/pkg/unbound-1.26.3/opt/unbound = /opt/unbound
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

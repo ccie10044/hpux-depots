@@ -1,0 +1,21 @@
+#!/usr/bin/sh
+PREFIX=/opt/unbound
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in "$PREFIX"/*) rm -f "$dst" ;; esac
+  fi
+}
+unlink_one "/usr/local/bin/unbound-host"
+unlink_one "/usr/local/bin/unbound"
+unlink_one "/usr/local/bin/unbound-anchor"
+unlink_one "/usr/local/bin/unbound-checkconf"
+unlink_one "/usr/local/bin/unbound-control"
+unlink_one "/usr/local/man/man1/unbound-host.1"
+unlink_one "/usr/local/man/man5/unbound.conf.5"
+unlink_one "/usr/local/man/man8/unbound.8"
+unlink_one "/usr/local/man/man8/unbound-anchor.8"
+unlink_one "/usr/local/man/man8/unbound-checkconf.8"
+unlink_one "/usr/local/man/man8/unbound-control.8"
+exit 0

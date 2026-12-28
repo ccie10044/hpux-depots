@@ -522,6 +522,9 @@ chk bmake "xb xc" "$(bmake -f mk.bsd 2>&1 | tr '\n' ' ')"
 mkdir qu; cp a.txt qu/f
 chk quilt "+hallo" "$(cd qu && quilt new p.diff 2>&1 && quilt add f 2>&1 && echo hallo > f && quilt refresh 2>&1 && grep '^+hallo' patches/p.diff)"
 chk recode "&eacute;" "$(printf '\303\251\n' | recode u8..h 2>&1)"
+printf 'server:\n  directory: "%s"\n  username: ""\n  chroot: ""\n' "$V" > ub.conf
+chk unbound "no errors in ub.conf" "$(unbound-checkconf ub.conf 2>&1)"
+chk gforth "42" "$(gforth -e '6 7 * . cr bye' 2>&1)"
 echo "$n checks, $bad failed; scratch $V"
 echo VERIFY-DONE
 [ $bad = 0 ]

@@ -279,6 +279,8 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | `bmake-20261221` | `/opt/bmake/bin/bmake` (bmake 20261221, the make of NetBSD and FreeBSD) |
 | `quilt-0.69` | `/opt/quilt/bin/quilt`, `guards` (quilt 0.69, keeps a stack of patches) |
 | `recode-3.7.17` | `/opt/recode/bin/recode` (Recode 3.7.17, changes the character set of files) |
+| `unbound-1.26.3` | `/opt/unbound/bin/unbound-host`, `unbound`, `unbound-anchor`, `unbound-checkconf`, `unbound-control` (Unbound 1.26.3, a DNS resolver that checks signatures) |
+| `gforth-0.7.3` | `/opt/gforth/bin/gforth` (Gforth 0.7.3, the Forth of the GNU project) |
 | `mawk-1.3.4-20260302` | `/opt/mawk/bin/mawk` (mawk 1.3.4, the quickest of the awks) |
 
 ## Run a build

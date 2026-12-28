@@ -1,0 +1,23 @@
+product
+tag gforth
+revision 0.7.3
+title gforth
+description Gforth 0.7.3, the Forth of the GNU project, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/gforth
+is_locatable false
+fileset
+tag RUN
+revision 0.7.3
+title gforth runtime
+configure /build/src/gforth.configure
+unconfigure /build/src/gforth.unconfigure
+directory /build/pkg/gforth-0.7.3/opt/gforth = /opt/gforth
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

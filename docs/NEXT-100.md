@@ -86,7 +86,7 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1068 | mujs | 1.3.11 | Embeddable Javascript interpreter | listed |
 | 1069 | jimtcl | 0.84 | Small footprint implementation of Tcl | listed |
 | 1070 | newlisp | 10.7.5 | Lisp-like, general-purpose scripting language | listed |
-| 1071 | gforth | 0.7.3 | Implementation of the ANS Forth language | listed |
+| 1071 | gforth | 0.7.3 | Implementation of the ANS Forth language | released |
 | 1072 | yash | 2.62 | Yet another shell: a POSIX-compliant command-line shell | listed |
 | 1073 | ksh93 | 1.0.10 | KornShell, ksh93 | listed |
 | 1074 | netcat | 0.7.1 | Utility for managing network connections | listed |
@@ -103,7 +103,7 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1085 | siege | 4.2.2 | HTTP regression testing and benchmarking utility | listed |
 | 1086 | memcached | 1.6.47 | High performance, distributed memory object caching system | released |
 | 1087 | redis | 8.12.2 | Persistent key-value database, with built-in net interface | listed |
-| 1088 | unbound | 1.26.3 | Validating, recursive, caching DNS resolver | listed |
+| 1088 | unbound | 1.26.3 | Validating, recursive, caching DNS resolver | released |
 | 1089 | nsd | 4.15.4 | Name server daemon | listed |
 | 1090 | s-nail | 14.9.25 | Fork of Heirloom mailx | listed |
 | 1091 | fetchmail | 6.6.10 | Client for fetching mail from POP, IMAP, ETRN or ODMR-capable servers | released |
