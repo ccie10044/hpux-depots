@@ -1,0 +1,23 @@
+#!/usr/bin/sh
+PREFIX=/opt/ncftp
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in "$PREFIX"/*) rm -f "$dst" ;; esac
+  fi
+}
+unlink_one "/usr/local/bin/ncftp"
+unlink_one "/usr/local/bin/ncftpget"
+unlink_one "/usr/local/bin/ncftpput"
+unlink_one "/usr/local/bin/ncftpls"
+unlink_one "/usr/local/bin/ncftpbatch"
+unlink_one "/usr/local/bin/ncftpspooler"
+unlink_one "/usr/local/bin/ncftpbookmarks"
+unlink_one "/usr/local/man/man1/ncftp.1"
+unlink_one "/usr/local/man/man1/ncftpget.1"
+unlink_one "/usr/local/man/man1/ncftpput.1"
+unlink_one "/usr/local/man/man1/ncftpls.1"
+unlink_one "/usr/local/man/man1/ncftpbatch.1"
+unlink_one "/usr/local/man/man1/ncftpspooler.1"
+exit 0

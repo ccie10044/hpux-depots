@@ -81,7 +81,7 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1063 | gettext | 1.0 | GNU internationalization (i18n) and localization (l10n) library | released |
 | 1064 | peg | 0.1.19 | Program to perform pattern matching on text | released |
 | 1065 | tcl | 9.1.0 | Tool Command Language | released |
-| 1066 | quickjs | 2026-06-04 | Small and embeddable JavaScript engine | listed |
+| 1066 | quickjs | 2026-06-04 | Small and embeddable JavaScript engine | released |
 | 1067 | duktape | 2.7.0 | Embeddable Javascript engine with compact footprint | released |
 | 1068 | mujs | 1.3.11 | Embeddable Javascript interpreter | released |
 | 1069 | jimtcl | 0.84 | Small footprint implementation of Tcl | released |
@@ -90,7 +90,7 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1072 | yash | 2.62 | Yet another shell: a POSIX-compliant command-line shell | listed |
 | 1073 | ksh93 | 1.0.10 | KornShell, ksh93 | released |
 | 1074 | netcat | 0.7.1 | Utility for managing network connections | released |
-| 1075 | ncftp | 3.3.0 | FTP client with an advanced user interface | listed |
+| 1075 | ncftp | 3.3.0 | FTP client with an advanced user interface | released |
 | 1076 | axel | 2.17.14 | Light UNIX download accelerator | released |
 | 1077 | dnstracer | 1.9 | Trace a chain of DNS servers to the source | released |
 | 1078 | links | 2.30 | Lynx-like WWW browser that supports tables, menus, etc | released |

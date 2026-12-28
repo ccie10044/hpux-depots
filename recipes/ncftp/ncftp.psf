@@ -1,0 +1,23 @@
+product
+tag ncftp
+revision 3.3.0
+title ncftp
+description NcFTP 3.3.0, an FTP client with completion, bookmarks and batch transfers, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/ncftp
+is_locatable false
+fileset
+tag RUN
+revision 3.3.0
+title ncftp runtime
+configure /build/src/ncftp.configure
+unconfigure /build/src/ncftp.unconfigure
+directory /build/pkg/ncftp-3.3.0/opt/ncftp = /opt/ncftp
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

@@ -1,0 +1,23 @@
+product
+tag quickjs
+revision 2026-06-04
+title quickjs
+description QuickJS 2026-06-04, a small and complete JavaScript (ES2023) and its compiler, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/quickjs
+is_locatable false
+fileset
+tag RUN
+revision 2026-06-04
+title quickjs runtime
+configure /build/src/quickjs.configure
+unconfigure /build/src/quickjs.unconfigure
+directory /build/pkg/quickjs-2026-06-04/opt/quickjs = /opt/quickjs
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

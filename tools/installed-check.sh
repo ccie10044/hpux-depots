@@ -612,6 +612,8 @@ chk tinyproxy "tinyproxy 1" "$(tinyproxy -v 2>&1)"
 chk cdecl "pointer to function" "$(cdecl explain 'int (*f)(void)' 2>&1)"
 printf 'all: # say it\n\t@echo made\n' > mk.re
 chk remake "made" "$(remake -f mk.re 2>&1)"
+chk quickjs "[ 1, 4, 9 ] 1e+21" "$(qjs -e 'print([1, 2, 3].map(x => x * x), 1e21)' 2>&1)"
+chk ncftp "NcFTP" "$(ncftpget -v 2>&1 | head -n 1) $(ncftp -h 2>&1 | grep NcFTP)"
 echo "$n checks, $bad failed; scratch $V"
 echo VERIFY-DONE
 [ $bad = 0 ]

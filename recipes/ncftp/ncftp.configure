@@ -1,0 +1,34 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/ncftp
+link_one() {
+  src="$1"
+  dst="$2"
+  [ -e "$src" ] || return 0
+  dstdir=$(dirname "$dst")
+  [ -d "$dstdir" ] || mkdir -p "$dstdir"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    [ "$cur" = "$src" ] && return 0
+    echo "ERROR: collision at $dst -> $cur (wanted $src)" >&2
+    return 1
+  elif [ -e "$dst" ]; then
+    echo "ERROR: collision at $dst (exists and is not a symlink)" >&2
+    return 1
+  fi
+  ln -s "$src" "$dst"
+}
+link_one "$PREFIX/bin/ncftp" "/usr/local/bin/ncftp"
+link_one "$PREFIX/bin/ncftpget" "/usr/local/bin/ncftpget"
+link_one "$PREFIX/bin/ncftpput" "/usr/local/bin/ncftpput"
+link_one "$PREFIX/bin/ncftpls" "/usr/local/bin/ncftpls"
+link_one "$PREFIX/bin/ncftpbatch" "/usr/local/bin/ncftpbatch"
+link_one "$PREFIX/bin/ncftpspooler" "/usr/local/bin/ncftpspooler"
+link_one "$PREFIX/bin/ncftpbookmarks" "/usr/local/bin/ncftpbookmarks"
+link_one "$PREFIX/share/man/man1/ncftp.1" "/usr/local/man/man1/ncftp.1"
+link_one "$PREFIX/share/man/man1/ncftpget.1" "/usr/local/man/man1/ncftpget.1"
+link_one "$PREFIX/share/man/man1/ncftpput.1" "/usr/local/man/man1/ncftpput.1"
+link_one "$PREFIX/share/man/man1/ncftpls.1" "/usr/local/man/man1/ncftpls.1"
+link_one "$PREFIX/share/man/man1/ncftpbatch.1" "/usr/local/man/man1/ncftpbatch.1"
+link_one "$PREFIX/share/man/man1/ncftpspooler.1" "/usr/local/man/man1/ncftpspooler.1"
+exit 0
