@@ -1,0 +1,23 @@
+product
+tag lighttpd
+revision 1.4.85
+title lighttpd
+description lighttpd 1.4.85, a small web server, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/lighttpd
+is_locatable false
+fileset
+tag RUN
+revision 1.4.85
+title lighttpd runtime
+configure /build/src/lighttpd.configure
+unconfigure /build/src/lighttpd.unconfigure
+directory /build/pkg/lighttpd-1.4.85/opt/lighttpd = /opt/lighttpd
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

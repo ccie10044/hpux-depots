@@ -15,7 +15,7 @@
 # For a package compiled with -include hpuxc99.h: report every object under
 # the tree that still calls the libc family by its own name, because a format
 # from anywhere in the program can reach such a call. gnulib's strerror.c,
-# perror.c and vasnprintf.c undefine the names on purpose and give libc only
+# perror.c, vasnprintf.c and its wide twin vasnwprintf.c undefine the names on purpose and give libc only
 # formats that any printf knows; their objects are reported only if they hold
 # a C99 format. Test programs are looked at too: tar's genfile printed "jd".
 #
@@ -105,7 +105,7 @@ if [ "$1" = "-t" ]; then
 			sort -u | tr '\n' ' '`
 		[ -n "$calls" ] || continue
 		case "$o" in
-		*/strerror.o|*-strerror.o|*/perror.o|*-perror.o|*/vasnprintf.o|*-vasnprintf.o)
+		*/strerror.o|*-strerror.o|*/perror.o|*-perror.o|*/vasnprintf.o|*-vasnprintf.o|*/vasnwprintf.o|*-vasnwprintf.o)
 			n=`strings -a -n 3 "$o" | grep -c -E "$C99"`
 			[ "$n" -gt 0 ] || continue
 			;;

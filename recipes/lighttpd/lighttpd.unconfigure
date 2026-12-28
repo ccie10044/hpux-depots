@@ -1,0 +1,14 @@
+#!/usr/bin/sh
+PREFIX=/opt/lighttpd
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in "$PREFIX"/*) rm -f "$dst" ;; esac
+  fi
+}
+unlink_one "/usr/local/bin/lighttpd"
+unlink_one "/usr/local/bin/lighttpd-angel"
+unlink_one "/usr/local/man/man8/lighttpd.8"
+unlink_one "/usr/local/man/man8/lighttpd-angel.8"
+exit 0

@@ -274,6 +274,11 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | `par-1.53.0` | `/opt/par/bin/par` (par 1.53.0, reformats paragraphs, comments and quoted mail) |
 | `dnstracer-1.9` | `/opt/dnstracer/bin/dnstracer` (dnstracer 1.9, follows a name from server to server to where its data are) |
 | `lzo-2.10` | `/opt/lzo/lib` (LZO 2.10, a library that packs a little and very fast) |
+| `lighttpd-1.4.85` | `/opt/lighttpd/sbin/lighttpd`, `lighttpd-angel` (lighttpd 1.4.85, a small web server) |
+| `memcached-1.6.47` | `/opt/memcached/bin/memcached` (memcached 1.6.47, a cache in memory that programs reach over the network) |
+| `bmake-20261221` | `/opt/bmake/bin/bmake` (bmake 20261221, the make of NetBSD and FreeBSD) |
+| `quilt-0.69` | `/opt/quilt/bin/quilt`, `guards` (quilt 0.69, keeps a stack of patches) |
+| `recode-3.7.17` | `/opt/recode/bin/recode` (Recode 3.7.17, changes the character set of files) |
 | `mawk-1.3.4-20260302` | `/opt/mawk/bin/mawk` (mawk 1.3.4, the quickest of the awks) |
 
 ## Run a build

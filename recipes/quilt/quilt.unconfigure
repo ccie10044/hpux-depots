@@ -1,0 +1,14 @@
+#!/usr/bin/sh
+PREFIX=/opt/quilt
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in "$PREFIX"/*) rm -f "$dst" ;; esac
+  fi
+}
+unlink_one "/usr/local/bin/quilt"
+unlink_one "/usr/local/bin/guards"
+unlink_one "/usr/local/man/man1/quilt.1"
+unlink_one "/usr/local/man/man1/guards.1"
+exit 0

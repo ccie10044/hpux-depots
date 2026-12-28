@@ -51,7 +51,7 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1033 | nkf | 2.1.5 | Network Kanji code conversion Filter (NKF) | released |
 | 1034 | uchardet | 0.0.8 | Encoding detector library | listed |
 | 1035 | enca | 1.22 | Charset analyzer and converter | listed |
-| 1036 | recode | 3.7.17 | Convert character set (charsets) | listed |
+| 1036 | recode | 3.7.17 | Convert character set (charsets) | released |
 | 1037 | ispell | 3.4.06 | International Ispell | listed |
 | 1038 | aspell | 0.60.8.3 | Spell checker with better logic than ispell | listed |
 | 1039 | hunspell | 1.7.6 | Spell checker and morphological analyzer | listed |
@@ -64,7 +64,7 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1046 | ragel | 6.11 | State machine compiler | listed |
 | 1047 | nasm | 3.02 | Netwide Assembler (NASM) is an 80x86 assembler | listed |
 | 1048 | yasm | 1.3.0 | Modular BSD reimplementation of NASM | listed |
-| 1049 | bmake | 20261221 | Portable version of NetBSD make(1) | listed |
+| 1049 | bmake | 20261221 | Portable version of NetBSD make(1) | released |
 | 1050 | remake | 4.3-1.6 | GNU Make with improved error handling, tracing, and a debugger | listed |
 | 1051 | samurai | 1.3 | Ninja-compatible build tool written in C | listed |
 | 1052 | cflow | 1.8 | Generate call graphs from C code | listed |
@@ -77,7 +77,7 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1059 | pmccabe | 2.9 | Calculate McCabe-style cyclomatic complexity for C/C++ code | listed |
 | 1060 | rcs | 5.10.1 | GNU revision control system | listed |
 | 1061 | cvs | 1.12.13 | Version control system | listed |
-| 1062 | quilt | 0.69 | Work with series of patches | listed |
+| 1062 | quilt | 0.69 | Work with series of patches | released |
 | 1063 | gettext | 1.0 | GNU internationalization (i18n) and localization (l10n) library | listed |
 | 1064 | peg | 0.1.19 | Program to perform pattern matching on text | listed |
 | 1065 | tcl | 9.1.0 | Tool Command Language | listed |
@@ -95,13 +95,13 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1077 | dnstracer | 1.9 | Trace a chain of DNS servers to the source | released |
 | 1078 | links | 2.30 | Lynx-like WWW browser that supports tables, menus, etc | released |
 | 1079 | tinyproxy | 1.11.3 | HTTP/HTTPS proxy for POSIX systems | listed |
-| 1080 | lighttpd | 1.4.85 | Small memory footprint, flexible web-server | listed |
+| 1080 | lighttpd | 1.4.85 | Small memory footprint, flexible web-server | released |
 | 1081 | haproxy | 3.5.2 | Reliable, high performance TCP/HTTP load balancer | listed |
 | 1082 | dropbear | 2026.95 | Small SSH server/client for POSIX-based system | listed |
 | 1083 | iperf2 | 2.2.2 | Tool to measure maximum TCP and UDP bandwidth | released |
 | 1084 | nuttcp | 8.2.2 | Network performance measurement tool | listed |
 | 1085 | siege | 4.2.2 | HTTP regression testing and benchmarking utility | listed |
-| 1086 | memcached | 1.6.47 | High performance, distributed memory object caching system | listed |
+| 1086 | memcached | 1.6.47 | High performance, distributed memory object caching system | released |
 | 1087 | redis | 8.12.2 | Persistent key-value database, with built-in net interface | listed |
 | 1088 | unbound | 1.26.3 | Validating, recursive, caching DNS resolver | listed |
 | 1089 | nsd | 4.15.4 | Name server daemon | listed |

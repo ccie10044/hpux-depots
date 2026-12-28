@@ -1,0 +1,23 @@
+product
+tag quilt
+revision 0.69
+title quilt
+description quilt 0.69, keeps a stack of patches, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/quilt
+is_locatable false
+fileset
+tag RUN
+revision 0.69
+title quilt runtime
+configure /build/src/quilt.configure
+unconfigure /build/src/quilt.unconfigure
+directory /build/pkg/quilt-0.69/opt/quilt = /opt/quilt
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

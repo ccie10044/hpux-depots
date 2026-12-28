@@ -14,8 +14,6 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
-#include <stdexcept>
-#include <string>
 #include <math.h>
 #include <stdlib.h>
 
@@ -42,6 +40,17 @@ using ::hpux_vfprintf;
 using ::hpux_vsprintf;
 using ::hpux_vsnprintf;
 }
+/* std::to_string() hands std::vsnprintf to a function of <string>. It gets the
+ * one that knows C99. */
+#define vsnprintf hpux_vsnprintf
+#include <stdexcept>
+#include <string>
+#undef vsnprintf
+
+/* The host's realpath() refuses to find memory for its answer. A program that
+ * asks for that gets NULL: Cppcheck took all files for one (2026-12-27). */
+extern "C" char *hpuxlibc_realpath(const char *, char *);
+#define realpath(path, to) hpuxlibc_realpath((path), (to))
 
 #if !_GLIBCXX_USE_C99_STDLIB
 namespace hpuxcxx {

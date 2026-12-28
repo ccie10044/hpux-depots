@@ -10,6 +10,8 @@
 # This prints each program under the given depot prefixes that imports the
 # libc fnmatch. The exit status is 1 when there is one, and 2 when a prefix
 # holds no program to look at.
+# A program that never calls setlocale stays in the C locale and passes, such as
+# unbound-checkconf.
 # An import alone is not that defect. tmux and scp set only LC_CTYPE, where
 # the libc function is right, and bash matches file names with code of its
 # own.
@@ -33,6 +35,11 @@ for prefix in "$@"; do
 		seen=1
 		n=`imports "$f" | awk '$1 == "fnmatch"' | wc -l`
 		[ "$n" -gt 0 ] || continue
+		n=`imports "$f" | awk '$1 ~ /^_?(setlocale|newlocale)$/' | wc -l`
+		if [ "$n" = 0 ]; then
+			echo "depot-fnmatch.sh: $f uses it in the C locale only, it never calls setlocale"
+			continue
+		fi
 		echo "LIBCFNMATCH:$f"
 		rc=1
 	done

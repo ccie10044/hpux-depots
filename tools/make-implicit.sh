@@ -22,7 +22,8 @@
 # and every write to a standard output that was a plain file failed with
 # "file too large". A pipe and a file opened for appending hid it.
 #
-# Exit 0: no such function among the ones listed. Exit 1: at least one.
+# Exit 0: no such function among the ones listed. Exit 1: at least one, or a
+# gnulib configured for a C99 snprintf.
 # Exit 2: usage, or a file that cannot be read.
 
 [ $# -ge 1 ] || { echo "usage: make-implicit.sh <make output>..." >&2; exit 2; }
@@ -48,6 +49,17 @@ if [ -z "$names" ]; then
 fi
 echo "make-implicit.sh: functions called without a declaration (count, name):"
 echo "$names"
+# gnulib's vasnprintf.c calls the libc snprintf on purpose. HP's returns -1 for
+# a buffer that is too short. Configure cannot see that, and a program then
+# aborts with "vasprintf failed" (msgfmt, 2026-12-27).
+if cat "$@" | grep 'vasnprintf\.c:.*implicit declaration of function .snprintf' > /dev/null; then
+  c99=$(find . -name config.h -exec grep -l '^#define HAVE_SNPRINTF_RETVAL_C99 1' {} \;)
+  if [ -n "$c99" ]; then
+    echo "make-implicit.sh: FAIL, HP's snprintf is taken for one of C99; configure with gl_cv_func_snprintf_retval_c99=no:"
+    echo "$c99"
+    exit 1
+  fi
+fi
 wide=$(echo "$names" | awk '{ print $2 }' | grep -E "^($WIDE)\$" || true)
 if [ -n "$wide" ]; then
   echo "make-implicit.sh: FAIL, these take or return a 64-bit or floating-point value:"

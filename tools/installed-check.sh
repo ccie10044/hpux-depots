@@ -515,6 +515,13 @@ chk par "aa bb|cc|" "$(printf 'aa\nbb cc\n' | par w5 2>&1 | tr '\n' '|')"
 chk dnstracer "DNSTRACER version" "$(dnstracer 2>&1 | head -n 1)"
 printf '#include <lzo/lzoconf.h>\n#include <stdio.h>\nint main(void) { printf("%%s %%d\\n", lzo_version_string(), lzo_init()); return 0; }\n' > lz.c
 chk lzo "2.10 0" "$(/opt/gcc95/bin/gcc -o lz lz.c -I/opt/lzo/include /opt/lzo/lib/liblzo2.a 2>&1; ./lz)"
+chk lighttpd "lighttpd/1.4" "$(lighttpd -v 2>&1 | head -n 1)"
+chk memcached "memcached 1" "$(memcached -V 2>&1)"
+printf 'A= b c\nall:\n.for i in ${A}\n\t@echo x$i\n.endfor\n' > mk.bsd
+chk bmake "xb xc" "$(bmake -f mk.bsd 2>&1 | tr '\n' ' ')"
+mkdir qu; cp a.txt qu/f
+chk quilt "+hallo" "$(cd qu && quilt new p.diff 2>&1 && quilt add f 2>&1 && echo hallo > f && quilt refresh 2>&1 && grep '^+hallo' patches/p.diff)"
+chk recode "&eacute;" "$(printf '\303\251\n' | recode u8..h 2>&1)"
 echo "$n checks, $bad failed; scratch $V"
 echo VERIFY-DONE
 [ $bad = 0 ]

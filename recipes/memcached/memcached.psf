@@ -1,0 +1,23 @@
+product
+tag memcached
+revision 1.6.47
+title memcached
+description memcached 1.6.47, a cache in memory that programs reach over the network, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/memcached
+is_locatable false
+fileset
+tag RUN
+revision 1.6.47
+title memcached runtime
+configure /build/src/memcached.configure
+unconfigure /build/src/memcached.unconfigure
+directory /build/pkg/memcached-1.6.47/opt/memcached = /opt/memcached
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end
