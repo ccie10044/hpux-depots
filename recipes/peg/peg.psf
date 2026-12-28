@@ -1,0 +1,23 @@
+product
+tag peg
+revision 0.1.19
+title peg
+description peg/leg 0.1.19, makes parsers in C from a grammar (PEG), built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/peg
+is_locatable false
+fileset
+tag RUN
+revision 0.1.19
+title peg runtime
+configure /build/src/peg.configure
+unconfigure /build/src/peg.unconfigure
+directory /build/pkg/peg-0.1.19/opt/peg = /opt/peg
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

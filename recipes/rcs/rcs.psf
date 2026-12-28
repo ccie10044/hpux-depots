@@ -1,0 +1,23 @@
+product
+tag rcs
+revision 5.10.1
+title rcs
+description GNU RCS 5.10.1, keeps the versions of single files, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/rcs
+is_locatable false
+fileset
+tag RUN
+revision 5.10.1
+title rcs runtime
+configure /build/src/rcs.configure
+unconfigure /build/src/rcs.unconfigure
+directory /build/pkg/rcs-5.10.1/opt/rcs = /opt/rcs
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

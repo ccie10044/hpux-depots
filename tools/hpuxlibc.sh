@@ -291,6 +291,9 @@ int seteuid(uid_t);
 int setegid(gid_t);
 int daemon(int, int);
 int getentropy(void *, size_t);
+/* The one of the system takes the timer of alarm() and refuses a second. */
+int hpuxlibc_usleep(unsigned int);
+#define usleep hpuxlibc_usleep
 EOF
 	tail
 } > $I/unistd.h

@@ -578,6 +578,14 @@ chk redis "v=8" "$(redis-server --version 2>&1) $(redis-cli --version 2>&1)"
 echo 'print([1, 2, 3].join("-"), 0.1 + 0.2);' > mj.js
 chk mujs "1-2-3 0.30000000000000007" "$(mujs mj.js 2>&1)"
 chk ksh93 "0.5 b" "$(ksh93 -c 'typeset -A m=([a]=b); echo $((1.0 / 2)) ${m[a]}' 2>&1)"
+printf 's <- [0-9]+ .*\n' > p.peg
+chk peg "yyparse" "$(peg p.peg 2>&1 | grep YYPARSE)"
+chk gdbm "b" "$(printf 'store a b\nfetch a\n' | gdbmtool -n -q t.gdbm 2>&1)"
+chk jimtcl "42 cba" "$(jimsh -e 'list [expr {6 * 7}] [string reverse abc]' 2>&1)"
+chk ddrescue "hello" "$(ddrescue -q a.txt dr.out dr.map 2>&1; cat dr.out)"
+chk html2text "one two" "$(printf '<p>one <i>two</i></p>\n' | html2text 2>&1 | tr -d '_\010' | tr '\n' ' ')"
+cp a.txt rc.txt
+chk rcs "hello" "$(gci -q -u -t-x -mx rc.txt 2>&1; gco -q -p rc.txt 2>&1)"
 echo "$n checks, $bad failed; scratch $V"
 echo VERIFY-DONE
 [ $bad = 0 ]

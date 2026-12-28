@@ -1,0 +1,23 @@
+product
+tag ddrescue
+revision 1.30
+title ddrescue
+description GNU ddrescue 1.30, copies what can still be read from a failing disk, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/ddrescue
+is_locatable false
+fileset
+tag RUN
+revision 1.30
+title ddrescue runtime
+configure /build/src/ddrescue.configure
+unconfigure /build/src/ddrescue.unconfigure
+directory /build/pkg/ddrescue-1.30/opt/ddrescue = /opt/ddrescue
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

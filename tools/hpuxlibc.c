@@ -1210,6 +1210,24 @@ int hpuxlibc_clock_gettime(clockid_t id, struct timespec *ts)
 }
 #endif
 
+#ifdef PART_usleep
+#include <sys/time.h>
+
+/*
+ * usleep() of HP-UX 11.11 runs on the timer of alarm() and ualarm(): an alarm
+ * that is due during the pause never comes. It also refuses 1,000,000 or more.
+ */
+int hpuxlibc_usleep(unsigned int);
+int hpuxlibc_usleep(unsigned int us)
+{
+	struct timeval t;
+
+	t.tv_sec = us / 1000000;
+	t.tv_usec = us % 1000000;
+	return select(0, NULL, NULL, NULL, &t);
+}
+#endif
+
 #ifdef PART_spawn
 #include <errno.h>
 #include <fcntl.h>

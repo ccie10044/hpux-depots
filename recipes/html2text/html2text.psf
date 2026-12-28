@@ -1,0 +1,23 @@
+product
+tag html2text
+revision 2.5.0
+title html2text
+description html2text 2.5.0, shows a web page as plain text, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/html2text
+is_locatable false
+fileset
+tag RUN
+revision 2.5.0
+title html2text runtime
+configure /build/src/html2text.configure
+unconfigure /build/src/html2text.unconfigure
+directory /build/pkg/html2text-2.5.0/opt/html2text = /opt/html2text
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

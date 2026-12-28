@@ -1,0 +1,35 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/rcs
+link_one() {
+  src="$1"
+  dst="$2"
+  [ -e "$src" ] || return 0
+  dstdir=$(dirname "$dst")
+  [ -d "$dstdir" ] || mkdir -p "$dstdir"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    [ "$cur" = "$src" ] && return 0
+    echo "ERROR: collision at $dst -> $cur (wanted $src)" >&2
+    return 1
+  elif [ -e "$dst" ]; then
+    echo "ERROR: collision at $dst (exists and is not a symlink)" >&2
+    return 1
+  fi
+  ln -s "$src" "$dst"
+}
+link_one "$PREFIX/bin/gci" "/usr/local/bin/gci"
+link_one "$PREFIX/bin/gco" "/usr/local/bin/gco"
+link_one "$PREFIX/bin/gident" "/usr/local/bin/gident"
+link_one "$PREFIX/bin/gmerge" "/usr/local/bin/gmerge"
+link_one "$PREFIX/bin/grcs" "/usr/local/bin/grcs"
+link_one "$PREFIX/bin/grcsclean" "/usr/local/bin/grcsclean"
+link_one "$PREFIX/bin/grcsdiff" "/usr/local/bin/grcsdiff"
+link_one "$PREFIX/bin/grcsmerge" "/usr/local/bin/grcsmerge"
+link_one "$PREFIX/bin/grlog" "/usr/local/bin/grlog"
+link_one "$PREFIX/share/man/man1/gci.1" "/usr/local/man/man1/gci.1"
+link_one "$PREFIX/share/man/man1/gco.1" "/usr/local/man/man1/gco.1"
+link_one "$PREFIX/share/man/man1/grlog.1" "/usr/local/man/man1/grlog.1"
+link_one "$PREFIX/share/man/man1/grcsdiff.1" "/usr/local/man/man1/grcsdiff.1"
+link_one "$PREFIX/share/man/man1/grcs.1" "/usr/local/man/man1/grcs.1"
+exit 0

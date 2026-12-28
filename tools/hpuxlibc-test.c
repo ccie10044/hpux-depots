@@ -159,6 +159,18 @@ int main(int argc, char **argv)
 		ns = (t2.tv_sec - t1.tv_sec) * 1000000000LL + t2.tv_nsec - t1.tv_nsec;
 		OK(ns >= 190000000 && ns < 5000000000LL);
 		OK(clock_gettime(CLOCK_REALTIME, &t1) == 0 && t1.tv_sec - time(NULL) <= 1 && time(NULL) - t1.tv_sec <= 1);
+		clock_gettime(CLOCK_MONOTONIC, &t1);
+		OK(usleep(1200000) == 0);
+		clock_gettime(CLOCK_MONOTONIC, &t2);
+		ns = (t2.tv_sec - t1.tv_sec) * 1000000000LL + t2.tv_nsec - t1.tv_nsec;
+		OK(ns >= 1190000000 && ns < 6000000000LL);
+		came = 0;
+		signal(SIGALRM, on_usr1);
+		ualarm(100000, 0);
+		errno = 0;
+		OK(usleep(900000) == -1 && errno == EINTR && came == SIGALRM);
+		signal(SIGALRM, SIG_DFL);
+		came = 0;
 	}
 	OK((p = alloca(20)) != NULL && strcpy(p, "alloca") == p);
 	OK(!isdigit(EOF) && !isspace(EOF) && toupper(EOF) == EOF);

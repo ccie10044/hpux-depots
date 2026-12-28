@@ -43,7 +43,7 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1025 | mawk | 1.3.4-20260302 | Interpreter for the AWK Programming Language | released |
 | 1026 | nawk | 20261106 | Text processing scripting language | listed |
 | 1027 | unrtf | 0.21.14 | RTF to other formats converter | released |
-| 1028 | html2text | 2.5.0 | Advanced HTML-to-text converter | listed |
+| 1028 | html2text | 2.5.0 | Advanced HTML-to-text converter | released |
 | 1029 | cmark | 0.31.2 | Strongly specified, highly compatible implementation of Markdown | released |
 | 1030 | discount | 3.0.2.0 | C implementation of Markdown | listed |
 | 1031 | lowdown | 3.2.1 | Simple markdown translator | released |
@@ -75,16 +75,16 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1057 | splint | 3.1.2 | Secure Programming Lint | released |
 | 1058 | global | 7.0 | Source code tag system | listed |
 | 1059 | pmccabe | 2.9 | Calculate McCabe-style cyclomatic complexity for C/C++ code | released |
-| 1060 | rcs | 5.10.1 | GNU revision control system | listed |
+| 1060 | rcs | 5.10.1 | GNU revision control system | released |
 | 1061 | cvs | 1.12.13 | Version control system | listed |
 | 1062 | quilt | 0.69 | Work with series of patches | released |
 | 1063 | gettext | 1.0 | GNU internationalization (i18n) and localization (l10n) library | released |
-| 1064 | peg | 0.1.19 | Program to perform pattern matching on text | listed |
+| 1064 | peg | 0.1.19 | Program to perform pattern matching on text | released |
 | 1065 | tcl | 9.1.0 | Tool Command Language | released |
 | 1066 | quickjs | 2026-06-04 | Small and embeddable JavaScript engine | listed |
 | 1067 | duktape | 2.7.0 | Embeddable Javascript engine with compact footprint | released |
 | 1068 | mujs | 1.3.11 | Embeddable Javascript interpreter | released |
-| 1069 | jimtcl | 0.84 | Small footprint implementation of Tcl | listed |
+| 1069 | jimtcl | 0.84 | Small footprint implementation of Tcl | released |
 | 1070 | newlisp | 10.7.5 | Lisp-like, general-purpose scripting language | listed |
 | 1071 | gforth | 0.7.3 | Implementation of the ANS Forth language | released |
 | 1072 | yash | 2.62 | Yet another shell: a POSIX-compliant command-line shell | listed |
@@ -107,10 +107,10 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1089 | nsd | 4.15.4 | Name server daemon | released |
 | 1090 | s-nail | 14.9.25 | Fork of Heirloom mailx | released |
 | 1091 | fetchmail | 6.6.10 | Client for fetching mail from POP, IMAP, ETRN or ODMR-capable servers | released |
-| 1092 | ddrescue | 1.30 | GNU data recovery tool | listed |
+| 1092 | ddrescue | 1.30 | GNU data recovery tool | released |
 | 1093 | mtools | 4.0.50 | Tools for manipulating MSDOS files | listed |
 | 1094 | stress | 1.0.7 | Tool to impose load on and stress test a computer system | released |
-| 1095 | gdbm | 1.26 | GNU database manager | listed |
+| 1095 | gdbm | 1.26 | GNU database manager | released |
 | 1096 | calc | 2.17.0.2 | Arbitrary precision calculator | listed |
 | 1097 | remind | 06.03.09 | Sophisticated calendar and alarm | listed |
 | 1098 | calcurse | 4.9.1 | Text-based personal organizer | listed |
