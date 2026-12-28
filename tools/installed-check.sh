@@ -530,6 +530,7 @@ chk nsd "zone example.invalid is ok" "$(nsd-checkzone example.invalid z.zone 2>&
 printf 'From a@example.invalid Mon Dec 27 10:00:00 2026\nFrom: a@example.invalid\nSubject: first one\n\nx\n' > s.mbox
 chk s-nail "first one" "$(MAILRC=/dev/null s-nail -n -S folder= -RHf s.mbox 2>&1)"
 chk vifm "Version: 0" "$(vifm --version 2>&1 | head -n 1)"
+chk haproxy "HAProxy version 3" "$(haproxy -v 2>&1 | head -n 1)"
 echo "$n checks, $bad failed; scratch $V"
 echo VERIFY-DONE
 [ $bad = 0 ]

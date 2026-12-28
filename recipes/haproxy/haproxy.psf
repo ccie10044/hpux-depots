@@ -1,0 +1,23 @@
+product
+tag haproxy
+revision 3.5.2
+title haproxy
+description HAProxy 3.5.2, spreads HTTP and TCP connections over servers, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/haproxy
+is_locatable false
+fileset
+tag RUN
+revision 3.5.2
+title haproxy runtime
+configure /build/src/haproxy.configure
+unconfigure /build/src/haproxy.unconfigure
+directory /build/pkg/haproxy-3.5.2/opt/haproxy = /opt/haproxy
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

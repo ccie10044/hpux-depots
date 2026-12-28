@@ -96,7 +96,7 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1078 | links | 2.30 | Lynx-like WWW browser that supports tables, menus, etc | released |
 | 1079 | tinyproxy | 1.11.3 | HTTP/HTTPS proxy for POSIX systems | listed |
 | 1080 | lighttpd | 1.4.85 | Small memory footprint, flexible web-server | released |
-| 1081 | haproxy | 3.5.2 | Reliable, high performance TCP/HTTP load balancer | listed |
+| 1081 | haproxy | 3.5.2 | Reliable, high performance TCP/HTTP load balancer | released |
 | 1082 | dropbear | 2026.95 | Small SSH server/client for POSIX-based system | listed |
 | 1083 | iperf2 | 2.2.2 | Tool to measure maximum TCP and UDP bandwidth | released |
 | 1084 | nuttcp | 8.2.2 | Network performance measurement tool | listed |

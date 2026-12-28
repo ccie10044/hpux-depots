@@ -284,6 +284,7 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | `nsd-4.15.4` | `/opt/nsd/sbin/nsd`, `nsd-checkconf`, `nsd-checkzone`, `nsd-control` (NSD 4.15.4, a DNS server for zones of one's own) |
 | `s-nail-14.9.25` | `/opt/s-nail/bin/s-nail` (S-nail 14.9.25, a mail program for the terminal and for scripts) |
 | `vifm-0.14.5` | `/opt/vifm/bin/vifm` (vifm 0.14.5, a file manager with two panes and the keys of vi) |
+| `haproxy-3.5.2` | `/opt/haproxy/sbin/haproxy` (HAProxy 3.5.2, spreads HTTP and TCP connections over servers) |
 | `mawk-1.3.4-20260302` | `/opt/mawk/bin/mawk` (mawk 1.3.4, the quickest of the awks) |
 
 ## Run a build
