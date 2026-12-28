@@ -10,6 +10,7 @@
 #include <fcntl.h>
 #include <getopt.h>
 #include <inttypes.h>
+#include <limits.h>
 #include <math.h>
 #include <sys/socket.h>
 #include <net/if.h>
@@ -498,6 +499,10 @@ int main(int argc, char **argv)
 	OK(pid > 0 && read(ma, b, 1) == 1 && b[0] == 'R');
 	OK(write(ma, "\003", 1) == 1);
 	OK(waitpid(pid, &st, 0) == pid && WIFSIGNALED(st) && WTERMSIG(st) == SIGINT);
+
+	/* The headers of HP say 14 for both. */
+	OK(NAME_MAX == 255 && NAME_MAX == pathconf("/usr", _PC_NAME_MAX));
+	OK(FILENAME_MAX > PATH_MAX);
 
 	if (bad == 0)
 		printf("hpuxlibc-test: ok, %d checks\n", n);

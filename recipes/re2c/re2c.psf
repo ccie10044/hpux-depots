@@ -1,0 +1,23 @@
+product
+tag re2c
+revision 4.6
+title re2c
+description re2c 4.6, makes quick scanners in C and eleven other languages, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/re2c
+is_locatable false
+fileset
+tag RUN
+revision 4.6
+title re2c runtime
+configure /build/src/re2c.configure
+unconfigure /build/src/re2c.unconfigure
+directory /build/pkg/re2c-4.6/opt/re2c = /opt/re2c
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

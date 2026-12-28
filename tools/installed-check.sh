@@ -560,6 +560,13 @@ chk rhash "b1946ac92492d2347c6235b4d2611184" "$(rhash --md5 a.txt 2>&1)"
 chk enca "UTF-8" "$(printf 'p\305\231\303\255li\305\241 \305\276lu\305\245ou\304\215k\303\275\n' | enca -L cs 2>&1 | tr '\n' ' ')"
 chk bvi "not from a terminal" "$(bvi a.txt < /dev/null 2>&1 | head -n 1)"
 chk vbindiff "VBinDiff 3.0_beta5" "$(vbindiff --version 2>&1 | tr "\n" " ")"
+printf '%%%%{ machine m; main := "a"; }%%%%\n%%%% write data;\n' > r.rl
+chk ragel "m_start" "$(ragel -o r.rl.c r.rl 2>&1; grep m_start r.rl.c)"
+printf '/*!re2c re2c:yyfill:enable = 0; re2c:define:YYCTYPE = char; "a" { return 1; } * { return 0; } */\n' > r.re
+chk re2c "yych" "$(re2c r.re 2>&1 | grep yych | head -n 1)"
+printf 'mov ax, 1\nret\n' > n.asm
+chk nasm "B80100" "$(nasm -f bin -o n.bin n.asm 2>&1; ndisasm n.bin | head -n 1)"
+chk lowdown "<em>x</em>" "$(printf '*x*\n' | lowdown 2>&1)"
 echo "$n checks, $bad failed; scratch $V"
 echo VERIFY-DONE
 [ $bad = 0 ]

@@ -1,0 +1,23 @@
+product
+tag lowdown
+revision 3.2.1
+title lowdown
+description lowdown 3.2.1, Markdown to manual pages, HTML, LaTeX, OpenDocument or the terminal, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/lowdown
+is_locatable false
+fileset
+tag RUN
+revision 3.2.1
+title lowdown runtime
+configure /build/src/lowdown.configure
+unconfigure /build/src/lowdown.unconfigure
+directory /build/pkg/lowdown-3.2.1/opt/lowdown = /opt/lowdown
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

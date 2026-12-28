@@ -1,0 +1,23 @@
+product
+tag nasm
+revision 3.02
+title nasm
+description NASM 3.02, an assembler for x86 and x86-64, here a cross assembler, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/nasm
+is_locatable false
+fileset
+tag RUN
+revision 3.02
+title nasm runtime
+configure /build/src/nasm.configure
+unconfigure /build/src/nasm.unconfigure
+directory /build/pkg/nasm-3.02/opt/nasm = /opt/nasm
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

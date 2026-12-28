@@ -151,6 +151,18 @@ for n in alpha beta gamma sub; do grep $n "$W/1" > /dev/null || { cat "$W/1" "$W
 echo "ok: a directory on the screen"
 [ -f "$W/dir/made" ] || { cat "$W/2" "$W/err"; echo "SMOKE FAIL: :touch"; exit 1; }
 echo "ok: :touch makes a file"
+# HP says 14 for the length of a file name (cured in tools/hpuxlibc.sh).
+mkdir "$W/long"
+echo x > "$W/long/a-file-with-a-long-name.txt"
+t new-session -d -s v -x 100 -y 30 "HOME=$W/home TERM=xterm TERMINFO=/opt/ncurses/share/terminfo VIFM=$W/home VIMRUNTIME= $X --no-configs $W/long $W/long 2> $W/err"
+sleep 4
+t send-keys -t v G
+t send-keys -t v ':' 'clone' Enter
+sleep 3
+t send-keys -t v ':' 'q!' Enter
+sleep 2
+t kill-server 2> /dev/null || true
+eq "$(ls "$W/long" | tr '\n' ' ')" "a-file-with-a-long-name(1).txt a-file-with-a-long-name.txt " ":clone of a file with a long name"
 cat > "$DOC/README.hpux" << 'EOF'
 vifm 0.14.5, a file manager with two panes and the keys of vi, for HP-UX 11.11, built with GCC 9.5.0
 by recipes/vifm/build.sh of the hpux-depots repository.

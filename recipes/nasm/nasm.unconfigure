@@ -1,0 +1,14 @@
+#!/usr/bin/sh
+PREFIX=/opt/nasm
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in "$PREFIX"/*) rm -f "$dst" ;; esac
+  fi
+}
+unlink_one "/usr/local/bin/nasm"
+unlink_one "/usr/local/bin/ndisasm"
+unlink_one "/usr/local/man/man1/nasm.1"
+unlink_one "/usr/local/man/man1/ndisasm.1"
+exit 0

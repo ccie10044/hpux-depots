@@ -46,7 +46,7 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1028 | html2text | 2.5.0 | Advanced HTML-to-text converter | listed |
 | 1029 | cmark | 0.31.2 | Strongly specified, highly compatible implementation of Markdown | released |
 | 1030 | discount | 3.0.2.0 | C implementation of Markdown | listed |
-| 1031 | lowdown | 3.2.1 | Simple markdown translator | listed |
+| 1031 | lowdown | 3.2.1 | Simple markdown translator | released |
 | 1032 | bbe | 0.2.2 | Sed-like editor for binary files | released |
 | 1033 | nkf | 2.1.5 | Network Kanji code conversion Filter (NKF) | released |
 | 1034 | uchardet | 0.0.8 | Encoding detector library | released |
@@ -60,9 +60,9 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1042 | vile | 9.8zb | Vi Like Emacs Editor | listed |
 | 1043 | help2man | 1.49.3 | Automatically generate simple man pages | released |
 | 1044 | moreutils | 0.70 | Collection of tools that nobody wrote when UNIX was young | listed |
-| 1045 | re2c | 4.6 | Generate C-based recognizers from regular expressions | listed |
-| 1046 | ragel | 6.11 | State machine compiler | listed |
-| 1047 | nasm | 3.02 | Netwide Assembler (NASM) is an 80x86 assembler | listed |
+| 1045 | re2c | 4.6 | Generate C-based recognizers from regular expressions | released |
+| 1046 | ragel | 6.11 | State machine compiler | released |
+| 1047 | nasm | 3.02 | Netwide Assembler (NASM) is an 80x86 assembler | released |
 | 1048 | yasm | 1.3.0 | Modular BSD reimplementation of NASM | listed |
 | 1049 | bmake | 20261221 | Portable version of NetBSD make(1) | released |
 | 1050 | remake | 4.3-1.6 | GNU Make with improved error handling, tracing, and a debugger | listed |

@@ -95,6 +95,14 @@ for f in iperf_util.c iperf_util.h iperf_server_api.c; do
   [ ! -f "src/$f.rej" ]
 done
 
+# GCC 9.5 for PA-RISC stores a constant 0 in an atomic variable of 64 bits as
+# the status of the floating-point unit (tools/depot-fstd0.pl), and iperf3
+# reported 535856 TBytes. The byte counters are set to a 0 that it cannot see.
+/opt/perl/bin/perl -pi -e 's/^(\s+(test|rp)->(bytes|blocks)_.*= )0;$/$1iperf_zero;/' src/iperf_api.c
+[ "$(grep -c '= iperf_zero;' src/iperf_api.c)" = 9 ]
+echo 'static const volatile unsigned long long iperf_zero = 0;' > zero.h
+cat zero.h src/iperf_api.c > new.c
+cat new.c > src/iperf_api.c
 sh /sd/xfer/tools/cc-unaligned.sh "$CC" -O2
 # CLOCK_MONOTONIC=CLOCK_REALTIME: 11.11 has only the wall clock, and iperf3
 #   does not compile without the name. A clock that is set during a test
@@ -205,6 +213,15 @@ eq "$(js tcp.json '$j->{end}{streams}[0]{sender}{bytes} + $j->{end}{streams}[1]{
 eq "$(grep -c "^Server listening on $PORT " server.out)" "1" "the server's first line"
 eq "$(grep -c '^Accepted connection from 127\.0\.0\.1, port ' server.out)" "1" "the server's accepted line"
 
+# The counters start again at 0 after a first second that is left out and at
+# every interval: no interval of a second holds a terabyte.
+serve
+"$X" -c 127.0.0.1 -p "$PORT" -t 3 -O 1 -i 1 -J > omit.json
+served "TCP with a second left out"
+eq "$(js omit.json 'scalar(grep { $_->{sum}{bytes} > 0 && $_->{sum}{bytes} < 1e12 } @{$j->{intervals}}) == scalar(@{$j->{intervals}}) ? "yes" : "no"')" "yes" "bytes of every interval"
+eq "$(js omit.json 'scalar(@{$j->{intervals}}) >= 4 ? "yes" : "no"')" "yes" "four intervals"
+eq "$(js omit.json '$j->{end}{sum_received}{bytes} < 1e12 && $j->{end}{sum_sent}{bytes} < 1e12 ? "yes" : "no"')" "yes" "the sums"
+
 # The same as text, one stream, one second: the table's last lines.
 serve
 "$X" -c 127.0.0.1 -p "$PORT" -t 1 > text.out
@@ -263,7 +280,7 @@ SPID=
 eq "$(grep -c 'receiver$' daemon.log)" "1" "the receiver line in the daemon's log"
 
 cd "$SRC"
-for f in version.out version2.out help.out err.out server.out tcp.json text.out rev.json udp.json big.json daemon.json daemon.log; do
+for f in version.out version2.out help.out err.out server.out tcp.json omit.json text.out rev.json udp.json big.json daemon.json daemon.log; do
   rm -f "${T:?}/$f"
 done
 rmdir "$T"
@@ -278,6 +295,7 @@ if [ -n "$deps" ] || [ "$rc" != 0 ]; then
 fi
 # Every printf call of the package goes to hpuxc99.c.
 sh /sd/xfer/tools/depot-printf.sh -t "$SRC"
+/opt/perl/bin/perl /sd/xfer/tools/depot-fstd0.pl "$P"
 
 cp /sd/xfer/recipes/iperf3.psf "$PSF"
 for cs in iperf3.configure iperf3.unconfigure; do

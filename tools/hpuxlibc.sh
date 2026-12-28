@@ -96,6 +96,10 @@ tail() {
 	echo "#endif"
 	head stdio.h
 	cat << 'EOF'
+/* 14 in the headers of HP, where a file name has up to 255 characters and a
+ * path 1023: programs make their buffers of these. */
+#undef FILENAME_MAX
+#define FILENAME_MAX 1024
 #include <stdarg.h>
 #include <sys/types.h>
 int asprintf(char **, const char *, ...);
@@ -108,6 +112,14 @@ FILE *fmemopen(void *, size_t, const char *);
 EOF
 	tail
 } > $I/stdio.h
+{
+	head limits.h
+	cat << 'EOF'
+#undef NAME_MAX
+#define NAME_MAX 255
+EOF
+	tail
+} > $I/limits.h
 {
 	head stdlib.h
 	cat << 'EOF'
