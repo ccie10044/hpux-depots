@@ -609,6 +609,9 @@ chk axel "Axel 2" "$(axel --version 2>&1 | head -n 1)"
 chk aspell "@(#) International Ispell" "$(aspell -v 2>&1)"
 chk aspell "apple" "$(printf 'apple\napplet\n' | /opt/aspell/bin/prezip -z 2>&1 | /opt/aspell/bin/prezip -d 2>&1)"
 chk tinyproxy "tinyproxy 1" "$(tinyproxy -v 2>&1)"
+chk cdecl "pointer to function" "$(cdecl explain 'int (*f)(void)' 2>&1)"
+printf 'all: # say it\n\t@echo made\n' > mk.re
+chk remake "made" "$(remake -f mk.re 2>&1)"
 echo "$n checks, $bad failed; scratch $V"
 echo VERIFY-DONE
 [ $bad = 0 ]

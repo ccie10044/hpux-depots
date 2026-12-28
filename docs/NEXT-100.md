@@ -65,10 +65,10 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1047 | nasm | 3.02 | Netwide Assembler (NASM) is an 80x86 assembler | released |
 | 1048 | yasm | 1.3.0 | Modular BSD reimplementation of NASM | released |
 | 1049 | bmake | 20261221 | Portable version of NetBSD make(1) | released |
-| 1050 | remake | 4.3-1.6 | GNU Make with improved error handling, tracing, and a debugger | listed |
+| 1050 | remake | 4.3-1.6 | GNU Make with improved error handling, tracing, and a debugger | released |
 | 1051 | samurai | 1.3 | Ninja-compatible build tool written in C | released |
 | 1052 | cflow | 1.8 | Generate call graphs from C code | released |
-| 1053 | cdecl | 18.7.2 | Turn English phrases to C or C++ declarations | listed |
+| 1053 | cdecl | 18.7.2 | Turn English phrases to C or C++ declarations | released |
 | 1054 | astyle | 3.6.30 | Source code beautifier for C, C++, C#, and Java | released |
 | 1055 | uncrustify | 0.84.0 | Source code beautifier | listed |
 | 1056 | cppcheck | 2.23.0 | Static analysis of C and C++ code | released |

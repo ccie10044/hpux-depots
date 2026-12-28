@@ -1,0 +1,23 @@
+product
+tag remake
+revision 4.3.1.6
+title remake
+description remake 4.3+dbg-1.6, GNU make that explains itself, with a debugger, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/remake
+is_locatable false
+fileset
+tag RUN
+revision 4.3.1.6
+title remake runtime
+configure /build/src/remake.configure
+unconfigure /build/src/remake.unconfigure
+directory /build/pkg/remake-4.3.1.6/opt/remake = /opt/remake
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

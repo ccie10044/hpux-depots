@@ -339,6 +339,8 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | `axel-2.17.14` | `/opt/axel/bin/axel` (Axel 2.17.14, downloads a file over several connections) |
 | `aspell-0.60.8.3` | `/opt/aspell/bin/aspell`, `word-list-compress` (GNU Aspell 0.60.8.3, a spelling checker that guesses well, with an English dictionary) |
 | `tinyproxy-1.11.3` | `/opt/tinyproxy/bin/tinyproxy` (Tinyproxy 1.11.3, a small HTTP proxy) |
+| `cdecl-18.7.2` | `/opt/cdecl/bin/cdecl` (cdecl 18.7.2, turns C declarations into English and back) |
+| `remake-4.3.1.6` | `/opt/remake/bin/remake` (remake 4.3+dbg-1.6, GNU make that explains itself, with a debugger) |
 | `vbindiff-3.0_beta5` | `/opt/vbindiff/bin/vbindiff` (VBinDiff 3.0 beta 5, shows two binary files side by side) |
 | `mawk-1.3.4-20260302` | `/opt/mawk/bin/mawk` (mawk 1.3.4, the quickest of the awks) |
 

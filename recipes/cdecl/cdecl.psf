@@ -1,0 +1,23 @@
+product
+tag cdecl
+revision 18.7.2
+title cdecl
+description cdecl 18.7.2, turns C declarations into English and back, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/cdecl
+is_locatable false
+fileset
+tag RUN
+revision 18.7.2
+title cdecl runtime
+configure /build/src/cdecl.configure
+unconfigure /build/src/cdecl.unconfigure
+directory /build/pkg/cdecl-18.7.2/opt/cdecl = /opt/cdecl
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end
