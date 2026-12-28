@@ -324,6 +324,9 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | `ddrescue-1.30` | `/opt/ddrescue/bin/ddrescue`, `ddrescuelog` (GNU ddrescue 1.30, copies what can still be read from a failing disk) |
 | `html2text-2.5.0` | `/opt/html2text/bin/html2text` (html2text 2.5.0, shows a web page as plain text) |
 | `rcs-5.10.1` | `/opt/rcs/bin/gci`, `gco`, `gident`, `gmerge`, `grcs`, `grcsclean`, `grcsdiff` and 2 more (GNU RCS 5.10.1, keeps the versions of single files) |
+| `samurai-1.3` | `/opt/samurai/bin/samu` (samurai 1.3, a small build program that reads the files of ninja) |
+| `remind-06.03.09` | `/opt/remind/bin/remind`, `rem2ps` (Remind 06.03.09, a calendar and an alarm that is written as a script) |
+| `discount-3.0.2.0` | `/opt/discount/bin/markdown`, `mkd2html`, `makepage` (Discount 3.0.2.0, Markdown to HTML, a program and a library in C) |
 | `vbindiff-3.0_beta5` | `/opt/vbindiff/bin/vbindiff` (VBinDiff 3.0 beta 5, shows two binary files side by side) |
 | `mawk-1.3.4-20260302` | `/opt/mawk/bin/mawk` (mawk 1.3.4, the quickest of the awks) |
 

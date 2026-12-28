@@ -45,7 +45,7 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1027 | unrtf | 0.21.14 | RTF to other formats converter | released |
 | 1028 | html2text | 2.5.0 | Advanced HTML-to-text converter | released |
 | 1029 | cmark | 0.31.2 | Strongly specified, highly compatible implementation of Markdown | released |
-| 1030 | discount | 3.0.2.0 | C implementation of Markdown | listed |
+| 1030 | discount | 3.0.2.0 | C implementation of Markdown | released |
 | 1031 | lowdown | 3.2.1 | Simple markdown translator | released |
 | 1032 | bbe | 0.2.2 | Sed-like editor for binary files | released |
 | 1033 | nkf | 2.1.5 | Network Kanji code conversion Filter (NKF) | released |
@@ -66,7 +66,7 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1048 | yasm | 1.3.0 | Modular BSD reimplementation of NASM | released |
 | 1049 | bmake | 20261221 | Portable version of NetBSD make(1) | released |
 | 1050 | remake | 4.3-1.6 | GNU Make with improved error handling, tracing, and a debugger | listed |
-| 1051 | samurai | 1.3 | Ninja-compatible build tool written in C | listed |
+| 1051 | samurai | 1.3 | Ninja-compatible build tool written in C | released |
 | 1052 | cflow | 1.8 | Generate call graphs from C code | released |
 | 1053 | cdecl | 18.7.2 | Turn English phrases to C or C++ declarations | listed |
 | 1054 | astyle | 3.6.30 | Source code beautifier for C, C++, C#, and Java | released |
@@ -112,6 +112,6 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1094 | stress | 1.0.7 | Tool to impose load on and stress test a computer system | released |
 | 1095 | gdbm | 1.26 | GNU database manager | released |
 | 1096 | calc | 2.17.0.2 | Arbitrary precision calculator | listed |
-| 1097 | remind | 06.03.09 | Sophisticated calendar and alarm | listed |
+| 1097 | remind | 06.03.09 | Sophisticated calendar and alarm | released |
 | 1098 | calcurse | 4.9.1 | Text-based personal organizer | listed |
 | 1099 | vifm | 0.14.5 | Ncurses-based file manager with vi-like keybindings | released |

@@ -1,0 +1,23 @@
+product
+tag remind
+revision 06.03.09
+title remind
+description Remind 06.03.09, a calendar and an alarm that is written as a script, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/remind
+is_locatable false
+fileset
+tag RUN
+revision 06.03.09
+title remind runtime
+configure /build/src/remind.configure
+unconfigure /build/src/remind.unconfigure
+directory /build/pkg/remind-06.03.09/opt/remind = /opt/remind
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

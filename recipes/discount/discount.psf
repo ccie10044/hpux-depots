@@ -1,0 +1,23 @@
+product
+tag discount
+revision 3.0.2.0
+title discount
+description Discount 3.0.2.0, Markdown to HTML, a program and a library in C, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/discount
+is_locatable false
+fileset
+tag RUN
+revision 3.0.2.0
+title discount runtime
+configure /build/src/discount.configure
+unconfigure /build/src/discount.unconfigure
+directory /build/pkg/discount-3.0.2.0/opt/discount = /opt/discount
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

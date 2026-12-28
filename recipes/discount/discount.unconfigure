@@ -1,0 +1,16 @@
+#!/usr/bin/sh
+PREFIX=/opt/discount
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in "$PREFIX"/*) rm -f "$dst" ;; esac
+  fi
+}
+unlink_one "/usr/local/bin/markdown"
+unlink_one "/usr/local/bin/mkd2html"
+unlink_one "/usr/local/bin/makepage"
+unlink_one "/usr/local/man/man1/markdown.1"
+unlink_one "/usr/local/man/man1/mkd2html.1"
+unlink_one "/usr/local/man/man1/makepage.1"
+exit 0

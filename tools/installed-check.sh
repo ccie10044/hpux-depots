@@ -586,6 +586,11 @@ chk ddrescue "hello" "$(ddrescue -q a.txt dr.out dr.map 2>&1; cat dr.out)"
 chk html2text "one two" "$(printf '<p>one <i>two</i></p>\n' | html2text 2>&1 | tr -d '_\010' | tr '\n' ' ')"
 cp a.txt rc.txt
 chk rcs "hello" "$(gci -q -u -t-x -mx rc.txt 2>&1; gco -q -p rc.txt 2>&1)"
+printf 'rule c\n  command = cp $in $out\nbuild sam.out: c a.txt\n' > build.ninja
+chk samurai "hello" "$(samu 2>&1 > /dev/null; cat sam.out)"
+echo 'REM 27 Dec 2026 MSG a day' > re.rem
+chk remind "a day" "$(remind re.rem 27 Dec 2026 2>&1)"
+chk discount "<h1>x</h1>" "$(printf '# x\n' | markdown 2>&1)"
 echo "$n checks, $bad failed; scratch $V"
 echo VERIFY-DONE
 [ $bad = 0 ]

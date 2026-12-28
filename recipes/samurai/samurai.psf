@@ -1,0 +1,23 @@
+product
+tag samurai
+revision 1.3
+title samurai
+description samurai 1.3, a small build program that reads the files of ninja, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/samurai
+is_locatable false
+fileset
+tag RUN
+revision 1.3
+title samurai runtime
+configure /build/src/samurai.configure
+unconfigure /build/src/samurai.unconfigure
+directory /build/pkg/samurai-1.3/opt/samurai = /opt/samurai
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end
