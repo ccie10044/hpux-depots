@@ -591,6 +591,9 @@ chk samurai "hello" "$(samu 2>&1 > /dev/null; cat sam.out)"
 echo 'REM 27 Dec 2026 MSG a day' > re.rem
 chk remind "a day" "$(remind re.rem 27 Dec 2026 2>&1)"
 chk discount "<h1>x</h1>" "$(printf '# x\n' | markdown 2>&1)"
+chk ispell "helllo" "$(echo 'helllo world' | ispell -l 2>&1)"
+chk minicom "minicom version 2" "$(TERM=vt100 minicom -v 2>&1 | head -n 1)"
+chk calc "1267650600228229401496703205376" "$(calc '2^100' 2>&1)"
 echo "$n checks, $bad failed; scratch $V"
 echo VERIFY-DONE
 [ $bad = 0 ]

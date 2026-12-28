@@ -1,0 +1,23 @@
+product
+tag calc
+revision 2.17.0.2
+title calc
+description calc 2.17.0.2, a calculator of any precision with a language like C, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/calc
+is_locatable false
+fileset
+tag RUN
+revision 2.17.0.2
+title calc runtime
+configure /build/src/calc.configure
+unconfigure /build/src/calc.unconfigure
+directory /build/pkg/calc-2.17.0.2/opt/calc = /opt/calc
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

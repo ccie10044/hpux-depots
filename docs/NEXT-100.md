@@ -26,7 +26,7 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1008 | dtach | 0.9 | Emulates the detach feature of screen | released |
 | 1009 | abduco | 0.6 | Provides session management: i.e. separate programs from terminals | released |
 | 1010 | lrzsz | 0.13.1 | Tools for zmodem/xmodem/ymodem file transfer | released |
-| 1011 | minicom | 2.11.1 | Menu-driven communications program | listed |
+| 1011 | minicom | 2.11.1 | Menu-driven communications program | released |
 | 1012 | cksfv | 1.3.15 | File verification utility | released |
 | 1013 | rhash | 1.4.7 | Utility for computing and verifying hash sums of files | released |
 | 1014 | ncompress | 5.0 | Fast, simple LZW file compressor | released |
@@ -52,7 +52,7 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1034 | uchardet | 0.0.8 | Encoding detector library | released |
 | 1035 | enca | 1.22 | Charset analyzer and converter | released |
 | 1036 | recode | 3.7.17 | Convert character set (charsets) | released |
-| 1037 | ispell | 3.4.06 | International Ispell | listed |
+| 1037 | ispell | 3.4.06 | International Ispell | released |
 | 1038 | aspell | 0.60.8.3 | Spell checker with better logic than ispell | listed |
 | 1039 | hunspell | 1.7.6 | Spell checker and morphological analyzer | listed |
 | 1040 | bvi | 1.5.0 | Vi-like binary file (hex) editor | released |
@@ -111,7 +111,7 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1093 | mtools | 4.0.50 | Tools for manipulating MSDOS files | listed |
 | 1094 | stress | 1.0.7 | Tool to impose load on and stress test a computer system | released |
 | 1095 | gdbm | 1.26 | GNU database manager | released |
-| 1096 | calc | 2.17.0.2 | Arbitrary precision calculator | listed |
+| 1096 | calc | 2.17.0.2 | Arbitrary precision calculator | released |
 | 1097 | remind | 06.03.09 | Sophisticated calendar and alarm | released |
 | 1098 | calcurse | 4.9.1 | Text-based personal organizer | listed |
 | 1099 | vifm | 0.14.5 | Ncurses-based file manager with vi-like keybindings | released |

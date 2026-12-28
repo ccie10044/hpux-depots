@@ -1,0 +1,23 @@
+product
+tag minicom
+revision 2.11.1
+title minicom
+description minicom 2.11.1, a terminal program for serial lines with menus, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/minicom
+is_locatable false
+fileset
+tag RUN
+revision 2.11.1
+title minicom runtime
+configure /build/src/minicom.configure
+unconfigure /build/src/minicom.unconfigure
+directory /build/pkg/minicom-2.11.1/opt/minicom = /opt/minicom
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

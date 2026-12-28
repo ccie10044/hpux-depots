@@ -1,0 +1,16 @@
+#!/usr/bin/sh
+PREFIX=/opt/minicom
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in "$PREFIX"/*) rm -f "$dst" ;; esac
+  fi
+}
+unlink_one "/usr/local/bin/minicom"
+unlink_one "/usr/local/bin/runscript"
+unlink_one "/usr/local/bin/ascii-xfr"
+unlink_one "/usr/local/man/man1/minicom.1"
+unlink_one "/usr/local/man/man1/runscript.1"
+unlink_one "/usr/local/man/man1/ascii-xfr.1"
+exit 0

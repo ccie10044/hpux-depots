@@ -327,6 +327,9 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | `samurai-1.3` | `/opt/samurai/bin/samu` (samurai 1.3, a small build program that reads the files of ninja) |
 | `remind-06.03.09` | `/opt/remind/bin/remind`, `rem2ps` (Remind 06.03.09, a calendar and an alarm that is written as a script) |
 | `discount-3.0.2.0` | `/opt/discount/bin/markdown`, `mkd2html`, `makepage` (Discount 3.0.2.0, Markdown to HTML, a program and a library in C) |
+| `ispell-3.4.06` | `/opt/ispell/bin/ispell` (ispell 3.4.06, the old interactive spelling checker, with an English dictionary) |
+| `minicom-2.11.1` | `/opt/minicom/bin/minicom`, `runscript`, `ascii-xfr` (minicom 2.11.1, a terminal program for serial lines with menus) |
+| `calc-2.17.0.2` | `/opt/calc/bin/calc` (calc 2.17.0.2, a calculator of any precision with a language like C) |
 | `vbindiff-3.0_beta5` | `/opt/vbindiff/bin/vbindiff` (VBinDiff 3.0 beta 5, shows two binary files side by side) |
 | `mawk-1.3.4-20260302` | `/opt/mawk/bin/mawk` (mawk 1.3.4, the quickest of the awks) |
 

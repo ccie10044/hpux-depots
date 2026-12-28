@@ -1,0 +1,23 @@
+product
+tag ispell
+revision 3.4.06
+title ispell
+description ispell 3.4.06, the old interactive spelling checker, with an English dictionary, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/ispell
+is_locatable false
+fileset
+tag RUN
+revision 3.4.06
+title ispell runtime
+configure /build/src/ispell.configure
+unconfigure /build/src/ispell.unconfigure
+directory /build/pkg/ispell-3.4.06/opt/ispell = /opt/ispell
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end
