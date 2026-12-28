@@ -548,6 +548,18 @@ chk colordiff "+world" "$(colordiff --color=no -u a.txt b.txt 2>&1)"
 chk enscript "%!PS-Adobe" "$(enscript -q -p - a.txt 2>&1 | head -n 1)"
 cp b.txt rz.txt
 chk rzip "hello world" "$(rzip rz.txt 2>&1; rzip -d rz.txt.rz 2>&1; tr '\n' ' ' < rz.txt)"
+printf -- '--- a/x\n+++ b/x\n@@ -1 +1 @@\n-hello\n+hallo\n' > pu.diff
+chk patchutils "! a/x" "$(lsdiff -s pu.diff 2>&1)"
+printf 'int f(int a) { if (a) return 1; return 0; }\n' > pm.c
+chk pmccabe "f" "$(pmccabe pm.c 2>&1 | grep '^2')"
+chk uchardet "UTF-8" "$(printf '\303\251t\303\251 \303\240 la fran\303\247aise\n' | uchardet 2>&1)"
+mkdir -p twins; cp a.txt twins/one; cp a.txt twins/two; cp b.txt twins/three
+chk fdupes "twins/one twins/two" "$(fdupes -1 -o name twins 2>&1)"
+chk lrzsz "lrz" "$(rz --version 2>&1 | head -n 1) $(sz --version 2>&1 | head -n 1)"
+chk rhash "b1946ac92492d2347c6235b4d2611184" "$(rhash --md5 a.txt 2>&1)"
+chk enca "UTF-8" "$(printf 'p\305\231\303\255li\305\241 \305\276lu\305\245ou\304\215k\303\275\n' | enca -L cs 2>&1 | tr '\n' ' ')"
+chk bvi "not from a terminal" "$(bvi a.txt < /dev/null 2>&1 | head -n 1)"
+chk vbindiff "VBinDiff 3.0_beta5" "$(vbindiff --version 2>&1 | tr "\n" " ")"
 echo "$n checks, $bad failed; scratch $V"
 echo VERIFY-DONE
 [ $bad = 0 ]

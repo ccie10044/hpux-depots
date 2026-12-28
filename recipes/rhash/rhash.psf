@@ -1,0 +1,23 @@
+product
+tag rhash
+revision 1.4.7
+title rhash
+description RHash 1.4.7, about 30 kinds of checksums, and it checks them, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/rhash
+is_locatable false
+fileset
+tag RUN
+revision 1.4.7
+title rhash runtime
+configure /build/src/rhash.configure
+unconfigure /build/src/rhash.unconfigure
+directory /build/pkg/rhash-1.4.7/opt/rhash = /opt/rhash
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

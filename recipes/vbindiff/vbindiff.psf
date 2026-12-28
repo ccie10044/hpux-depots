@@ -1,0 +1,23 @@
+product
+tag vbindiff
+revision 3.0_beta5
+title vbindiff
+description VBinDiff 3.0 beta 5, shows two binary files side by side, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/vbindiff
+is_locatable false
+fileset
+tag RUN
+revision 3.0_beta5
+title vbindiff runtime
+configure /build/src/vbindiff.configure
+unconfigure /build/src/vbindiff.unconfigure
+directory /build/pkg/vbindiff-3.0_beta5/opt/vbindiff = /opt/vbindiff
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

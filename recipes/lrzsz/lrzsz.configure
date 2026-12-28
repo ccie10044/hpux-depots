@@ -1,0 +1,31 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/lrzsz
+link_one() {
+  src="$1"
+  dst="$2"
+  [ -e "$src" ] || return 0
+  dstdir=$(dirname "$dst")
+  [ -d "$dstdir" ] || mkdir -p "$dstdir"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    [ "$cur" = "$src" ] && return 0
+    echo "ERROR: collision at $dst -> $cur (wanted $src)" >&2
+    return 1
+  elif [ -e "$dst" ]; then
+    echo "ERROR: collision at $dst (exists and is not a symlink)" >&2
+    return 1
+  fi
+  ln -s "$src" "$dst"
+}
+link_one "$PREFIX/bin/lrz" "/usr/local/bin/lrz"
+link_one "$PREFIX/bin/lsz" "/usr/local/bin/lsz"
+link_one "$PREFIX/bin/rz" "/usr/local/bin/rz"
+link_one "$PREFIX/bin/sz" "/usr/local/bin/sz"
+link_one "$PREFIX/bin/rx" "/usr/local/bin/rx"
+link_one "$PREFIX/bin/sx" "/usr/local/bin/sx"
+link_one "$PREFIX/bin/rb" "/usr/local/bin/rb"
+link_one "$PREFIX/bin/sb" "/usr/local/bin/sb"
+link_one "$PREFIX/share/man/man1/lrz.1" "/usr/local/man/man1/lrz.1"
+link_one "$PREFIX/share/man/man1/lsz.1" "/usr/local/man/man1/lsz.1"
+exit 0

@@ -1,0 +1,23 @@
+product
+tag pmccabe
+revision 2.9
+title pmccabe
+description pmccabe 2.9, counts how involved each C function is (McCabe), built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/pmccabe
+is_locatable false
+fileset
+tag RUN
+revision 2.9
+title pmccabe runtime
+configure /build/src/pmccabe.configure
+unconfigure /build/src/pmccabe.unconfigure
+directory /build/pkg/pmccabe-2.9/opt/pmccabe = /opt/pmccabe
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

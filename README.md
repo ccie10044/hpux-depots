@@ -297,6 +297,15 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | `zopfli-1.0.3` | `/opt/zopfli/bin/zopfli`, `zopflipng` (Zopfli 1.0.3, the smallest gzip and PNG files, slowly) |
 | `enscript-1.6.6` | `/opt/enscript/bin/enscript`, `mkafmmap`, `states`, `diffpp`, `sliceprint` (GNU Enscript 1.6.6, turns text into PostScript, HTML or RTF) |
 | `rzip-2.1` | `/opt/rzip/bin/rzip` (rzip 2.1, small archives of large files with repeats far apart) |
+| `patchutils-0.4.5` | `/opt/patchutils/bin/interdiff`, `filterdiff`, `rediff`, `combinediff`, `flipdiff`, `lsdiff`, `grepdiff` and 8 more (patchutils 0.4.5, tools that look into patches and change them) |
+| `pmccabe-2.9` | `/opt/pmccabe/bin/pmccabe`, `decomment`, `vifn`, `codechanges` (pmccabe 2.9, counts how involved each C function is (McCabe)) |
+| `uchardet-0.0.8` | `/opt/uchardet/bin/uchardet` (uchardet 0.0.8, finds out in which character set a text is) |
+| `fdupes-2.5.2` | `/opt/fdupes/bin/fdupes` (fdupes 2.5.2, finds files that are the same, and deletes them if asked to) |
+| `lrzsz-0.13.1` | `/opt/lrzsz/bin/lrz`, `lsz`, `rz`, `sz`, `rx`, `sx`, `rb` and 1 more (lrzsz 0.13.1, sends and receives files over a terminal line (ZMODEM, YMODEM, XMODEM)) |
+| `rhash-1.4.7` | `/opt/rhash/bin/rhash` (RHash 1.4.7, about 30 kinds of checksums, and it checks them) |
+| `enca-1.22` | `/opt/enca/bin/enca`, `enconv` (Enca 1.22, finds out how a text is coded, given its language, and converts it) |
+| `bvi-1.5.0` | `/opt/bvi/bin/bvi`, `bview`, `bvedit`, `bmore` (bvi 1.5.0, vi for binary files) |
+| `vbindiff-3.0_beta5` | `/opt/vbindiff/bin/vbindiff` (VBinDiff 3.0 beta 5, shows two binary files side by side) |
 | `mawk-1.3.4-20260302` | `/opt/mawk/bin/mawk` (mawk 1.3.4, the quickest of the awks) |
 
 ## Run a build

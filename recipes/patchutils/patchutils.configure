@@ -1,0 +1,51 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/patchutils
+link_one() {
+  src="$1"
+  dst="$2"
+  [ -e "$src" ] || return 0
+  dstdir=$(dirname "$dst")
+  [ -d "$dstdir" ] || mkdir -p "$dstdir"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    [ "$cur" = "$src" ] && return 0
+    echo "ERROR: collision at $dst -> $cur (wanted $src)" >&2
+    return 1
+  elif [ -e "$dst" ]; then
+    echo "ERROR: collision at $dst (exists and is not a symlink)" >&2
+    return 1
+  fi
+  ln -s "$src" "$dst"
+}
+link_one "$PREFIX/bin/interdiff" "/usr/local/bin/interdiff"
+link_one "$PREFIX/bin/filterdiff" "/usr/local/bin/filterdiff"
+link_one "$PREFIX/bin/rediff" "/usr/local/bin/rediff"
+link_one "$PREFIX/bin/combinediff" "/usr/local/bin/combinediff"
+link_one "$PREFIX/bin/flipdiff" "/usr/local/bin/flipdiff"
+link_one "$PREFIX/bin/lsdiff" "/usr/local/bin/lsdiff"
+link_one "$PREFIX/bin/grepdiff" "/usr/local/bin/grepdiff"
+link_one "$PREFIX/bin/patchview" "/usr/local/bin/patchview"
+link_one "$PREFIX/bin/fixcvsdiff" "/usr/local/bin/fixcvsdiff"
+link_one "$PREFIX/bin/splitdiff" "/usr/local/bin/splitdiff"
+link_one "$PREFIX/bin/editdiff" "/usr/local/bin/editdiff"
+link_one "$PREFIX/bin/recountdiff" "/usr/local/bin/recountdiff"
+link_one "$PREFIX/bin/unwrapdiff" "/usr/local/bin/unwrapdiff"
+link_one "$PREFIX/bin/dehtmldiff" "/usr/local/bin/dehtmldiff"
+link_one "$PREFIX/bin/espdiff" "/usr/local/bin/espdiff"
+link_one "$PREFIX/share/man/man1/interdiff.1" "/usr/local/man/man1/interdiff.1"
+link_one "$PREFIX/share/man/man1/filterdiff.1" "/usr/local/man/man1/filterdiff.1"
+link_one "$PREFIX/share/man/man1/rediff.1" "/usr/local/man/man1/rediff.1"
+link_one "$PREFIX/share/man/man1/combinediff.1" "/usr/local/man/man1/combinediff.1"
+link_one "$PREFIX/share/man/man1/flipdiff.1" "/usr/local/man/man1/flipdiff.1"
+link_one "$PREFIX/share/man/man1/lsdiff.1" "/usr/local/man/man1/lsdiff.1"
+link_one "$PREFIX/share/man/man1/grepdiff.1" "/usr/local/man/man1/grepdiff.1"
+link_one "$PREFIX/share/man/man1/patchview.1" "/usr/local/man/man1/patchview.1"
+link_one "$PREFIX/share/man/man1/fixcvsdiff.1" "/usr/local/man/man1/fixcvsdiff.1"
+link_one "$PREFIX/share/man/man1/splitdiff.1" "/usr/local/man/man1/splitdiff.1"
+link_one "$PREFIX/share/man/man1/editdiff.1" "/usr/local/man/man1/editdiff.1"
+link_one "$PREFIX/share/man/man1/recountdiff.1" "/usr/local/man/man1/recountdiff.1"
+link_one "$PREFIX/share/man/man1/unwrapdiff.1" "/usr/local/man/man1/unwrapdiff.1"
+link_one "$PREFIX/share/man/man1/dehtmldiff.1" "/usr/local/man/man1/dehtmldiff.1"
+link_one "$PREFIX/share/man/man1/espdiff.1" "/usr/local/man/man1/espdiff.1"
+exit 0

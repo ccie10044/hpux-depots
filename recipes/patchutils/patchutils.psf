@@ -1,0 +1,23 @@
+product
+tag patchutils
+revision 0.4.5
+title patchutils
+description patchutils 0.4.5, tools that look into patches and change them, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/patchutils
+is_locatable false
+fileset
+tag RUN
+revision 0.4.5
+title patchutils runtime
+configure /build/src/patchutils.configure
+unconfigure /build/src/patchutils.unconfigure
+directory /build/pkg/patchutils-0.4.5/opt/patchutils = /opt/patchutils
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

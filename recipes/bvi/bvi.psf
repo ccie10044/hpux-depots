@@ -1,0 +1,23 @@
+product
+tag bvi
+revision 1.5.0
+title bvi
+description bvi 1.5.0, vi for binary files, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/bvi
+is_locatable false
+fileset
+tag RUN
+revision 1.5.0
+title bvi runtime
+configure /build/src/bvi.configure
+unconfigure /build/src/bvi.unconfigure
+directory /build/pkg/bvi-1.5.0/opt/bvi = /opt/bvi
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

@@ -1,0 +1,40 @@
+#!/usr/bin/sh
+PREFIX=/opt/patchutils
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in "$PREFIX"/*) rm -f "$dst" ;; esac
+  fi
+}
+unlink_one "/usr/local/bin/interdiff"
+unlink_one "/usr/local/bin/filterdiff"
+unlink_one "/usr/local/bin/rediff"
+unlink_one "/usr/local/bin/combinediff"
+unlink_one "/usr/local/bin/flipdiff"
+unlink_one "/usr/local/bin/lsdiff"
+unlink_one "/usr/local/bin/grepdiff"
+unlink_one "/usr/local/bin/patchview"
+unlink_one "/usr/local/bin/fixcvsdiff"
+unlink_one "/usr/local/bin/splitdiff"
+unlink_one "/usr/local/bin/editdiff"
+unlink_one "/usr/local/bin/recountdiff"
+unlink_one "/usr/local/bin/unwrapdiff"
+unlink_one "/usr/local/bin/dehtmldiff"
+unlink_one "/usr/local/bin/espdiff"
+unlink_one "/usr/local/man/man1/interdiff.1"
+unlink_one "/usr/local/man/man1/filterdiff.1"
+unlink_one "/usr/local/man/man1/rediff.1"
+unlink_one "/usr/local/man/man1/combinediff.1"
+unlink_one "/usr/local/man/man1/flipdiff.1"
+unlink_one "/usr/local/man/man1/lsdiff.1"
+unlink_one "/usr/local/man/man1/grepdiff.1"
+unlink_one "/usr/local/man/man1/patchview.1"
+unlink_one "/usr/local/man/man1/fixcvsdiff.1"
+unlink_one "/usr/local/man/man1/splitdiff.1"
+unlink_one "/usr/local/man/man1/editdiff.1"
+unlink_one "/usr/local/man/man1/recountdiff.1"
+unlink_one "/usr/local/man/man1/unwrapdiff.1"
+unlink_one "/usr/local/man/man1/dehtmldiff.1"
+unlink_one "/usr/local/man/man1/espdiff.1"
+exit 0

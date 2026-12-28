@@ -21,14 +21,14 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1003 | pigz | 2.8 | Parallel gzip | released |
 | 1004 | wdiff | 1.2.3 | Display word differences between text files | released |
 | 1005 | detox | 3.0.1 | Utility to replace problematic characters in filenames | released |
-| 1006 | fdupes | 2.5.2 | Identify or delete duplicate files | listed |
+| 1006 | fdupes | 2.5.2 | Identify or delete duplicate files | released |
 | 1007 | duff | 0.5.2 | Quickly find duplicates in a set of files from the command-line | released |
 | 1008 | dtach | 0.9 | Emulates the detach feature of screen | released |
 | 1009 | abduco | 0.6 | Provides session management: i.e. separate programs from terminals | released |
-| 1010 | lrzsz | 0.13.1 | Tools for zmodem/xmodem/ymodem file transfer | listed |
+| 1010 | lrzsz | 0.13.1 | Tools for zmodem/xmodem/ymodem file transfer | released |
 | 1011 | minicom | 2.11.1 | Menu-driven communications program | listed |
 | 1012 | cksfv | 1.3.15 | File verification utility | released |
-| 1013 | rhash | 1.4.7 | Utility for computing and verifying hash sums of files | listed |
+| 1013 | rhash | 1.4.7 | Utility for computing and verifying hash sums of files | released |
 | 1014 | ncompress | 5.0 | Fast, simple LZW file compressor | released |
 | 1015 | rzip | 2.1 | File compression tool (like gzip or bzip2) | released |
 | 1016 | lzo | 2.10 | Real-time data compression library | released |
@@ -49,14 +49,14 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1031 | lowdown | 3.2.1 | Simple markdown translator | listed |
 | 1032 | bbe | 0.2.2 | Sed-like editor for binary files | released |
 | 1033 | nkf | 2.1.5 | Network Kanji code conversion Filter (NKF) | released |
-| 1034 | uchardet | 0.0.8 | Encoding detector library | listed |
-| 1035 | enca | 1.22 | Charset analyzer and converter | listed |
+| 1034 | uchardet | 0.0.8 | Encoding detector library | released |
+| 1035 | enca | 1.22 | Charset analyzer and converter | released |
 | 1036 | recode | 3.7.17 | Convert character set (charsets) | released |
 | 1037 | ispell | 3.4.06 | International Ispell | listed |
 | 1038 | aspell | 0.60.8.3 | Spell checker with better logic than ispell | listed |
 | 1039 | hunspell | 1.7.6 | Spell checker and morphological analyzer | listed |
-| 1040 | bvi | 1.5.0 | Vi-like binary file (hex) editor | listed |
-| 1041 | vbindiff | 3.0_beta5 | Visual Binary Diff | listed |
+| 1040 | bvi | 1.5.0 | Vi-like binary file (hex) editor | released |
+| 1041 | vbindiff | 3.0_beta5 | Visual Binary Diff | released |
 | 1042 | vile | 9.8zb | Vi Like Emacs Editor | listed |
 | 1043 | help2man | 1.49.3 | Automatically generate simple man pages | released |
 | 1044 | moreutils | 0.70 | Collection of tools that nobody wrote when UNIX was young | listed |
@@ -74,7 +74,7 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1056 | cppcheck | 2.23.0 | Static analysis of C and C++ code | released |
 | 1057 | splint | 3.1.2 | Secure Programming Lint | listed |
 | 1058 | global | 7.0 | Source code tag system | listed |
-| 1059 | pmccabe | 2.9 | Calculate McCabe-style cyclomatic complexity for C/C++ code | listed |
+| 1059 | pmccabe | 2.9 | Calculate McCabe-style cyclomatic complexity for C/C++ code | released |
 | 1060 | rcs | 5.10.1 | GNU revision control system | listed |
 | 1061 | cvs | 1.12.13 | Version control system | listed |
 | 1062 | quilt | 0.69 | Work with series of patches | released |

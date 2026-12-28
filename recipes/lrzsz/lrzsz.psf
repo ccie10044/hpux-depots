@@ -1,0 +1,23 @@
+product
+tag lrzsz
+revision 0.13.1
+title lrzsz
+description lrzsz 0.13.1, sends and receives files over a terminal line (ZMODEM, YMODEM, XMODEM), built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/lrzsz
+is_locatable false
+fileset
+tag RUN
+revision 0.13.1
+title lrzsz runtime
+configure /build/src/lrzsz.configure
+unconfigure /build/src/lrzsz.unconfigure
+directory /build/pkg/lrzsz-0.13.1/opt/lrzsz = /opt/lrzsz
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

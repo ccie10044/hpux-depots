@@ -1,0 +1,20 @@
+#!/usr/bin/sh
+PREFIX=/opt/lrzsz
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in "$PREFIX"/*) rm -f "$dst" ;; esac
+  fi
+}
+unlink_one "/usr/local/bin/lrz"
+unlink_one "/usr/local/bin/lsz"
+unlink_one "/usr/local/bin/rz"
+unlink_one "/usr/local/bin/sz"
+unlink_one "/usr/local/bin/rx"
+unlink_one "/usr/local/bin/sx"
+unlink_one "/usr/local/bin/rb"
+unlink_one "/usr/local/bin/sb"
+unlink_one "/usr/local/man/man1/lrz.1"
+unlink_one "/usr/local/man/man1/lsz.1"
+exit 0

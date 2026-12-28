@@ -1,0 +1,23 @@
+product
+tag enca
+revision 1.22
+title enca
+description Enca 1.22, finds out how a text is coded, given its language, and converts it, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/enca
+is_locatable false
+fileset
+tag RUN
+revision 1.22
+title enca runtime
+configure /build/src/enca.configure
+unconfigure /build/src/enca.unconfigure
+directory /build/pkg/enca-1.22/opt/enca = /opt/enca
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end
