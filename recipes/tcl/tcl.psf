@@ -1,0 +1,23 @@
+product
+tag tcl
+revision 9.1.0
+title tcl
+description Tcl 9.1.0, the language tclsh reads, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/tcl
+is_locatable false
+fileset
+tag RUN
+revision 9.1.0
+title tcl runtime
+configure /build/src/tcl.configure
+unconfigure /build/src/tcl.unconfigure
+directory /build/pkg/tcl-9.1.0/opt/tcl = /opt/tcl
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

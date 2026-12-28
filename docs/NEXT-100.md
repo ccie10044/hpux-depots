@@ -80,7 +80,7 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1062 | quilt | 0.69 | Work with series of patches | released |
 | 1063 | gettext | 1.0 | GNU internationalization (i18n) and localization (l10n) library | released |
 | 1064 | peg | 0.1.19 | Program to perform pattern matching on text | listed |
-| 1065 | tcl | 9.1.0 | Tool Command Language | listed |
+| 1065 | tcl | 9.1.0 | Tool Command Language | released |
 | 1066 | quickjs | 2026-06-04 | Small and embeddable JavaScript engine | listed |
 | 1067 | duktape | 2.7.0 | Embeddable Javascript engine with compact footprint | released |
 | 1068 | mujs | 1.3.11 | Embeddable Javascript interpreter | listed |
