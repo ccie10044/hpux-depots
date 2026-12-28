@@ -1,0 +1,23 @@
+product
+tag gettext
+revision 1.0
+title gettext
+description GNU gettext 1.0, the tools for translated messages, and libintl, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/gettext
+is_locatable false
+fileset
+tag RUN
+revision 1.0
+title gettext runtime
+configure /build/src/gettext.configure
+unconfigure /build/src/gettext.unconfigure
+directory /build/pkg/gettext-1.0/opt/gettext = /opt/gettext
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

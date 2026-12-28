@@ -1,0 +1,23 @@
+product
+tag ncompress
+revision 5.0
+title ncompress
+description ncompress 5.0, the compress of 1984, for .Z files, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/ncompress
+is_locatable false
+fileset
+tag RUN
+revision 5.0
+title ncompress runtime
+configure /build/src/ncompress.configure
+unconfigure /build/src/ncompress.unconfigure
+directory /build/pkg/ncompress-5.0/opt/ncompress = /opt/ncompress
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

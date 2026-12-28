@@ -285,6 +285,8 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | `s-nail-14.9.25` | `/opt/s-nail/bin/s-nail` (S-nail 14.9.25, a mail program for the terminal and for scripts) |
 | `vifm-0.14.5` | `/opt/vifm/bin/vifm` (vifm 0.14.5, a file manager with two panes and the keys of vi) |
 | `haproxy-3.5.2` | `/opt/haproxy/sbin/haproxy` (HAProxy 3.5.2, spreads HTTP and TCP connections over servers) |
+| `gettext-1.0` | `/opt/gettext/bin/autopoint`, `envsubst`, `gettext`, `gettext.sh`, `gettextize`, `msgcat`, `msgcmp` and 13 more (GNU gettext 1.0, the tools for translated messages, and libintl) |
+| `ncompress-5.0` | `/opt/ncompress/bin/ncompress` (ncompress 5.0, the compress of 1984, for .Z files) |
 | `mawk-1.3.4-20260302` | `/opt/mawk/bin/mawk` (mawk 1.3.4, the quickest of the awks) |
 
 ## Run a build

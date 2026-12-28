@@ -29,7 +29,7 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1011 | minicom | 2.11.1 | Menu-driven communications program | listed |
 | 1012 | cksfv | 1.3.15 | File verification utility | released |
 | 1013 | rhash | 1.4.7 | Utility for computing and verifying hash sums of files | listed |
-| 1014 | ncompress | 5.0 | Fast, simple LZW file compressor | listed |
+| 1014 | ncompress | 5.0 | Fast, simple LZW file compressor | released |
 | 1015 | rzip | 2.1 | File compression tool (like gzip or bzip2) | listed |
 | 1016 | lzo | 2.10 | Real-time data compression library | released |
 | 1017 | lzop | 1.04 | File compressor | released |
@@ -78,7 +78,7 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1060 | rcs | 5.10.1 | GNU revision control system | listed |
 | 1061 | cvs | 1.12.13 | Version control system | listed |
 | 1062 | quilt | 0.69 | Work with series of patches | released |
-| 1063 | gettext | 1.0 | GNU internationalization (i18n) and localization (l10n) library | listed |
+| 1063 | gettext | 1.0 | GNU internationalization (i18n) and localization (l10n) library | released |
 | 1064 | peg | 0.1.19 | Program to perform pattern matching on text | listed |
 | 1065 | tcl | 9.1.0 | Tool Command Language | listed |
 | 1066 | quickjs | 2026-06-04 | Small and embeddable JavaScript engine | listed |

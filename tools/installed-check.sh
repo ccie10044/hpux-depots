@@ -531,6 +531,9 @@ printf 'From a@example.invalid Mon Dec 27 10:00:00 2026\nFrom: a@example.invalid
 chk s-nail "first one" "$(MAILRC=/dev/null s-nail -n -S folder= -RHf s.mbox 2>&1)"
 chk vifm "Version: 0" "$(vifm --version 2>&1 | head -n 1)"
 chk haproxy "HAProxy version 3" "$(haproxy -v 2>&1 | head -n 1)"
+printf 'msgid "a"\nmsgstr "b"\n' > m.po
+chk gettext 'msgstr "b"' "$(msgfmt -o m.mo m.po 2>&1; msgunfmt m.mo 2>&1)"
+chk ncompress "hello" "$(ncompress -c a.txt | uncompress -c 2>&1)"
 echo "$n checks, $bad failed; scratch $V"
 echo VERIFY-DONE
 [ $bad = 0 ]

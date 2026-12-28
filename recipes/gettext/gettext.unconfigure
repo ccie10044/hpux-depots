@@ -1,0 +1,38 @@
+#!/usr/bin/sh
+PREFIX=/opt/gettext
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in "$PREFIX"/*) rm -f "$dst" ;; esac
+  fi
+}
+unlink_one "/usr/local/bin/autopoint"
+unlink_one "/usr/local/bin/envsubst"
+unlink_one "/usr/local/bin/gettext"
+unlink_one "/usr/local/bin/gettext.sh"
+unlink_one "/usr/local/bin/gettextize"
+unlink_one "/usr/local/bin/msgcat"
+unlink_one "/usr/local/bin/msgcmp"
+unlink_one "/usr/local/bin/msgcomm"
+unlink_one "/usr/local/bin/msgconv"
+unlink_one "/usr/local/bin/msgen"
+unlink_one "/usr/local/bin/msgexec"
+unlink_one "/usr/local/bin/msgfilter"
+unlink_one "/usr/local/bin/msgfmt"
+unlink_one "/usr/local/bin/msggrep"
+unlink_one "/usr/local/bin/msginit"
+unlink_one "/usr/local/bin/msgmerge"
+unlink_one "/usr/local/bin/msgunfmt"
+unlink_one "/usr/local/bin/msguniq"
+unlink_one "/usr/local/bin/ngettext"
+unlink_one "/usr/local/bin/xgettext"
+unlink_one "/usr/local/man/man1/envsubst.1"
+unlink_one "/usr/local/man/man1/gettext.1"
+unlink_one "/usr/local/man/man1/msgcat.1"
+unlink_one "/usr/local/man/man1/msgfmt.1"
+unlink_one "/usr/local/man/man1/msgmerge.1"
+unlink_one "/usr/local/man/man1/msgunfmt.1"
+unlink_one "/usr/local/man/man1/ngettext.1"
+unlink_one "/usr/local/man/man1/xgettext.1"
+exit 0

@@ -1,0 +1,49 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/gettext
+link_one() {
+  src="$1"
+  dst="$2"
+  [ -e "$src" ] || return 0
+  dstdir=$(dirname "$dst")
+  [ -d "$dstdir" ] || mkdir -p "$dstdir"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    [ "$cur" = "$src" ] && return 0
+    echo "ERROR: collision at $dst -> $cur (wanted $src)" >&2
+    return 1
+  elif [ -e "$dst" ]; then
+    echo "ERROR: collision at $dst (exists and is not a symlink)" >&2
+    return 1
+  fi
+  ln -s "$src" "$dst"
+}
+link_one "$PREFIX/bin/autopoint" "/usr/local/bin/autopoint"
+link_one "$PREFIX/bin/envsubst" "/usr/local/bin/envsubst"
+link_one "$PREFIX/bin/gettext" "/usr/local/bin/gettext"
+link_one "$PREFIX/bin/gettext.sh" "/usr/local/bin/gettext.sh"
+link_one "$PREFIX/bin/gettextize" "/usr/local/bin/gettextize"
+link_one "$PREFIX/bin/msgcat" "/usr/local/bin/msgcat"
+link_one "$PREFIX/bin/msgcmp" "/usr/local/bin/msgcmp"
+link_one "$PREFIX/bin/msgcomm" "/usr/local/bin/msgcomm"
+link_one "$PREFIX/bin/msgconv" "/usr/local/bin/msgconv"
+link_one "$PREFIX/bin/msgen" "/usr/local/bin/msgen"
+link_one "$PREFIX/bin/msgexec" "/usr/local/bin/msgexec"
+link_one "$PREFIX/bin/msgfilter" "/usr/local/bin/msgfilter"
+link_one "$PREFIX/bin/msgfmt" "/usr/local/bin/msgfmt"
+link_one "$PREFIX/bin/msggrep" "/usr/local/bin/msggrep"
+link_one "$PREFIX/bin/msginit" "/usr/local/bin/msginit"
+link_one "$PREFIX/bin/msgmerge" "/usr/local/bin/msgmerge"
+link_one "$PREFIX/bin/msgunfmt" "/usr/local/bin/msgunfmt"
+link_one "$PREFIX/bin/msguniq" "/usr/local/bin/msguniq"
+link_one "$PREFIX/bin/ngettext" "/usr/local/bin/ngettext"
+link_one "$PREFIX/bin/xgettext" "/usr/local/bin/xgettext"
+link_one "$PREFIX/share/man/man1/envsubst.1" "/usr/local/man/man1/envsubst.1"
+link_one "$PREFIX/share/man/man1/gettext.1" "/usr/local/man/man1/gettext.1"
+link_one "$PREFIX/share/man/man1/msgcat.1" "/usr/local/man/man1/msgcat.1"
+link_one "$PREFIX/share/man/man1/msgfmt.1" "/usr/local/man/man1/msgfmt.1"
+link_one "$PREFIX/share/man/man1/msgmerge.1" "/usr/local/man/man1/msgmerge.1"
+link_one "$PREFIX/share/man/man1/msgunfmt.1" "/usr/local/man/man1/msgunfmt.1"
+link_one "$PREFIX/share/man/man1/ngettext.1" "/usr/local/man/man1/ngettext.1"
+link_one "$PREFIX/share/man/man1/xgettext.1" "/usr/local/man/man1/xgettext.1"
+exit 0
