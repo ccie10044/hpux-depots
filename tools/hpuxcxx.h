@@ -142,8 +142,18 @@ using ::fdim;
 using ::remainder;
 using ::copysign;
 using ::nextafter;
+using ::hypot;
 using ::ilogb;
 using ::lround;
+/* The host has none. A long double may lie between x and the next double. */
+inline double nexttoward(double x, long double y)
+{
+	if (x != x || y != y)
+		return x + static_cast<double>(y);
+	if (y == x)
+		return static_cast<double>(y);
+	return ::nextafter(x, y > x ? HUGE_VAL : -HUGE_VAL);
+}
 }
 #endif
 #endif

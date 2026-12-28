@@ -47,7 +47,10 @@ for f in "$M"/man?/* "$M"/man??/*; do
       { echo "man-stage.sh: mandoc -Tman refused $f"; exit 1; }
     grep '^\.TH ' "$f.hpux" > /dev/null ||
       { echo "man-stage.sh: mandoc -Tman wrote no .TH line for $f"; exit 1; }
-    mv "$f.hpux" "$f"
+    # mandoc lets a name like .depend begin a line. HP's nroff reads two letters
+    # of it: ".de pend" begins a macro, and the rest of the page is gone.
+    sed 's/^\.[a-z][a-z][a-z]/\\\&&/' "$f.hpux" > "$f"
+    rm -f "$f.hpux"
     mdoc=$((mdoc + 1))
   fi
   "$PERL" "$TOOLS/man-hpux.pl" $strict < "$f" > "$f.hpux" ||

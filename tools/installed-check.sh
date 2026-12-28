@@ -513,6 +513,8 @@ chk dash "4 bc" "$(dash -c 'a=abc; echo $((1 + 3)) ${a#a}' 2>&1)"
 chk units "* 0.3048" "$(units ft m 2>&1 | head -n 1 | tr -d '\t')"
 chk par "aa bb|cc|" "$(printf 'aa\nbb cc\n' | par w5 2>&1 | tr '\n' '|')"
 chk dnstracer "DNSTRACER version" "$(dnstracer 2>&1 | head -n 1)"
+printf '#include <lzo/lzoconf.h>\n#include <stdio.h>\nint main(void) { printf("%%s %%d\\n", lzo_version_string(), lzo_init()); return 0; }\n' > lz.c
+chk lzo "2.10 0" "$(/opt/gcc95/bin/gcc -o lz lz.c -I/opt/lzo/include /opt/lzo/lib/liblzo2.a 2>&1; ./lz)"
 echo "$n checks, $bad failed; scratch $V"
 echo VERIFY-DONE
 [ $bad = 0 ]

@@ -37,7 +37,8 @@
 # two-letter name is the same character as with \( and is read as that:
 # tmux.1 writes \[ti]/.tmux.conf and \[aq]. mandoc passes on a \[uXXXX] that
 # a manual has; the six for typographic quotes and dashes (pkgconf's pc.5
-# writes "It\[u2019]s") are read as the two-letter names above. With -s, any
+# writes "It\[u2019]s") are read as the two-letter names above. The four that
+# draw a tree of files (quilt.1) become - | and +. With -s, any
 # other one that is left outside a comment is an error: the line number goes
 # to stderr and the exit status is 1.
 #
@@ -136,10 +137,12 @@ use strict;
 
 my $strict = (@ARGV && $ARGV[0] eq '-s') ? shift @ARGV : 0;
 my %plain = (ha => '^', ti => '~', la => '<', ra => '>', lB => '[', rB => ']',
-    ba => '|', rs => '\\e', en => '\\-');
+    ba => '|', rs => '\\e', en => '\\-',
+    'box-' => '\\-', 'box|' => '|', 'box+' => '+');
 my %quote = (aq => "'", cq => "'", oq => '`', lq => '"', rq => '"', dq => '"');
 my %uni = ('2018' => 'oq', '2019' => 'cq', '201C' => 'lq', '201D' => 'rq',
-    '2013' => 'en', '2014' => 'em');
+    '2013' => 'en', '2014' => 'em',
+    '2500' => 'box-', '2502' => 'box|', '2514' => 'box+', '251C' => 'box+');
 my $left = 0;
 my $TBLMAX = 62;
 my $LINEMAX = 240;
@@ -317,6 +320,25 @@ sub split_table {
 }
 
 my @in = <STDIN>;
+# Sphinx and rst2man define INDENT and UNINDENT, of whose names HP reads two
+# letters. They are .RS and .RE with bookkeeping for GNU's nroff.
+if (grep { /^\.de1? UNINDENT\s*$/ } @in) {
+	my ($skip, @out) = (0);
+	for (@in) {
+		if ($skip) {
+			$skip = 0 if /^\.\.\s*$/;
+		} elsif (/^\.de1? (?:rstReportMargin|INDENT|UNINDENT)\s*$/) {
+			$skip = 1;
+		} elsif (/^\.INDENT ([0-9.]+)\s*$/) {
+			push @out, '.RS ' . int($1 + 0.5) . "\n";
+		} elsif (/^\.UNINDENT\s*$/) {
+			push @out, ".RE\n";
+		} elsif (!/^\.nr rst2man-indent/) {
+			push @out, $_;
+		}
+	}
+	@in = @out;
+}
 my @page;
 my $nofill = 0;
 for (my $i = 0; $i < @in; $i++) {
@@ -336,6 +358,8 @@ for (my $i = 0; $i < @in; $i++) {
 			next;
 		}
 	}
+	# GNU's definition of a character. HP reads two letters: ".sc", ".fc", ".ch".
+	next if $in[$i] =~ /^\.\s*[fs]?char /;
 	if ($in[$i] =~ /^\.(?:URL|MTO) "([^"]*)" "([^"]*)" "([^"]*)"\s*$/) {
 		push @page, "\\fI$2\\fP <$1>$3\n";
 		next;

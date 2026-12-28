@@ -273,6 +273,7 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | `units-2.27` | `/opt/units/bin/units` (GNU units 2.27, converts between units of measurement) |
 | `par-1.53.0` | `/opt/par/bin/par` (par 1.53.0, reformats paragraphs, comments and quoted mail) |
 | `dnstracer-1.9` | `/opt/dnstracer/bin/dnstracer` (dnstracer 1.9, follows a name from server to server to where its data are) |
+| `lzo-2.10` | `/opt/lzo/lib` (LZO 2.10, a library that packs a little and very fast) |
 | `mawk-1.3.4-20260302` | `/opt/mawk/bin/mawk` (mawk 1.3.4, the quickest of the awks) |
 
 ## Run a build

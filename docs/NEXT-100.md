@@ -31,7 +31,7 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1013 | rhash | 1.4.7 | Utility for computing and verifying hash sums of files | listed |
 | 1014 | ncompress | 5.0 | Fast, simple LZW file compressor | listed |
 | 1015 | rzip | 2.1 | File compression tool (like gzip or bzip2) | listed |
-| 1016 | lzo | 2.10 | Real-time data compression library | listed |
+| 1016 | lzo | 2.10 | Real-time data compression library | released |
 | 1017 | lzop | 1.04 | File compressor | released |
 | 1018 | brotli | 1.2.1 | Generic-purpose lossless compression algorithm by Google | released |
 | 1019 | zopfli | 1.0.3 | New zlib (gzip, deflate) compatible compressor | listed |

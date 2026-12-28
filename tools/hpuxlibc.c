@@ -670,14 +670,24 @@ void warn(const char *fmt, ...) { va_list ap; va_start(ap, fmt); vwarn(fmt, ap);
 void warnx(const char *fmt, ...) { va_list ap; va_start(ap, fmt); vwarnx(fmt, ap); va_end(ap); }
 void err(int status, const char *fmt, ...) { va_list ap; va_start(ap, fmt); verr(status, fmt, ap); }
 void errx(int status, const char *fmt, ...) { va_list ap; va_start(ap, fmt); verrx(status, fmt, ap); }
+#endif
+
+/* On its own: a program with gnulib's error() would have it twice. */
+#ifdef PART_error
+int hpux_vfprintf(FILE *, const char *, va_list);
+extern char **__argv_value;
 void error(int status, int code, const char *fmt, ...)
 {
 	va_list ap;
 
 	fflush(stdout);
+	fprintf(stderr, "%s: ", __argv_value != NULL ? __argv_value[0] : "?");
 	va_start(ap, fmt);
-	say(__argv_value != NULL ? __argv_value[0] : "?", code, fmt, ap);
+	hpux_vfprintf(stderr, fmt, ap);
 	va_end(ap);
+	if (code != 0)
+		fprintf(stderr, ": %s", strerror(code));
+	fputc('\n', stderr);
 	if (status != 0)
 		exit(status);
 }
