@@ -1,0 +1,23 @@
+product
+tag vifm
+revision 0.14.5
+title vifm
+description vifm 0.14.5, a file manager with two panes and the keys of vi, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/vifm
+is_locatable false
+fileset
+tag RUN
+revision 0.14.5
+title vifm runtime
+configure /build/src/vifm.configure
+unconfigure /build/src/vifm.unconfigure
+directory /build/pkg/vifm-0.14.5/opt/vifm = /opt/vifm
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

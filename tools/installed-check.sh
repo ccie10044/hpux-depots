@@ -527,6 +527,9 @@ chk unbound "no errors in ub.conf" "$(unbound-checkconf ub.conf 2>&1)"
 chk gforth "42" "$(gforth -e '6 7 * . cr bye' 2>&1)"
 printf '$TTL 60\n@ IN SOA ns.example.invalid. h.example.invalid. 1 2 3 4 5\n IN NS ns.example.invalid.\n' > z.zone
 chk nsd "zone example.invalid is ok" "$(nsd-checkzone example.invalid z.zone 2>&1)"
+printf 'From a@example.invalid Mon Dec 27 10:00:00 2026\nFrom: a@example.invalid\nSubject: first one\n\nx\n' > s.mbox
+chk s-nail "first one" "$(MAILRC=/dev/null s-nail -n -S folder= -RHf s.mbox 2>&1)"
+chk vifm "Version: 0" "$(vifm --version 2>&1 | head -n 1)"
 echo "$n checks, $bad failed; scratch $V"
 echo VERIFY-DONE
 [ $bad = 0 ]
