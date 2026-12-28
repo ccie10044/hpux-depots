@@ -281,6 +281,7 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | `recode-3.7.17` | `/opt/recode/bin/recode` (Recode 3.7.17, changes the character set of files) |
 | `unbound-1.26.3` | `/opt/unbound/bin/unbound-host`, `unbound`, `unbound-anchor`, `unbound-checkconf`, `unbound-control` (Unbound 1.26.3, a DNS resolver that checks signatures) |
 | `gforth-0.7.3` | `/opt/gforth/bin/gforth` (Gforth 0.7.3, the Forth of the GNU project) |
+| `nsd-4.15.4` | `/opt/nsd/sbin/nsd`, `nsd-checkconf`, `nsd-checkzone`, `nsd-control` (NSD 4.15.4, a DNS server for zones of one's own) |
 | `mawk-1.3.4-20260302` | `/opt/mawk/bin/mawk` (mawk 1.3.4, the quickest of the awks) |
 
 ## Run a build

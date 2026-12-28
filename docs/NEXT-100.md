@@ -104,7 +104,7 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1086 | memcached | 1.6.47 | High performance, distributed memory object caching system | released |
 | 1087 | redis | 8.12.2 | Persistent key-value database, with built-in net interface | listed |
 | 1088 | unbound | 1.26.3 | Validating, recursive, caching DNS resolver | released |
-| 1089 | nsd | 4.15.4 | Name server daemon | listed |
+| 1089 | nsd | 4.15.4 | Name server daemon | released |
 | 1090 | s-nail | 14.9.25 | Fork of Heirloom mailx | listed |
 | 1091 | fetchmail | 6.6.10 | Client for fetching mail from POP, IMAP, ETRN or ODMR-capable servers | released |
 | 1092 | ddrescue | 1.30 | GNU data recovery tool | listed |

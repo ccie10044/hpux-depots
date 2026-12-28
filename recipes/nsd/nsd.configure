@@ -1,0 +1,30 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/nsd
+link_one() {
+  src="$1"
+  dst="$2"
+  [ -e "$src" ] || return 0
+  dstdir=$(dirname "$dst")
+  [ -d "$dstdir" ] || mkdir -p "$dstdir"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    [ "$cur" = "$src" ] && return 0
+    echo "ERROR: collision at $dst -> $cur (wanted $src)" >&2
+    return 1
+  elif [ -e "$dst" ]; then
+    echo "ERROR: collision at $dst (exists and is not a symlink)" >&2
+    return 1
+  fi
+  ln -s "$src" "$dst"
+}
+link_one "$PREFIX/sbin/nsd" "/usr/local/bin/nsd"
+link_one "$PREFIX/sbin/nsd-checkconf" "/usr/local/bin/nsd-checkconf"
+link_one "$PREFIX/sbin/nsd-checkzone" "/usr/local/bin/nsd-checkzone"
+link_one "$PREFIX/sbin/nsd-control" "/usr/local/bin/nsd-control"
+link_one "$PREFIX/share/man/man5/nsd.conf.5" "/usr/local/man/man5/nsd.conf.5"
+link_one "$PREFIX/share/man/man8/nsd.8" "/usr/local/man/man8/nsd.8"
+link_one "$PREFIX/share/man/man8/nsd-checkconf.8" "/usr/local/man/man8/nsd-checkconf.8"
+link_one "$PREFIX/share/man/man8/nsd-checkzone.8" "/usr/local/man/man8/nsd-checkzone.8"
+link_one "$PREFIX/share/man/man8/nsd-control.8" "/usr/local/man/man8/nsd-control.8"
+exit 0

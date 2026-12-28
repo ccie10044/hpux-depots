@@ -525,6 +525,8 @@ chk recode "&eacute;" "$(printf '\303\251\n' | recode u8..h 2>&1)"
 printf 'server:\n  directory: "%s"\n  username: ""\n  chroot: ""\n' "$V" > ub.conf
 chk unbound "no errors in ub.conf" "$(unbound-checkconf ub.conf 2>&1)"
 chk gforth "42" "$(gforth -e '6 7 * . cr bye' 2>&1)"
+printf '$TTL 60\n@ IN SOA ns.example.invalid. h.example.invalid. 1 2 3 4 5\n IN NS ns.example.invalid.\n' > z.zone
+chk nsd "zone example.invalid is ok" "$(nsd-checkzone example.invalid z.zone 2>&1)"
 echo "$n checks, $bad failed; scratch $V"
 echo VERIFY-DONE
 [ $bad = 0 ]

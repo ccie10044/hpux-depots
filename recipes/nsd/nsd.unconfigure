@@ -1,0 +1,19 @@
+#!/usr/bin/sh
+PREFIX=/opt/nsd
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in "$PREFIX"/*) rm -f "$dst" ;; esac
+  fi
+}
+unlink_one "/usr/local/bin/nsd"
+unlink_one "/usr/local/bin/nsd-checkconf"
+unlink_one "/usr/local/bin/nsd-checkzone"
+unlink_one "/usr/local/bin/nsd-control"
+unlink_one "/usr/local/man/man5/nsd.conf.5"
+unlink_one "/usr/local/man/man8/nsd.8"
+unlink_one "/usr/local/man/man8/nsd-checkconf.8"
+unlink_one "/usr/local/man/man8/nsd-checkzone.8"
+unlink_one "/usr/local/man/man8/nsd-control.8"
+exit 0
