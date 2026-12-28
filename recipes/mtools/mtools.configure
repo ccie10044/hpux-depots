@@ -1,0 +1,45 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/mtools
+link_one() {
+  src="$1"
+  dst="$2"
+  [ -e "$src" ] || return 0
+  dstdir=$(dirname "$dst")
+  [ -d "$dstdir" ] || mkdir -p "$dstdir"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    [ "$cur" = "$src" ] && return 0
+    echo "ERROR: collision at $dst -> $cur (wanted $src)" >&2
+    return 1
+  elif [ -e "$dst" ]; then
+    echo "ERROR: collision at $dst (exists and is not a symlink)" >&2
+    return 1
+  fi
+  ln -s "$src" "$dst"
+}
+link_one "$PREFIX/bin/mtools" "/usr/local/bin/mtools"
+link_one "$PREFIX/bin/mattrib" "/usr/local/bin/mattrib"
+link_one "$PREFIX/bin/mcat" "/usr/local/bin/mcat"
+link_one "$PREFIX/bin/mcd" "/usr/local/bin/mcd"
+link_one "$PREFIX/bin/mcopy" "/usr/local/bin/mcopy"
+link_one "$PREFIX/bin/mdel" "/usr/local/bin/mdel"
+link_one "$PREFIX/bin/mdeltree" "/usr/local/bin/mdeltree"
+link_one "$PREFIX/bin/mdir" "/usr/local/bin/mdir"
+link_one "$PREFIX/bin/mdu" "/usr/local/bin/mdu"
+link_one "$PREFIX/bin/mformat" "/usr/local/bin/mformat"
+link_one "$PREFIX/bin/minfo" "/usr/local/bin/minfo"
+link_one "$PREFIX/bin/mlabel" "/usr/local/bin/mlabel"
+link_one "$PREFIX/bin/mmd" "/usr/local/bin/mmd"
+link_one "$PREFIX/bin/mmove" "/usr/local/bin/mmove"
+link_one "$PREFIX/bin/mpartition" "/usr/local/bin/mpartition"
+link_one "$PREFIX/bin/mrd" "/usr/local/bin/mrd"
+link_one "$PREFIX/bin/mren" "/usr/local/bin/mren"
+link_one "$PREFIX/bin/mshowfat" "/usr/local/bin/mshowfat"
+link_one "$PREFIX/bin/mtype" "/usr/local/bin/mtype"
+link_one "$PREFIX/bin/mzip" "/usr/local/bin/mzip"
+link_one "$PREFIX/share/man/man1/mtools.1" "/usr/local/man/man1/mtools.1"
+link_one "$PREFIX/share/man/man1/mcopy.1" "/usr/local/man/man1/mcopy.1"
+link_one "$PREFIX/share/man/man1/mdir.1" "/usr/local/man/man1/mdir.1"
+link_one "$PREFIX/share/man/man1/mformat.1" "/usr/local/man/man1/mformat.1"
+exit 0

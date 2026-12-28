@@ -594,6 +594,17 @@ chk discount "<h1>x</h1>" "$(printf '# x\n' | markdown 2>&1)"
 chk ispell "helllo" "$(echo 'helllo world' | ispell -l 2>&1)"
 chk minicom "minicom version 2" "$(TERM=vt100 minicom -v 2>&1 | head -n 1)"
 chk calc "1267650600228229401496703205376" "$(calc '2^100' 2>&1)"
+chk hunspell "Hunspell 1" "$(hunspell -v 2>&1 | head -n 1)"
+mkdir gt; printf 'int fun(void) { return 0; }\n' > gt/g.c
+chk global "g.c" "$(cd gt && gtags 2>&1 && global fun 2>&1)"
+perl -e 'open F, ">", "fl.img" or die; truncate F, 1474560'
+chk mtools "hello" "$(mformat -i fl.img -f 1440 :: 2>&1; mcopy -i fl.img a.txt ::A.TXT 2>&1; mtype -i fl.img ::A.TXT 2>&1)"
+mkdir cvsroot
+chk cvs "RCS file" "$(cvs -d "$V/cvsroot" init 2>&1; mkdir cvw; cp a.txt cvw/; (cd cvw && cvs -d "$V/cvsroot" -Q import -m x mod v r) 2>&1; cvs -d "$V/cvsroot" -Q rlog mod 2>&1 | grep 'RCS file')"
+chk netcat "netcat" "$(netcat --help 2>&1 | head -n 1)"
+cp a.txt sp.txt
+tr h j < sp.txt | sponge sp.txt 2>&1
+chk moreutils "jello" "$(cat sp.txt) $(isutf8 a.txt 2>&1)"
 echo "$n checks, $bad failed; scratch $V"
 echo VERIFY-DONE
 [ $bad = 0 ]

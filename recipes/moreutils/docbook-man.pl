@@ -1,0 +1,55 @@
+#!/opt/perl/bin/perl
+# docbook-man.pl <file.docbook>: the manual page of a DocBook refentry, on
+# standard output. It knows the few elements that moreutils uses and stops at
+# any other, because the build host has no xsltproc and no DocBook stylesheets.
+use strict;
+use warnings;
+local $/;
+open my $f, '<', $ARGV[0] or die "$ARGV[0]: $!\n";
+$_ = <$f>;
+s/<!--.*?-->//gs;
+s/<!DOCTYPE.*?\]>//s;
+s/<\?xml.*?\?>//;
+my ($title) = m{<refentrytitle>\s*(.*?)\s*</refentrytitle>}s or die "$ARGV[0]: no title\n";
+my ($sec) = m{<manvolnum>\s*(.*?)\s*</manvolnum>}s;
+my ($date) = m{<date>\s*(.*?)\s*</date>}s;
+$date = '' unless defined $date;
+s{<refentryinfo>.*?</refentryinfo>}{}s;
+s{<refmeta>.*?</refmeta>}{}s;
+s/\s+/ /g;
+s/\\/\\e/g;
+s/-/\\-/g;
+s{<citerefentry> ?<refentrytitle>(.*?)</refentrytitle> ?<manvolnum>(.*?)</manvolnum> ?</citerefentry>}{\\fB$1\\fR($2)}g;
+s{<replaceable>(.*?)</replaceable>}{\\fI$1\\fR}g;
+s{<(command|option)>(.*?)</\1>}{\\fB$2\\fR}g;
+s{<literal>(.*?)</literal>}{$1}g;
+s{<email>(.*?)</email>}{$1}g;
+s{</?address>}{}g;
+s{<arg choice="req"> ?(.*?) ?</arg>}{$1}g;
+s{<arg rep="repeat"> ?(.*?) ?</arg>}{$1 ...}g;
+s{<arg(?: choice="opt")?> ?(.*?) ?</arg>}{[$1]}g;
+s{<group choice="opt"> ?(.*?) ?</group>}{[$1]}g;
+s{ ?<refnamediv> ?<refname> ?(.*?) ?</refname> ?<refpurpose> ?(.*?) ?</refpurpose> ?</refnamediv> ?}{\n.SH NAME\n$1 \\- $2\n}g;
+s{ ?<refsynopsisdiv> ?}{\n.SH SYNOPSIS\n}g;
+s{ ?</cmdsynopsis> ?<cmdsynopsis> ?}{\n.br\n}g;
+s{ ?</?cmdsynopsis> ?}{\n}g;
+s{ ?<refsect1> ?<title> ?(.*?) ?</title> ?}{\n.SH $1\n}g;
+s{ ?</term> ?<term> ?}{, }g;
+s{ ?<varlistentry> ?<term> ?(.*?) ?</term> ?<listitem> ?<para> ?}{\n.TP\n$1\n}g;
+s{ ?</para> ?</listitem> ?}{\n}g;
+s{(\n\.SH [^\n]*\n) ?<para> ?}{$1}g;
+s{ ?<para> ?}{\n.PP\n}g;
+s{ ?</(?:para|varlistentry|variablelist|refsect1|refsynopsisdiv|refentry)> ?}{\n}g;
+s{ ?<(?:variablelist|refentry)> ?}{\n}g;
+die "$ARGV[0]: the element $1 is not known here\n" if m{(</?[a-z][^>]*>)};
+s/&lt;/</g;
+s/&gt;/>/g;
+s/&quot;/"/g;
+s/&amp;/&/g;
+s/^ +//gm;
+s/ +$//gm;
+s/^'/\\&'/gm;
+s/\n\n+/\n/g;
+s/^\n//;
+$date =~ s/-/\\-/g;
+print ".TH \U$title\E $sec \"$date\" moreutils\n$_";

@@ -1,0 +1,34 @@
+#!/usr/bin/sh
+PREFIX=/opt/mtools
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in "$PREFIX"/*) rm -f "$dst" ;; esac
+  fi
+}
+unlink_one "/usr/local/bin/mtools"
+unlink_one "/usr/local/bin/mattrib"
+unlink_one "/usr/local/bin/mcat"
+unlink_one "/usr/local/bin/mcd"
+unlink_one "/usr/local/bin/mcopy"
+unlink_one "/usr/local/bin/mdel"
+unlink_one "/usr/local/bin/mdeltree"
+unlink_one "/usr/local/bin/mdir"
+unlink_one "/usr/local/bin/mdu"
+unlink_one "/usr/local/bin/mformat"
+unlink_one "/usr/local/bin/minfo"
+unlink_one "/usr/local/bin/mlabel"
+unlink_one "/usr/local/bin/mmd"
+unlink_one "/usr/local/bin/mmove"
+unlink_one "/usr/local/bin/mpartition"
+unlink_one "/usr/local/bin/mrd"
+unlink_one "/usr/local/bin/mren"
+unlink_one "/usr/local/bin/mshowfat"
+unlink_one "/usr/local/bin/mtype"
+unlink_one "/usr/local/bin/mzip"
+unlink_one "/usr/local/man/man1/mtools.1"
+unlink_one "/usr/local/man/man1/mcopy.1"
+unlink_one "/usr/local/man/man1/mdir.1"
+unlink_one "/usr/local/man/man1/mformat.1"
+exit 0

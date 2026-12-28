@@ -1,0 +1,23 @@
+product
+tag moreutils
+revision 0.70
+title moreutils
+description moreutils 0.70, small tools that Unix might have had: sponge, ts, vidir, errno and others, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/moreutils
+is_locatable false
+fileset
+tag RUN
+revision 0.70
+title moreutils runtime
+configure /build/src/moreutils.configure
+unconfigure /build/src/moreutils.unconfigure
+directory /build/pkg/moreutils-0.70/opt/moreutils = /opt/moreutils
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

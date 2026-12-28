@@ -1,0 +1,34 @@
+#!/usr/bin/sh
+PREFIX=/opt/moreutils
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in "$PREFIX"/*) rm -f "$dst" ;; esac
+  fi
+}
+unlink_one "/usr/local/bin/sponge"
+unlink_one "/usr/local/bin/isutf8"
+unlink_one "/usr/local/bin/ifne"
+unlink_one "/usr/local/bin/pee"
+unlink_one "/usr/local/bin/mispipe"
+unlink_one "/usr/local/bin/lckdo"
+unlink_one "/usr/local/bin/errno"
+unlink_one "/usr/local/bin/vidir"
+unlink_one "/usr/local/bin/vipe"
+unlink_one "/usr/local/bin/ts"
+unlink_one "/usr/local/bin/combine"
+unlink_one "/usr/local/bin/zrun"
+unlink_one "/usr/local/man/man1/sponge.1"
+unlink_one "/usr/local/man/man1/isutf8.1"
+unlink_one "/usr/local/man/man1/ifne.1"
+unlink_one "/usr/local/man/man1/pee.1"
+unlink_one "/usr/local/man/man1/mispipe.1"
+unlink_one "/usr/local/man/man1/lckdo.1"
+unlink_one "/usr/local/man/man1/errno.1"
+unlink_one "/usr/local/man/man1/vidir.1"
+unlink_one "/usr/local/man/man1/vipe.1"
+unlink_one "/usr/local/man/man1/ts.1"
+unlink_one "/usr/local/man/man1/combine.1"
+unlink_one "/usr/local/man/man1/zrun.1"
+exit 0

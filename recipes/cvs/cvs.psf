@@ -1,0 +1,23 @@
+product
+tag cvs
+revision 1.12.13
+title cvs
+description CVS 1.12.13, the version control system of the older projects, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/cvs
+is_locatable false
+fileset
+tag RUN
+revision 1.12.13
+title cvs runtime
+configure /build/src/cvs.configure
+unconfigure /build/src/cvs.unconfigure
+directory /build/pkg/cvs-1.12.13/opt/cvs = /opt/cvs
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

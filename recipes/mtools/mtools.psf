@@ -1,0 +1,23 @@
+product
+tag mtools
+revision 4.0.50
+title mtools
+description mtools 4.0.50, reads and writes MS-DOS disks and their images, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/mtools
+is_locatable false
+fileset
+tag RUN
+revision 4.0.50
+title mtools runtime
+configure /build/src/mtools.configure
+unconfigure /build/src/mtools.unconfigure
+directory /build/pkg/mtools-4.0.50/opt/mtools = /opt/mtools
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

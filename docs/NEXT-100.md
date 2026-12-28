@@ -54,12 +54,12 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1036 | recode | 3.7.17 | Convert character set (charsets) | released |
 | 1037 | ispell | 3.4.06 | International Ispell | released |
 | 1038 | aspell | 0.60.8.3 | Spell checker with better logic than ispell | listed |
-| 1039 | hunspell | 1.7.6 | Spell checker and morphological analyzer | listed |
+| 1039 | hunspell | 1.7.6 | Spell checker and morphological analyzer | released |
 | 1040 | bvi | 1.5.0 | Vi-like binary file (hex) editor | released |
 | 1041 | vbindiff | 3.0_beta5 | Visual Binary Diff | released |
 | 1042 | vile | 9.8zb | Vi Like Emacs Editor | listed |
 | 1043 | help2man | 1.49.3 | Automatically generate simple man pages | released |
-| 1044 | moreutils | 0.70 | Collection of tools that nobody wrote when UNIX was young | listed |
+| 1044 | moreutils | 0.70 | Collection of tools that nobody wrote when UNIX was young | released |
 | 1045 | re2c | 4.6 | Generate C-based recognizers from regular expressions | released |
 | 1046 | ragel | 6.11 | State machine compiler | released |
 | 1047 | nasm | 3.02 | Netwide Assembler (NASM) is an 80x86 assembler | released |
@@ -73,10 +73,10 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1055 | uncrustify | 0.84.0 | Source code beautifier | listed |
 | 1056 | cppcheck | 2.23.0 | Static analysis of C and C++ code | released |
 | 1057 | splint | 3.1.2 | Secure Programming Lint | released |
-| 1058 | global | 7.0 | Source code tag system | listed |
+| 1058 | global | 7.0 | Source code tag system | released |
 | 1059 | pmccabe | 2.9 | Calculate McCabe-style cyclomatic complexity for C/C++ code | released |
 | 1060 | rcs | 5.10.1 | GNU revision control system | released |
-| 1061 | cvs | 1.12.13 | Version control system | listed |
+| 1061 | cvs | 1.12.13 | Version control system | released |
 | 1062 | quilt | 0.69 | Work with series of patches | released |
 | 1063 | gettext | 1.0 | GNU internationalization (i18n) and localization (l10n) library | released |
 | 1064 | peg | 0.1.19 | Program to perform pattern matching on text | released |
@@ -89,7 +89,7 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1071 | gforth | 0.7.3 | Implementation of the ANS Forth language | released |
 | 1072 | yash | 2.62 | Yet another shell: a POSIX-compliant command-line shell | listed |
 | 1073 | ksh93 | 1.0.10 | KornShell, ksh93 | released |
-| 1074 | netcat | 0.7.1 | Utility for managing network connections | listed |
+| 1074 | netcat | 0.7.1 | Utility for managing network connections | released |
 | 1075 | ncftp | 3.3.0 | FTP client with an advanced user interface | listed |
 | 1076 | axel | 2.17.14 | Light UNIX download accelerator | listed |
 | 1077 | dnstracer | 1.9 | Trace a chain of DNS servers to the source | released |
@@ -108,7 +108,7 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1090 | s-nail | 14.9.25 | Fork of Heirloom mailx | released |
 | 1091 | fetchmail | 6.6.10 | Client for fetching mail from POP, IMAP, ETRN or ODMR-capable servers | released |
 | 1092 | ddrescue | 1.30 | GNU data recovery tool | released |
-| 1093 | mtools | 4.0.50 | Tools for manipulating MSDOS files | listed |
+| 1093 | mtools | 4.0.50 | Tools for manipulating MSDOS files | released |
 | 1094 | stress | 1.0.7 | Tool to impose load on and stress test a computer system | released |
 | 1095 | gdbm | 1.26 | GNU database manager | released |
 | 1096 | calc | 2.17.0.2 | Arbitrary precision calculator | released |

@@ -1,0 +1,45 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/moreutils
+link_one() {
+  src="$1"
+  dst="$2"
+  [ -e "$src" ] || return 0
+  dstdir=$(dirname "$dst")
+  [ -d "$dstdir" ] || mkdir -p "$dstdir"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    [ "$cur" = "$src" ] && return 0
+    echo "ERROR: collision at $dst -> $cur (wanted $src)" >&2
+    return 1
+  elif [ -e "$dst" ]; then
+    echo "ERROR: collision at $dst (exists and is not a symlink)" >&2
+    return 1
+  fi
+  ln -s "$src" "$dst"
+}
+link_one "$PREFIX/bin/sponge" "/usr/local/bin/sponge"
+link_one "$PREFIX/bin/isutf8" "/usr/local/bin/isutf8"
+link_one "$PREFIX/bin/ifne" "/usr/local/bin/ifne"
+link_one "$PREFIX/bin/pee" "/usr/local/bin/pee"
+link_one "$PREFIX/bin/mispipe" "/usr/local/bin/mispipe"
+link_one "$PREFIX/bin/lckdo" "/usr/local/bin/lckdo"
+link_one "$PREFIX/bin/errno" "/usr/local/bin/errno"
+link_one "$PREFIX/bin/vidir" "/usr/local/bin/vidir"
+link_one "$PREFIX/bin/vipe" "/usr/local/bin/vipe"
+link_one "$PREFIX/bin/ts" "/usr/local/bin/ts"
+link_one "$PREFIX/bin/combine" "/usr/local/bin/combine"
+link_one "$PREFIX/bin/zrun" "/usr/local/bin/zrun"
+link_one "$PREFIX/share/man/man1/sponge.1" "/usr/local/man/man1/sponge.1"
+link_one "$PREFIX/share/man/man1/isutf8.1" "/usr/local/man/man1/isutf8.1"
+link_one "$PREFIX/share/man/man1/ifne.1" "/usr/local/man/man1/ifne.1"
+link_one "$PREFIX/share/man/man1/pee.1" "/usr/local/man/man1/pee.1"
+link_one "$PREFIX/share/man/man1/mispipe.1" "/usr/local/man/man1/mispipe.1"
+link_one "$PREFIX/share/man/man1/lckdo.1" "/usr/local/man/man1/lckdo.1"
+link_one "$PREFIX/share/man/man1/errno.1" "/usr/local/man/man1/errno.1"
+link_one "$PREFIX/share/man/man1/vidir.1" "/usr/local/man/man1/vidir.1"
+link_one "$PREFIX/share/man/man1/vipe.1" "/usr/local/man/man1/vipe.1"
+link_one "$PREFIX/share/man/man1/ts.1" "/usr/local/man/man1/ts.1"
+link_one "$PREFIX/share/man/man1/combine.1" "/usr/local/man/man1/combine.1"
+link_one "$PREFIX/share/man/man1/zrun.1" "/usr/local/man/man1/zrun.1"
+exit 0

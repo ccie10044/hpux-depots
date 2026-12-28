@@ -1,0 +1,14 @@
+#!/usr/bin/sh
+PREFIX=/opt/hunspell
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in "$PREFIX"/*) rm -f "$dst" ;; esac
+  fi
+}
+unlink_one "/usr/local/bin/hunspell"
+unlink_one "/usr/local/bin/munch"
+unlink_one "/usr/local/bin/unmunch"
+unlink_one "/usr/local/man/man1/hunspell.1"
+exit 0

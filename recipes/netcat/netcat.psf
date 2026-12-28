@@ -1,0 +1,23 @@
+product
+tag netcat
+revision 0.7.1
+title netcat
+description GNU netcat 0.7.1, reads and writes over TCP and UDP, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/netcat
+is_locatable false
+fileset
+tag RUN
+revision 0.7.1
+title netcat runtime
+configure /build/src/netcat.configure
+unconfigure /build/src/netcat.unconfigure
+directory /build/pkg/netcat-0.7.1/opt/netcat = /opt/netcat
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

@@ -330,6 +330,12 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | `ispell-3.4.06` | `/opt/ispell/bin/ispell` (ispell 3.4.06, the old interactive spelling checker, with an English dictionary) |
 | `minicom-2.11.1` | `/opt/minicom/bin/minicom`, `runscript`, `ascii-xfr` (minicom 2.11.1, a terminal program for serial lines with menus) |
 | `calc-2.17.0.2` | `/opt/calc/bin/calc` (calc 2.17.0.2, a calculator of any precision with a language like C) |
+| `hunspell-1.7.6` | `/opt/hunspell/bin/hunspell`, `munch`, `unmunch` (Hunspell 1.7.6, a spelling checker) |
+| `global-7.0` | `/opt/global/bin/global`, `gtags`, `htags` (GNU GLOBAL 7.0, finds definitions and uses in source files) |
+| `cvs-1.12.13` | `/opt/cvs/bin/cvs` (CVS 1.12.13, the version control system of the older projects) |
+| `netcat-0.7.1` | `/opt/netcat/bin/netcat` (GNU netcat 0.7.1, reads and writes over TCP and UDP) |
+| `mtools-4.0.50` | `/opt/mtools/bin/mtools`, `mattrib`, `mcat`, `mcd`, `mcopy`, `mdel`, `mdeltree` and 13 more (mtools 4.0.50, reads and writes MS-DOS disks and their images) |
+| `moreutils-0.70` | `/opt/moreutils/bin/sponge`, `isutf8`, `ifne`, `pee`, `mispipe`, `lckdo`, `errno` and 5 more (moreutils 0.70, small tools that Unix might have had: sponge, ts, vidir, errno and others) |
 | `vbindiff-3.0_beta5` | `/opt/vbindiff/bin/vbindiff` (VBinDiff 3.0 beta 5, shows two binary files side by side) |
 | `mawk-1.3.4-20260302` | `/opt/mawk/bin/mawk` (mawk 1.3.4, the quickest of the awks) |
 
