@@ -1,0 +1,23 @@
+product
+tag redis
+revision 8.12.2
+title redis
+description Redis 8.12.2, a store of keys and values in memory that programs reach over the network, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/redis
+is_locatable false
+fileset
+tag RUN
+revision 8.12.2
+title redis runtime
+configure /build/src/redis.configure
+unconfigure /build/src/redis.unconfigure
+directory /build/pkg/redis-8.12.2/opt/redis = /opt/redis
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

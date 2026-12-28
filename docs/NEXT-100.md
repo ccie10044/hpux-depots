@@ -63,16 +63,16 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1045 | re2c | 4.6 | Generate C-based recognizers from regular expressions | released |
 | 1046 | ragel | 6.11 | State machine compiler | released |
 | 1047 | nasm | 3.02 | Netwide Assembler (NASM) is an 80x86 assembler | released |
-| 1048 | yasm | 1.3.0 | Modular BSD reimplementation of NASM | listed |
+| 1048 | yasm | 1.3.0 | Modular BSD reimplementation of NASM | released |
 | 1049 | bmake | 20261221 | Portable version of NetBSD make(1) | released |
 | 1050 | remake | 4.3-1.6 | GNU Make with improved error handling, tracing, and a debugger | listed |
 | 1051 | samurai | 1.3 | Ninja-compatible build tool written in C | listed |
-| 1052 | cflow | 1.8 | Generate call graphs from C code | listed |
+| 1052 | cflow | 1.8 | Generate call graphs from C code | released |
 | 1053 | cdecl | 18.7.2 | Turn English phrases to C or C++ declarations | listed |
-| 1054 | astyle | 3.6.30 | Source code beautifier for C, C++, C#, and Java | listed |
+| 1054 | astyle | 3.6.30 | Source code beautifier for C, C++, C#, and Java | released |
 | 1055 | uncrustify | 0.84.0 | Source code beautifier | listed |
 | 1056 | cppcheck | 2.23.0 | Static analysis of C and C++ code | released |
-| 1057 | splint | 3.1.2 | Secure Programming Lint | listed |
+| 1057 | splint | 3.1.2 | Secure Programming Lint | released |
 | 1058 | global | 7.0 | Source code tag system | listed |
 | 1059 | pmccabe | 2.9 | Calculate McCabe-style cyclomatic complexity for C/C++ code | released |
 | 1060 | rcs | 5.10.1 | GNU revision control system | listed |
@@ -83,12 +83,12 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1065 | tcl | 9.1.0 | Tool Command Language | released |
 | 1066 | quickjs | 2026-06-04 | Small and embeddable JavaScript engine | listed |
 | 1067 | duktape | 2.7.0 | Embeddable Javascript engine with compact footprint | released |
-| 1068 | mujs | 1.3.11 | Embeddable Javascript interpreter | listed |
+| 1068 | mujs | 1.3.11 | Embeddable Javascript interpreter | released |
 | 1069 | jimtcl | 0.84 | Small footprint implementation of Tcl | listed |
 | 1070 | newlisp | 10.7.5 | Lisp-like, general-purpose scripting language | listed |
 | 1071 | gforth | 0.7.3 | Implementation of the ANS Forth language | released |
 | 1072 | yash | 2.62 | Yet another shell: a POSIX-compliant command-line shell | listed |
-| 1073 | ksh93 | 1.0.10 | KornShell, ksh93 | listed |
+| 1073 | ksh93 | 1.0.10 | KornShell, ksh93 | released |
 | 1074 | netcat | 0.7.1 | Utility for managing network connections | listed |
 | 1075 | ncftp | 3.3.0 | FTP client with an advanced user interface | listed |
 | 1076 | axel | 2.17.14 | Light UNIX download accelerator | listed |
@@ -102,7 +102,7 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1084 | nuttcp | 8.2.2 | Network performance measurement tool | listed |
 | 1085 | siege | 4.2.2 | HTTP regression testing and benchmarking utility | listed |
 | 1086 | memcached | 1.6.47 | High performance, distributed memory object caching system | released |
-| 1087 | redis | 8.12.2 | Persistent key-value database, with built-in net interface | listed |
+| 1087 | redis | 8.12.2 | Persistent key-value database, with built-in net interface | released |
 | 1088 | unbound | 1.26.3 | Validating, recursive, caching DNS resolver | released |
 | 1089 | nsd | 4.15.4 | Name server daemon | released |
 | 1090 | s-nail | 14.9.25 | Fork of Heirloom mailx | released |

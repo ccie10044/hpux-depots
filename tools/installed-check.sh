@@ -567,6 +567,17 @@ chk re2c "yych" "$(re2c r.re 2>&1 | grep yych | head -n 1)"
 printf 'mov ax, 1\nret\n' > n.asm
 chk nasm "B80100" "$(nasm -f bin -o n.bin n.asm 2>&1; ndisasm n.bin | head -n 1)"
 chk lowdown "<em>x</em>" "$(printf '*x*\n' | lowdown 2>&1)"
+printf 'mov ax, 1\nret\n' > y.asm
+chk yasm "B80100" "$(yasm -f bin -o y.bin y.asm 2>&1; perl -0777 -ne 'print uc unpack("H*", $_)' y.bin)"
+printf 'void b(void) { }\nint main(void) { b(); return 0; }\n' > cf.c
+chk cflow "main() <int main (void) at cf.c:2>" "$(/opt/cflow/bin/cflow cf.c 2>&1)"
+chk astyle "    return 0;" "$(printf 'int f()\n{\nreturn 0;\n}\n' | astyle 2>&1)"
+printf 'int f(int a) { if (a = 1) { return 1; } return 0; }\n' > sp.c
+chk splint "Test expression for if" "$(splint sp.c 2>&1)"
+chk redis "v=8" "$(redis-server --version 2>&1) $(redis-cli --version 2>&1)"
+echo 'print([1, 2, 3].join("-"), 0.1 + 0.2);' > mj.js
+chk mujs "1-2-3 0.30000000000000007" "$(mujs mj.js 2>&1)"
+chk ksh93 "0.5 b" "$(ksh93 -c 'typeset -A m=([a]=b); echo $((1.0 / 2)) ${m[a]}' 2>&1)"
 echo "$n checks, $bad failed; scratch $V"
 echo VERIFY-DONE
 [ $bad = 0 ]

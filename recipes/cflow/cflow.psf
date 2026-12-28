@@ -1,0 +1,23 @@
+product
+tag cflow
+revision 1.8
+title cflow
+description GNU cflow 1.8, shows which function calls which, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/cflow
+is_locatable false
+fileset
+tag RUN
+revision 1.8
+title cflow runtime
+configure /build/src/cflow.configure
+unconfigure /build/src/cflow.unconfigure
+directory /build/pkg/cflow-1.8/opt/cflow = /opt/cflow
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

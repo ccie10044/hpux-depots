@@ -310,6 +310,13 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | `re2c-4.6` | `/opt/re2c/bin/re2c` (re2c 4.6, makes quick scanners in C and eleven other languages) |
 | `nasm-3.02` | `/opt/nasm/bin/nasm`, `ndisasm` (NASM 3.02, an assembler for x86 and x86-64, here a cross assembler) |
 | `lowdown-3.2.1` | `/opt/lowdown/bin/lowdown`, `lowdown-diff` (lowdown 3.2.1, Markdown to manual pages, HTML, LaTeX, OpenDocument or the terminal) |
+| `yasm-1.3.0` | `/opt/yasm/bin/yasm` (Yasm 1.3.0, an assembler for x86 and x86-64, here a cross assembler) |
+| `cflow-1.8` | `/opt/cflow/bin/cflow` (GNU cflow 1.8, shows which function calls which) |
+| `astyle-3.6.30` | `/opt/astyle/bin/astyle` (Artistic Style 3.6.30, formats C, C++, C# and Java) |
+| `splint-3.1.2` | `/opt/splint/bin/splint` (Splint 3.1.2, looks for mistakes in C programs (lint)) |
+| `redis-8.12.2` | `/opt/redis/bin/redis-server`, `redis-cli`, `redis-benchmark`, `redis-sentinel`, `redis-check-rdb`, `redis-check-aof` (Redis 8.12.2, a store of keys and values in memory that programs reach over the network) |
+| `mujs-1.3.11` | `/opt/mujs/bin/mujs`, `mujs-pp` (MuJS 1.3.11, a small JavaScript (ES5) with a shell and a formatter) |
+| `ksh93-1.0.10` | `/opt/ksh93/bin/ksh93` (KornShell 93u+m 1.0.10, the Korn shell with its later fixes) |
 | `vbindiff-3.0_beta5` | `/opt/vbindiff/bin/vbindiff` (VBinDiff 3.0 beta 5, shows two binary files side by side) |
 | `mawk-1.3.4-20260302` | `/opt/mawk/bin/mawk` (mawk 1.3.4, the quickest of the awks) |
 

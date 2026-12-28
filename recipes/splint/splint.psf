@@ -1,0 +1,23 @@
+product
+tag splint
+revision 3.1.2
+title splint
+description Splint 3.1.2, looks for mistakes in C programs (lint), built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/splint
+is_locatable false
+fileset
+tag RUN
+revision 3.1.2
+title splint runtime
+configure /build/src/splint.configure
+unconfigure /build/src/splint.unconfigure
+directory /build/pkg/splint-3.1.2/opt/splint = /opt/splint
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

@@ -1,0 +1,27 @@
+#!/usr/bin/sh
+set -e
+PREFIX=/opt/redis
+link_one() {
+  src="$1"
+  dst="$2"
+  [ -e "$src" ] || return 0
+  dstdir=$(dirname "$dst")
+  [ -d "$dstdir" ] || mkdir -p "$dstdir"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    [ "$cur" = "$src" ] && return 0
+    echo "ERROR: collision at $dst -> $cur (wanted $src)" >&2
+    return 1
+  elif [ -e "$dst" ]; then
+    echo "ERROR: collision at $dst (exists and is not a symlink)" >&2
+    return 1
+  fi
+  ln -s "$src" "$dst"
+}
+link_one "$PREFIX/bin/redis-server" "/usr/local/bin/redis-server"
+link_one "$PREFIX/bin/redis-cli" "/usr/local/bin/redis-cli"
+link_one "$PREFIX/bin/redis-benchmark" "/usr/local/bin/redis-benchmark"
+link_one "$PREFIX/bin/redis-sentinel" "/usr/local/bin/redis-sentinel"
+link_one "$PREFIX/bin/redis-check-rdb" "/usr/local/bin/redis-check-rdb"
+link_one "$PREFIX/bin/redis-check-aof" "/usr/local/bin/redis-check-aof"
+exit 0

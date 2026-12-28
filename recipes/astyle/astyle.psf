@@ -1,0 +1,23 @@
+product
+tag astyle
+revision 3.6.30
+title astyle
+description Artistic Style 3.6.30, formats C, C++, C# and Java, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/astyle
+is_locatable false
+fileset
+tag RUN
+revision 3.6.30
+title astyle runtime
+configure /build/src/astyle.configure
+unconfigure /build/src/astyle.unconfigure
+directory /build/pkg/astyle-3.6.30/opt/astyle = /opt/astyle
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

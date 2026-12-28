@@ -1,0 +1,16 @@
+#!/usr/bin/sh
+PREFIX=/opt/redis
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in "$PREFIX"/*) rm -f "$dst" ;; esac
+  fi
+}
+unlink_one "/usr/local/bin/redis-server"
+unlink_one "/usr/local/bin/redis-cli"
+unlink_one "/usr/local/bin/redis-benchmark"
+unlink_one "/usr/local/bin/redis-sentinel"
+unlink_one "/usr/local/bin/redis-check-rdb"
+unlink_one "/usr/local/bin/redis-check-aof"
+exit 0

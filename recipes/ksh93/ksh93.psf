@@ -1,0 +1,23 @@
+product
+tag ksh93
+revision 1.0.10
+title ksh93
+description KornShell 93u+m 1.0.10, the Korn shell with its later fixes, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/ksh93
+is_locatable false
+fileset
+tag RUN
+revision 1.0.10
+title ksh93 runtime
+configure /build/src/ksh93.configure
+unconfigure /build/src/ksh93.unconfigure
+directory /build/pkg/ksh93-1.0.10/opt/ksh93 = /opt/ksh93
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end
