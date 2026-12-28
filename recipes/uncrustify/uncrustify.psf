@@ -1,0 +1,23 @@
+product
+tag uncrustify
+revision 0.84.0
+title uncrustify
+description Uncrustify 0.84.0, lays out C, C++, C#, D, Java and Objective-C source, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/uncrustify
+is_locatable false
+fileset
+tag RUN
+revision 0.84.0
+title uncrustify runtime
+configure /build/src/uncrustify.configure
+unconfigure /build/src/uncrustify.unconfigure
+directory /build/pkg/uncrustify-0.84.0/opt/uncrustify = /opt/uncrustify
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

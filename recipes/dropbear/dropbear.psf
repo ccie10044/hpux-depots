@@ -1,0 +1,23 @@
+product
+tag dropbear
+revision 2026.95
+title dropbear
+description Dropbear 2026.95, a small SSH server and client, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/dropbear
+is_locatable false
+fileset
+tag RUN
+revision 2026.95
+title dropbear runtime
+configure /build/src/dropbear.configure
+unconfigure /build/src/dropbear.unconfigure
+directory /build/pkg/dropbear-2026.95/opt/dropbear = /opt/dropbear
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

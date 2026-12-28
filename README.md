@@ -352,6 +352,8 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | `pbzip2-1.1.13` | `/opt/pbzip2/bin/pbzip2`, `pbunzip2`, `pbzcat` (pbzip2 1.1.13, bzip2 with a thread for each processor) |
 | `nuttcp-8.2.2` | `/opt/nuttcp/bin/nuttcp` (nuttcp 8.2.2, measures TCP and UDP between two machines) |
 | `nawk-20261106` | `/opt/nawk/bin/nawk` (the awk of Brian Kernighan, 2026-11-06, the one of the book) |
+| `dropbear-2026.95` | `/opt/dropbear/bin/dbclient`, `dropbearkey`, `dropbearconvert`, `dropbear` (Dropbear 2026.95, a small SSH server and client) |
+| `uncrustify-0.84.0` | `/opt/uncrustify/bin/uncrustify` (Uncrustify 0.84.0, lays out C, C++, C#, D, Java and Objective-C source) |
 | `vbindiff-3.0_beta5` | `/opt/vbindiff/bin/vbindiff` (VBinDiff 3.0 beta 5, shows two binary files side by side) |
 | `mawk-1.3.4-20260302` | `/opt/mawk/bin/mawk` (mawk 1.3.4, the quickest of the awks) |
 

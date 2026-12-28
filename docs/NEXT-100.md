@@ -70,7 +70,7 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1052 | cflow | 1.8 | Generate call graphs from C code | released |
 | 1053 | cdecl | 18.7.2 | Turn English phrases to C or C++ declarations | released |
 | 1054 | astyle | 3.6.30 | Source code beautifier for C, C++, C#, and Java | released |
-| 1055 | uncrustify | 0.84.0 | Source code beautifier | listed |
+| 1055 | uncrustify | 0.84.0 | Source code beautifier | released |
 | 1056 | cppcheck | 2.23.0 | Static analysis of C and C++ code | released |
 | 1057 | splint | 3.1.2 | Secure Programming Lint | released |
 | 1058 | global | 7.0 | Source code tag system | released |
@@ -97,7 +97,7 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1079 | tinyproxy | 1.11.3 | HTTP/HTTPS proxy for POSIX systems | released |
 | 1080 | lighttpd | 1.4.85 | Small memory footprint, flexible web-server | released |
 | 1081 | haproxy | 3.5.2 | Reliable, high performance TCP/HTTP load balancer | released |
-| 1082 | dropbear | 2026.95 | Small SSH server/client for POSIX-based system | listed |
+| 1082 | dropbear | 2026.95 | Small SSH server/client for POSIX-based system | released |
 | 1083 | iperf2 | 2.2.2 | Tool to measure maximum TCP and UDP bandwidth | released |
 | 1084 | nuttcp | 8.2.2 | Network performance measurement tool | released |
 | 1085 | siege | 4.2.2 | HTTP regression testing and benchmarking utility | listed |

@@ -621,6 +621,8 @@ chk newlisp "(1 4 9)" "$(newlisp -n -e '(map (fn (x) (* x x)) (list 1 2 3))' 2>&
 chk pbzip2 "hello" "$(pbzip2 -p2 -c a.txt 2>&1 | bzip2 -dc)"
 chk nuttcp "nuttcp-" "$(nuttcp -V 2>&1)"
 chk nawk "3 5" "$(nawk 'BEGIN { print length("abc"), index("hello", "o") }' 2>&1)"
+chk dropbear "Dropbear v20" "$(dbclient -V 2>&1) $(dropbear -V 2>&1)"
+chk uncrustify "Uncrustify-0" "$(uncrustify --version 2>&1)"
 echo "$n checks, $bad failed; scratch $V"
 echo VERIFY-DONE
 [ $bad = 0 ]

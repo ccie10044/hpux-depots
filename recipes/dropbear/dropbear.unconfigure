@@ -1,0 +1,18 @@
+#!/usr/bin/sh
+PREFIX=/opt/dropbear
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in "$PREFIX"/*) rm -f "$dst" ;; esac
+  fi
+}
+unlink_one "/usr/local/bin/dbclient"
+unlink_one "/usr/local/bin/dropbearkey"
+unlink_one "/usr/local/bin/dropbearconvert"
+unlink_one "/usr/local/bin/dropbear"
+unlink_one "/usr/local/man/man1/dbclient.1"
+unlink_one "/usr/local/man/man1/dropbearkey.1"
+unlink_one "/usr/local/man/man1/dropbearconvert.1"
+unlink_one "/usr/local/man/man8/dropbear.8"
+exit 0
