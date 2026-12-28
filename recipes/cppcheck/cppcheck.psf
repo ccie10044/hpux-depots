@@ -1,0 +1,23 @@
+product
+tag cppcheck
+revision 2.23.0
+title cppcheck
+description Cppcheck 2.23.0, finds errors in C and C++ without running the program, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/cppcheck
+is_locatable false
+fileset
+tag RUN
+revision 2.23.0
+title cppcheck runtime
+configure /build/src/cppcheck.configure
+unconfigure /build/src/cppcheck.unconfigure
+directory /build/pkg/cppcheck-2.23.0/opt/cppcheck = /opt/cppcheck
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

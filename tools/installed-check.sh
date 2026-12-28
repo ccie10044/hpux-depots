@@ -535,6 +535,8 @@ printf 'msgid "a"\nmsgstr "b"\n' > m.po
 chk gettext 'msgstr "b"' "$(msgfmt -o m.mo m.po 2>&1; msgunfmt m.mo 2>&1)"
 chk ncompress "hello" "$(ncompress -c a.txt | uncompress -c 2>&1)"
 chk tcl "9.1.0 1267650600228229401496703205376" "$(echo 'puts "[info patchlevel] [expr {2**100}]"' | tclsh9.1 2>&1)"
+printf 'int f(void) { int a[2]; a[2] = 0; return a[0]; }\n' > cp.c
+chk cppcheck "arrayIndexOutOfBounds" "$(cppcheck -q cp.c 2>&1)"
 echo "$n checks, $bad failed; scratch $V"
 echo VERIFY-DONE
 [ $bad = 0 ]

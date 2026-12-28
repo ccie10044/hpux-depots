@@ -71,7 +71,7 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1053 | cdecl | 18.7.2 | Turn English phrases to C or C++ declarations | listed |
 | 1054 | astyle | 3.6.30 | Source code beautifier for C, C++, C#, and Java | listed |
 | 1055 | uncrustify | 0.84.0 | Source code beautifier | listed |
-| 1056 | cppcheck | 2.23.0 | Static analysis of C and C++ code | listed |
+| 1056 | cppcheck | 2.23.0 | Static analysis of C and C++ code | released |
 | 1057 | splint | 3.1.2 | Secure Programming Lint | listed |
 | 1058 | global | 7.0 | Source code tag system | listed |
 | 1059 | pmccabe | 2.9 | Calculate McCabe-style cyclomatic complexity for C/C++ code | listed |

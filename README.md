@@ -288,6 +288,7 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | `gettext-1.0` | `/opt/gettext/bin/autopoint`, `envsubst`, `gettext`, `gettext.sh`, `gettextize`, `msgcat`, `msgcmp` and 13 more (GNU gettext 1.0, the tools for translated messages, and libintl) |
 | `ncompress-5.0` | `/opt/ncompress/bin/ncompress` (ncompress 5.0, the compress of 1984, for .Z files) |
 | `tcl-9.1.0` | `/opt/tcl/bin/tclsh9.1` (Tcl 9.1.0, the language tclsh reads) |
+| `cppcheck-2.23.0` | `/opt/cppcheck/bin/cppcheck` (Cppcheck 2.23.0, finds errors in C and C++ without running the program) |
 | `mawk-1.3.4-20260302` | `/opt/mawk/bin/mawk` (mawk 1.3.4, the quickest of the awks) |
 
 ## Run a build
