@@ -1,0 +1,23 @@
+product
+tag aspell
+revision 0.60.8.3
+title aspell
+description GNU Aspell 0.60.8.3, a spelling checker that guesses well, with an English dictionary, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/aspell
+is_locatable false
+fileset
+tag RUN
+revision 0.60.8.3
+title aspell runtime
+configure /build/src/aspell.configure
+unconfigure /build/src/aspell.unconfigure
+directory /build/pkg/aspell-0.60.8.3/opt/aspell = /opt/aspell
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

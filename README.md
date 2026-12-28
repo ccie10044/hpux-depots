@@ -336,6 +336,9 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | `netcat-0.7.1` | `/opt/netcat/bin/netcat` (GNU netcat 0.7.1, reads and writes over TCP and UDP) |
 | `mtools-4.0.50` | `/opt/mtools/bin/mtools`, `mattrib`, `mcat`, `mcd`, `mcopy`, `mdel`, `mdeltree` and 13 more (mtools 4.0.50, reads and writes MS-DOS disks and their images) |
 | `moreutils-0.70` | `/opt/moreutils/bin/sponge`, `isutf8`, `ifne`, `pee`, `mispipe`, `lckdo`, `errno` and 5 more (moreutils 0.70, small tools that Unix might have had: sponge, ts, vidir, errno and others) |
+| `axel-2.17.14` | `/opt/axel/bin/axel` (Axel 2.17.14, downloads a file over several connections) |
+| `aspell-0.60.8.3` | `/opt/aspell/bin/aspell`, `word-list-compress` (GNU Aspell 0.60.8.3, a spelling checker that guesses well, with an English dictionary) |
+| `tinyproxy-1.11.3` | `/opt/tinyproxy/bin/tinyproxy` (Tinyproxy 1.11.3, a small HTTP proxy) |
 | `vbindiff-3.0_beta5` | `/opt/vbindiff/bin/vbindiff` (VBinDiff 3.0 beta 5, shows two binary files side by side) |
 | `mawk-1.3.4-20260302` | `/opt/mawk/bin/mawk` (mawk 1.3.4, the quickest of the awks) |
 

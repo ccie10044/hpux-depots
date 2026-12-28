@@ -605,6 +605,10 @@ chk netcat "netcat" "$(netcat --help 2>&1 | head -n 1)"
 cp a.txt sp.txt
 tr h j < sp.txt | sponge sp.txt 2>&1
 chk moreutils "jello" "$(cat sp.txt) $(isutf8 a.txt 2>&1)"
+chk axel "Axel 2" "$(axel --version 2>&1 | head -n 1)"
+chk aspell "@(#) International Ispell" "$(aspell -v 2>&1)"
+chk aspell "apple" "$(printf 'apple\napplet\n' | /opt/aspell/bin/prezip -z 2>&1 | /opt/aspell/bin/prezip -d 2>&1)"
+chk tinyproxy "tinyproxy 1" "$(tinyproxy -v 2>&1)"
 echo "$n checks, $bad failed; scratch $V"
 echo VERIFY-DONE
 [ $bad = 0 ]

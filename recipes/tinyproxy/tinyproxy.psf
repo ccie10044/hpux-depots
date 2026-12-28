@@ -1,0 +1,23 @@
+product
+tag tinyproxy
+revision 1.11.3
+title tinyproxy
+description Tinyproxy 1.11.3, a small HTTP proxy, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/tinyproxy
+is_locatable false
+fileset
+tag RUN
+revision 1.11.3
+title tinyproxy runtime
+configure /build/src/tinyproxy.configure
+unconfigure /build/src/tinyproxy.unconfigure
+directory /build/pkg/tinyproxy-1.11.3/opt/tinyproxy = /opt/tinyproxy
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

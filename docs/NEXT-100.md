@@ -53,7 +53,7 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1035 | enca | 1.22 | Charset analyzer and converter | released |
 | 1036 | recode | 3.7.17 | Convert character set (charsets) | released |
 | 1037 | ispell | 3.4.06 | International Ispell | released |
-| 1038 | aspell | 0.60.8.3 | Spell checker with better logic than ispell | listed |
+| 1038 | aspell | 0.60.8.3 | Spell checker with better logic than ispell | released |
 | 1039 | hunspell | 1.7.6 | Spell checker and morphological analyzer | released |
 | 1040 | bvi | 1.5.0 | Vi-like binary file (hex) editor | released |
 | 1041 | vbindiff | 3.0_beta5 | Visual Binary Diff | released |
@@ -91,10 +91,10 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1073 | ksh93 | 1.0.10 | KornShell, ksh93 | released |
 | 1074 | netcat | 0.7.1 | Utility for managing network connections | released |
 | 1075 | ncftp | 3.3.0 | FTP client with an advanced user interface | listed |
-| 1076 | axel | 2.17.14 | Light UNIX download accelerator | listed |
+| 1076 | axel | 2.17.14 | Light UNIX download accelerator | released |
 | 1077 | dnstracer | 1.9 | Trace a chain of DNS servers to the source | released |
 | 1078 | links | 2.30 | Lynx-like WWW browser that supports tables, menus, etc | released |
-| 1079 | tinyproxy | 1.11.3 | HTTP/HTTPS proxy for POSIX systems | listed |
+| 1079 | tinyproxy | 1.11.3 | HTTP/HTTPS proxy for POSIX systems | released |
 | 1080 | lighttpd | 1.4.85 | Small memory footprint, flexible web-server | released |
 | 1081 | haproxy | 3.5.2 | Reliable, high performance TCP/HTTP load balancer | released |
 | 1082 | dropbear | 2026.95 | Small SSH server/client for POSIX-based system | listed |

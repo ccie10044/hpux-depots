@@ -264,7 +264,10 @@ EOF
 	echo 'wchar_t *wcsdup(const wchar_t *);'
 	echo 'long long wcstoll(const wchar_t *, wchar_t **, int);'
 	echo 'unsigned long long wcstoull(const wchar_t *, wchar_t **, int);'
+	# HP's wchar.h has no mbstate_t under gcc -ansi.
+	echo '#ifdef _INCLUDE__STDC_A1_SOURCE'
 	echo 'size_t mbsnrtowcs(wchar_t *, const char **, size_t, size_t, mbstate_t *);'
+	echo '#endif'
 	tail
 } > $I/wchar.h
 {
@@ -416,3 +419,14 @@ EOF
 "$cc" -std=gnu99 -O2 -Wall -Werror=implicit-function-declaration "$@" -include "$dir/hpuxc99.h" -I"$dir/include" \
 	-o hpuxlibc-test hpuxlibc-test.c -L"$dir" -lhpuxlibc -lm
 ./hpuxlibc-test
+# Every header has to compile alone, and in the strict mode of gcc -ansi, which
+# hides much of HP's headers.
+n=0
+for h in `cd "$I" && find . -name '*.h' | sort`; do
+	echo "#include <$h>" | sed 's,<\./,<,' > header.c
+	for m in ansi std=gnu99; do
+		"$cc" -$m -D_HPUX_SOURCE -include "$dir/hpuxc99.h" -I"$dir/include" -fsyntax-only header.c
+	done
+	n=`expr $n + 1`
+done
+echo "hpuxlibc.sh: $n headers compile"
