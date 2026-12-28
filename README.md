@@ -270,6 +270,9 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | `nkf-2.1.5` | `/opt/nkf/bin/nkf` (nkf 2.1.5, converts Japanese text and finds out how it is coded) |
 | `fetchmail-6.6.10` | `/opt/fetchmail/bin/fetchmail` (fetchmail 6.6.10, gets mail from POP3 and IMAP servers) |
 | `dash-0.5.13.6` | `/opt/dash/bin/dash` (dash 0.5.13.6, a small and quick POSIX shell for scripts) |
+| `units-2.27` | `/opt/units/bin/units` (GNU units 2.27, converts between units of measurement) |
+| `par-1.53.0` | `/opt/par/bin/par` (par 1.53.0, reformats paragraphs, comments and quoted mail) |
+| `dnstracer-1.9` | `/opt/dnstracer/bin/dnstracer` (dnstracer 1.9, follows a name from server to server to where its data are) |
 | `mawk-1.3.4-20260302` | `/opt/mawk/bin/mawk` (mawk 1.3.4, the quickest of the awks) |
 
 ## Run a build

@@ -510,6 +510,9 @@ chk nkf "UTF-8" "$(printf '\343\201\202\n' | nkf -g 2>&1)"
 chk mawk "3 5" "$(mawk 'BEGIN { print length("abc"), index("hello", "o") }' 2>&1)"
 chk fetchmail "This is fetchmail release 6.6" "$(fetchmail -V -f /dev/null 2>&1 | sed -n 2p)"
 chk dash "4 bc" "$(dash -c 'a=abc; echo $((1 + 3)) ${a#a}' 2>&1)"
+chk units "* 0.3048" "$(units ft m 2>&1 | head -n 1 | tr -d '\t')"
+chk par "aa bb|cc|" "$(printf 'aa\nbb cc\n' | par w5 2>&1 | tr '\n' '|')"
+chk dnstracer "DNSTRACER version" "$(dnstracer 2>&1 | head -n 1)"
 echo "$n checks, $bad failed; scratch $V"
 echo VERIFY-DONE
 [ $bad = 0 ]

@@ -1,0 +1,23 @@
+product
+tag units
+revision 2.27
+title units
+description GNU units 2.27, converts between units of measurement, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/units
+is_locatable false
+fileset
+tag RUN
+revision 2.27
+title units runtime
+configure /build/src/units.configure
+unconfigure /build/src/units.unconfigure
+directory /build/pkg/units-2.27/opt/units = /opt/units
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

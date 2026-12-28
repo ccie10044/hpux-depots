@@ -1,0 +1,23 @@
+product
+tag dnstracer
+revision 1.9
+title dnstracer
+description dnstracer 1.9, follows a name from server to server to where its data are, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/dnstracer
+is_locatable false
+fileset
+tag RUN
+revision 1.9
+title dnstracer runtime
+configure /build/src/dnstracer.configure
+unconfigure /build/src/dnstracer.unconfigure
+directory /build/pkg/dnstracer-1.9/opt/dnstracer = /opt/dnstracer
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

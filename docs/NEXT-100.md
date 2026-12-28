@@ -16,7 +16,7 @@ be downloaded from the releases page), or **left out** with the reason.
 | No. | Package | Version | What it is | State |
 |---|---|---|---|---|
 | 1000 | pwgen | 2.08 | Password generator | released |
-| 1001 | par | 1.53.0 | Paragraph reflow for email | listed |
+| 1001 | par | 1.53.0 | Paragraph reflow for email | released |
 | 1002 | figlet | 2.2.5 | Banner-like program prints strings as ASCII art | released |
 | 1003 | pigz | 2.8 | Parallel gzip | listed |
 | 1004 | wdiff | 1.2.3 | Display word differences between text files | listed |
@@ -92,7 +92,7 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1074 | netcat | 0.7.1 | Utility for managing network connections | listed |
 | 1075 | ncftp | 3.3.0 | FTP client with an advanced user interface | listed |
 | 1076 | axel | 2.17.14 | Light UNIX download accelerator | listed |
-| 1077 | dnstracer | 1.9 | Trace a chain of DNS servers to the source | listed |
+| 1077 | dnstracer | 1.9 | Trace a chain of DNS servers to the source | released |
 | 1078 | links | 2.30 | Lynx-like WWW browser that supports tables, menus, etc | released |
 | 1079 | tinyproxy | 1.11.3 | HTTP/HTTPS proxy for POSIX systems | listed |
 | 1080 | lighttpd | 1.4.85 | Small memory footprint, flexible web-server | listed |

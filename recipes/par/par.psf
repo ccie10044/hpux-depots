@@ -1,0 +1,23 @@
+product
+tag par
+revision 1.53.0
+title par
+description par 1.53.0, reformats paragraphs, comments and quoted mail, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/par
+is_locatable false
+fileset
+tag RUN
+revision 1.53.0
+title par runtime
+configure /build/src/par.configure
+unconfigure /build/src/par.unconfigure
+directory /build/pkg/par-1.53.0/opt/par = /opt/par
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

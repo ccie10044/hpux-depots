@@ -96,12 +96,54 @@ inline double stod(const wstring &s, size_t *u = nullptr) { return stod(hpuxcxx:
 #endif
 
 #if !_GLIBCXX_USE_C99_MATH_TR1
+extern "C" {
+double exp2(double);
+double log2(double);
+double cbrt(double);
+double trunc(double);
+double nearbyint(double);
+double rint(double);
+double erfc(double);
+double lgamma(double);
+double logb(double);
+double asinh(double);
+double acosh(double);
+double atanh(double);
+double fmax(double, double);
+double fmin(double, double);
+double fdim(double, double);
+double remainder(double, double);
+double copysign(double, double);
+double nextafter(double, double);
+int ilogb(double);
+long lround(double);
+}
 namespace std {
 using ::erf;
 using ::expm1;
 using ::log1p;
 using ::round;
 using ::tgamma;
+using ::exp2;
+using ::log2;
+using ::cbrt;
+using ::trunc;
+using ::nearbyint;
+using ::rint;
+using ::erfc;
+using ::lgamma;
+using ::logb;
+using ::asinh;
+using ::acosh;
+using ::atanh;
+using ::fmax;
+using ::fmin;
+using ::fdim;
+using ::remainder;
+using ::copysign;
+using ::nextafter;
+using ::ilogb;
+using ::lround;
 }
 #endif
 #endif
