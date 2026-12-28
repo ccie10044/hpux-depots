@@ -1,0 +1,23 @@
+product
+tag nuttcp
+revision 8.2.2
+title nuttcp
+description nuttcp 8.2.2, measures TCP and UDP between two machines, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/nuttcp
+is_locatable false
+fileset
+tag RUN
+revision 8.2.2
+title nuttcp runtime
+configure /build/src/nuttcp.configure
+unconfigure /build/src/nuttcp.unconfigure
+directory /build/pkg/nuttcp-8.2.2/opt/nuttcp = /opt/nuttcp
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

@@ -349,6 +349,9 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | `yash-2.62` | `/opt/yash/bin/yash` (yash 2.62, a POSIX shell with line editing and completion) |
 | `vile-9.8zb` | `/opt/vile/bin/vile` (vile 9.8zb, vi like emacs: many windows, macros and coloured syntax) |
 | `newlisp-10.7.5` | `/opt/newlisp/bin/newlisp` (newLISP 10.7.5, a small Lisp for scripts) |
+| `pbzip2-1.1.13` | `/opt/pbzip2/bin/pbzip2`, `pbunzip2`, `pbzcat` (pbzip2 1.1.13, bzip2 with a thread for each processor) |
+| `nuttcp-8.2.2` | `/opt/nuttcp/bin/nuttcp` (nuttcp 8.2.2, measures TCP and UDP between two machines) |
+| `nawk-20261106` | `/opt/nawk/bin/nawk` (the awk of Brian Kernighan, 2026-11-06, the one of the book) |
 | `vbindiff-3.0_beta5` | `/opt/vbindiff/bin/vbindiff` (VBinDiff 3.0 beta 5, shows two binary files side by side) |
 | `mawk-1.3.4-20260302` | `/opt/mawk/bin/mawk` (mawk 1.3.4, the quickest of the awks) |
 

@@ -1,0 +1,14 @@
+#!/usr/bin/sh
+PREFIX=/opt/pbzip2
+unlink_one() {
+  dst="$1"
+  if [ -L "$dst" ]; then
+    cur=$(ls -ld "$dst" | sed 's/^.* -> //')
+    case "$cur" in "$PREFIX"/*) rm -f "$dst" ;; esac
+  fi
+}
+unlink_one "/usr/local/bin/pbzip2"
+unlink_one "/usr/local/bin/pbunzip2"
+unlink_one "/usr/local/bin/pbzcat"
+unlink_one "/usr/local/man/man1/pbzip2.1"
+exit 0

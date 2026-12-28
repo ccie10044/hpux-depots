@@ -1,0 +1,23 @@
+product
+tag pbzip2
+revision 1.1.13
+title pbzip2
+description pbzip2 1.1.13, bzip2 with a thread for each processor, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/pbzip2
+is_locatable false
+fileset
+tag RUN
+revision 1.1.13
+title pbzip2 runtime
+configure /build/src/pbzip2.configure
+unconfigure /build/src/pbzip2.unconfigure
+directory /build/pkg/pbzip2-1.1.13/opt/pbzip2 = /opt/pbzip2
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

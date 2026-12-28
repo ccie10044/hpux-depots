@@ -37,11 +37,11 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1019 | zopfli | 1.0.3 | New zlib (gzip, deflate) compatible compressor | released |
 | 1020 | libdeflate | 1.27 | Heavily optimized DEFLATE/zlib/gzip compression and decompression | released |
 | 1021 | bzip3 | 1.5.5 | Better and stronger spiritual successor to BZip2 | released |
-| 1022 | pbzip2 | 1.1.13 | Parallel bzip2 | listed |
+| 1022 | pbzip2 | 1.1.13 | Parallel bzip2 | released |
 | 1023 | ed | 1.22.6 | Classic UNIX line editor | released |
 | 1024 | vttest | 20251205 | Test compatibility of VT100-compatible terminals | released |
 | 1025 | mawk | 1.3.4-20260302 | Interpreter for the AWK Programming Language | released |
-| 1026 | nawk | 20261106 | Text processing scripting language | listed |
+| 1026 | nawk | 20261106 | Text processing scripting language | released |
 | 1027 | unrtf | 0.21.14 | RTF to other formats converter | released |
 | 1028 | html2text | 2.5.0 | Advanced HTML-to-text converter | released |
 | 1029 | cmark | 0.31.2 | Strongly specified, highly compatible implementation of Markdown | released |
@@ -99,7 +99,7 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1081 | haproxy | 3.5.2 | Reliable, high performance TCP/HTTP load balancer | released |
 | 1082 | dropbear | 2026.95 | Small SSH server/client for POSIX-based system | listed |
 | 1083 | iperf2 | 2.2.2 | Tool to measure maximum TCP and UDP bandwidth | released |
-| 1084 | nuttcp | 8.2.2 | Network performance measurement tool | listed |
+| 1084 | nuttcp | 8.2.2 | Network performance measurement tool | released |
 | 1085 | siege | 4.2.2 | HTTP regression testing and benchmarking utility | listed |
 | 1086 | memcached | 1.6.47 | High performance, distributed memory object caching system | released |
 | 1087 | redis | 8.12.2 | Persistent key-value database, with built-in net interface | released |

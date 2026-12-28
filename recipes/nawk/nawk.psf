@@ -1,0 +1,23 @@
+product
+tag nawk
+revision 20261106
+title nawk
+description the awk of Brian Kernighan, 2026-11-06, the one of the book, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/nawk
+is_locatable false
+fileset
+tag RUN
+revision 20261106
+title nawk runtime
+configure /build/src/nawk.configure
+unconfigure /build/src/nawk.unconfigure
+directory /build/pkg/nawk-20261106/opt/nawk = /opt/nawk
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

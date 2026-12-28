@@ -618,6 +618,9 @@ chk ncftp "NcFTP" "$(ncftpget -v 2>&1 | head -n 1) $(ncftp -h 2>&1 | grep NcFTP)
 chk yash "a b 3" "$(yash -c 'x=(a b c); echo ${x[1]} ${x[2]} ${x[#]}' 2>&1)"
 chk vile "vile version 9" "$(vile -V 2>&1 | head -n 1)"
 chk newlisp "(1 4 9)" "$(newlisp -n -e '(map (fn (x) (* x x)) (list 1 2 3))' 2>&1)"
+chk pbzip2 "hello" "$(pbzip2 -p2 -c a.txt 2>&1 | bzip2 -dc)"
+chk nuttcp "nuttcp-" "$(nuttcp -V 2>&1)"
+chk nawk "3 5" "$(nawk 'BEGIN { print length("abc"), index("hello", "o") }' 2>&1)"
 echo "$n checks, $bad failed; scratch $V"
 echo VERIFY-DONE
 [ $bad = 0 ]
