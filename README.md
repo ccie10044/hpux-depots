@@ -343,6 +343,7 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | `remake-4.3.1.6` | `/opt/remake/bin/remake` (remake 4.3+dbg-1.6, GNU make that explains itself, with a debugger) |
 | `quickjs-2026-06-04` | `/opt/quickjs/bin/qjs`, `qjsc` (QuickJS 2026-06-04, a small and complete JavaScript (ES2023) and its compiler) |
 | `ncftp-3.3.0` | `/opt/ncftp/bin/ncftp`, `ncftpget`, `ncftpput`, `ncftpls`, `ncftpbatch`, `ncftpspooler`, `ncftpbookmarks` (NcFTP 3.3.0, an FTP client with completion, bookmarks and batch transfers) |
+| `yash-2.62` | `/opt/yash/bin/yash` (yash 2.62, a POSIX shell with line editing and completion) |
 | `vbindiff-3.0_beta5` | `/opt/vbindiff/bin/vbindiff` (VBinDiff 3.0 beta 5, shows two binary files side by side) |
 | `mawk-1.3.4-20260302` | `/opt/mawk/bin/mawk` (mawk 1.3.4, the quickest of the awks) |
 

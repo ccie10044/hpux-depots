@@ -1,0 +1,23 @@
+product
+tag yash
+revision 2.62
+title yash
+description yash 2.62, a POSIX shell with line editing and completion, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/yash
+is_locatable false
+fileset
+tag RUN
+revision 2.62
+title yash runtime
+configure /build/src/yash.configure
+unconfigure /build/src/yash.unconfigure
+directory /build/pkg/yash-2.62/opt/yash = /opt/yash
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

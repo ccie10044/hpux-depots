@@ -614,6 +614,7 @@ printf 'all: # say it\n\t@echo made\n' > mk.re
 chk remake "made" "$(remake -f mk.re 2>&1)"
 chk quickjs "[ 1, 4, 9 ] 1e+21" "$(qjs -e 'print([1, 2, 3].map(x => x * x), 1e21)' 2>&1)"
 chk ncftp "NcFTP" "$(ncftpget -v 2>&1 | head -n 1) $(ncftp -h 2>&1 | grep NcFTP)"
+chk yash "a b 3" "$(yash -c 'x=(a b c); echo ${x[1]} ${x[2]} ${x[#]}' 2>&1)"
 echo "$n checks, $bad failed; scratch $V"
 echo VERIFY-DONE
 [ $bad = 0 ]

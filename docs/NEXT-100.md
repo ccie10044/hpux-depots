@@ -87,7 +87,7 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1069 | jimtcl | 0.84 | Small footprint implementation of Tcl | released |
 | 1070 | newlisp | 10.7.5 | Lisp-like, general-purpose scripting language | listed |
 | 1071 | gforth | 0.7.3 | Implementation of the ANS Forth language | released |
-| 1072 | yash | 2.62 | Yet another shell: a POSIX-compliant command-line shell | listed |
+| 1072 | yash | 2.62 | Yet another shell: a POSIX-compliant command-line shell | released |
 | 1073 | ksh93 | 1.0.10 | KornShell, ksh93 | released |
 | 1074 | netcat | 0.7.1 | Utility for managing network connections | released |
 | 1075 | ncftp | 3.3.0 | FTP client with an advanced user interface | released |
