@@ -29,6 +29,7 @@ int hpux_vprintf(const char *, va_list);
 int hpux_vfprintf(FILE *, const char *, va_list);
 int hpux_vsprintf(char *, const char *, va_list);
 int hpux_vsnprintf(char *, size_t, const char *, va_list);
+int hpux_fflush(FILE *);
 }
 namespace std {
 using ::hpux_printf;
@@ -39,6 +40,7 @@ using ::hpux_vprintf;
 using ::hpux_vfprintf;
 using ::hpux_vsprintf;
 using ::hpux_vsnprintf;
+using ::hpux_fflush;
 }
 /* std::to_string() hands std::vsnprintf to a function of <string>. It gets the
  * one that knows C99. */

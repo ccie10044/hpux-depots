@@ -58,7 +58,7 @@ int posix_spawnattr_setsigmask(posix_spawnattr_t *, const sigset_t *);
 #endif
 EOF
 parts=`sed -n 's/^#ifdef PART_//p' hpuxlibc.c`
-objs="hpuxc99.o hpuxc99-iconv.o hpux-getopt.o"
+objs="hpuxc99.o hpuxc99-iconv.o hpux-fflush.o hpux-getopt.o"
 for p in $parts; do
 	# -fno-builtin: strndup() must not become a call of strndup().
 	"$cc" -std=gnu99 -O2 -Wall -fno-builtin "$@" -DPART_$p -c -o part-$p.o hpuxlibc.c

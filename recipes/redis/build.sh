@@ -104,6 +104,11 @@ done
 sed 's/mkostemp(tmp_conffile, O_CLOEXEC)/mkstemp(tmp_conffile)/' src/config.c > new.c
 eq "$(grep -c ' mkstemp(tmp_conffile)' new.c) $(grep -c mkostemp new.c || true)" "2 0" "mkostemp in src/config.c"
 cat new.c > src/config.c
+# random() has 31 bits here and RAND_MAX, 32767, is that of rand(): every node of a
+# skip list was on the lowest level, and ZDIFFSTORE of 8000 members took 34 seconds.
+sed 's/ZSKIPLIST_P\*RAND_MAX;/ZSKIPLIST_P*2147483647;/' src/t_zset.c > new.c
+eq "$(grep -c 'ZSKIPLIST_P[*]2147483647;' new.c)" "1" "the levels of a skip list"
+cat new.c > src/t_zset.c
 slow() {
   f=$1
   shift
@@ -256,6 +261,12 @@ c debug populate 20000 key 50 > /dev/null
 one=$(c debug digest)
 "$P/bin/redis-benchmark" -h 127.0.0.1 -p "$port" -n 5000 -c 20 -t ping,set,get,lpush -q | tr '\r' '\n' | grep 'requests per second'
 c del key:__rand_int__ mylist > /dev/null
+c eval "for i=1,8000 do redis.call('SADD','many','m'..i) end" 0 > /dev/null
+t0=$("$PERL" -e 'print time')
+eq "$(c zdiffstore more 2 many none)" "8000" "a skip list of 8000 members"
+t1=$("$PERL" -e 'print time')
+[ $((t1 - t0)) -le 8 ] || { echo "SMOKE FAIL: the skip list took $((t1 - t0)) seconds"; exit 1; }
+c del many more > /dev/null
 one=$(c debug digest)
 c shutdown save > /dev/null 2>&1 || true
 wait $srv || true

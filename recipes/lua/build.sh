@@ -80,9 +80,13 @@ sh /sd/xfer/tools/cc-unaligned.sh "$CC" -O2
 #   _REENTRANT: the HP headers declare gmtime_r(), localtime_r(), flockfile()
 #     and getc_unlocked() only under it.
 # src/lprefix.h sets _FILE_OFFSET_BITS to 64 itself.
+#   hpux-fflush.o: io.popen() calls fflush(NULL), and that of the 11.11 libc
+#     drops what was read from a pipe: a script that starts a program for each
+#     line of its input got the first line only. In liblua.a as well.
 cd src
+"$CC" -std=gnu99 -O2 -c /sd/xfer/tools/hpux-fflush.c
 "$MAKE" -j1 all CC="$CC -std=gnu99" SYSCFLAGS="-DLUA_USE_POSIX -DLUA_USE_DLOPEN" \
-  MYCFLAGS="-D_REENTRANT" SYSLIBS="-Wl,-E -ldld" AR="ar rc" RANLIB=ranlib
+  MYCFLAGS="-D_REENTRANT -Dfflush=hpux_fflush" MYOBJS=hpux-fflush.o SYSLIBS="-Wl,-E -ldld" AR="ar rc" RANLIB=ranlib
 cd "$SRC"
 
 # The Makefile installs with "install -p", which is not HP's install.
@@ -126,6 +130,10 @@ cd "$T"
 unset LUA_PATH LUA_CPATH LUA_INIT LUA_PATH_5_5 LUA_CPATH_5_5 LUA_INIT_5_5 || true
 eq "$("$X" -v)" "Lua $VER  Copyright (C) 1994-2026 Lua.org, PUC-Rio" "lua -v"
 eq "$("$XC" -v)" "Lua $VER  Copyright (C) 1994-2026 Lua.org, PUC-Rio" "luac -v"
+
+# io.popen() between two lines of the input.
+eq "$(printf '1\n2\n3\n' | "$X" -e 'local n = 0
+for l in io.lines() do local p = io.popen("echo " .. l) n = n + p:read("n") p:close() end print(n)')" 6 "io.popen() while a pipe is read"
 
 # a.lua: 50 lines of answers that Lua 5.4.8 on Linux gives as well, which is
 # where a.want comes from, but for one: error() with no value is nil in 5.4

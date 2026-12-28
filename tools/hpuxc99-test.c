@@ -9,6 +9,7 @@
 #include <string.h>
 #include <inttypes.h>
 #include <iconv.h>
+#include <unistd.h>
 
 static int	failed;
 
@@ -134,6 +135,42 @@ main(int argc, char **argv)
 	fclose(fp);
 
 	isn("printf: length", printf("printf: %zu\n", z), 14);
+
+	/* fflush(NULL) of the 11.11 libc drops what was read from a pipe. */
+	{
+		int	 p[2];
+		FILE	*in, *reg;
+
+		if (pipe(p) != 0 || write(p[1], "one\ntwo\nthree\n", 14) != 14 ||
+		    close(p[1]) != 0 || (in = fdopen(p[0], "r")) == NULL ||
+		    (reg = tmpfile()) == NULL) {
+			puts("no pipe or no file");
+			return (1);
+		}
+		fputs("eins\nzwei\ndrei\n", reg);
+		rewind(reg);
+		fgets(line, sizeof line, in);
+		fgets(line, sizeof line, reg);
+		isn("fflush(NULL): status", fflush(NULL), 0);
+		line[0] = '\0';
+		fgets(line, sizeof line, in);
+		is("fflush(NULL): the next line of a pipe", line, "two\n");
+		fgets(line, sizeof line, reg);
+		is("fflush(NULL): the next line of a file", line, "zwei\n");
+		fflush(NULL);
+		fgets(line, sizeof line, in);
+		is("fflush(NULL): the last line of a pipe", line, "three\n");
+		isn("fflush(NULL): then the end", fgets(line, sizeof line, in) == NULL, 1);
+		fgets(line, sizeof line, reg);
+		is("fflush(NULL): the last line of a file", line, "drei\n");
+		fclose(in);
+		fseek(reg, 0L, SEEK_END);
+		fputs("vier\n", reg);
+		isn("fflush(NULL): output", fflush(NULL), 0);
+		fseek(reg, 0L, SEEK_END);
+		isn("fflush(NULL): the file has grown", ftell(reg), 20);
+		fclose(reg);
+	}
 
 	/* The two reset calls that end a program in the 11.11 libc, then a conversion. */
 	{

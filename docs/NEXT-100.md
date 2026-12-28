@@ -57,7 +57,7 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1039 | hunspell | 1.7.6 | Spell checker and morphological analyzer | released |
 | 1040 | bvi | 1.5.0 | Vi-like binary file (hex) editor | released |
 | 1041 | vbindiff | 3.0_beta5 | Visual Binary Diff | released |
-| 1042 | vile | 9.8zb | Vi Like Emacs Editor | listed |
+| 1042 | vile | 9.8zb | Vi Like Emacs Editor | released |
 | 1043 | help2man | 1.49.3 | Automatically generate simple man pages | released |
 | 1044 | moreutils | 0.70 | Collection of tools that nobody wrote when UNIX was young | released |
 | 1045 | re2c | 4.6 | Generate C-based recognizers from regular expressions | released |
@@ -85,7 +85,7 @@ be downloaded from the releases page), or **left out** with the reason.
 | 1067 | duktape | 2.7.0 | Embeddable Javascript engine with compact footprint | released |
 | 1068 | mujs | 1.3.11 | Embeddable Javascript interpreter | released |
 | 1069 | jimtcl | 0.84 | Small footprint implementation of Tcl | released |
-| 1070 | newlisp | 10.7.5 | Lisp-like, general-purpose scripting language | listed |
+| 1070 | newlisp | 10.7.5 | Lisp-like, general-purpose scripting language | released |
 | 1071 | gforth | 0.7.3 | Implementation of the ANS Forth language | released |
 | 1072 | yash | 2.62 | Yet another shell: a POSIX-compliant command-line shell | released |
 | 1073 | ksh93 | 1.0.10 | KornShell, ksh93 | released |

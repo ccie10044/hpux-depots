@@ -1,0 +1,23 @@
+product
+tag newlisp
+revision 10.7.5
+title newlisp
+description newLISP 10.7.5, a small Lisp for scripts, built with GCC 9.5.0
+architecture HP-UX_B.11.11_32
+machine_type *
+os_name HP-UX
+os_release ?.11.11
+os_version *
+directory /opt/newlisp
+is_locatable false
+fileset
+tag RUN
+revision 10.7.5
+title newlisp runtime
+configure /build/src/newlisp.configure
+unconfigure /build/src/newlisp.unconfigure
+directory /build/pkg/newlisp-10.7.5/opt/newlisp = /opt/newlisp
+file_permissions -u 022 -o bin -g bin
+file *
+end
+end

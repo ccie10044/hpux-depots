@@ -88,6 +88,7 @@ out=$(unix2dos < a.txt | dos2unix | wc -c | tr -d ' ')
 chk dos2unix "6" "$out"
 out=$(lua -e 'io.write(_VERSION, " ", string.format("%d", 2^53), "\n")' 2>&1)
 chk lua "Lua 5.5 9007199254740992" "$out"
+chk lua-popen "3 lines" "$(printf '1\n2\n3\n' | lua -e 'local n = 0 for l in io.lines() do io.popen("echo " .. l):close() n = n + 1 end print(n .. " lines")' 2>&1)"
 out=$(gfile /usr/bin/ls 2>&1)
 chk gfile "PA-RISC" "$out"
 out=$(mandoc -Tascii /usr/local/man/man1/mandoc.1 2>&1 | head -1)
@@ -615,6 +616,8 @@ chk remake "made" "$(remake -f mk.re 2>&1)"
 chk quickjs "[ 1, 4, 9 ] 1e+21" "$(qjs -e 'print([1, 2, 3].map(x => x * x), 1e21)' 2>&1)"
 chk ncftp "NcFTP" "$(ncftpget -v 2>&1 | head -n 1) $(ncftp -h 2>&1 | grep NcFTP)"
 chk yash "a b 3" "$(yash -c 'x=(a b c); echo ${x[1]} ${x[2]} ${x[#]}' 2>&1)"
+chk vile "vile version 9" "$(vile -V 2>&1 | head -n 1)"
+chk newlisp "(1 4 9)" "$(newlisp -n -e '(map (fn (x) (* x x)) (list 1 2 3))' 2>&1)"
 echo "$n checks, $bad failed; scratch $V"
 echo VERIFY-DONE
 [ $bad = 0 ]
