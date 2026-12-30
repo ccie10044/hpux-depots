@@ -258,7 +258,7 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | `lzop-1.04` | `/opt/lzop/bin/lzop` (lzop 1.04, packs files a little and very fast) |
 | `ed-1.22.6` | `/opt/ed/bin/ged`, `gred` (GNU ed 1.22.6, the line editor) |
 | `libdeflate-1.27` | `/opt/libdeflate/bin/libdeflate-gzip`, `libdeflate-gunzip` (libdeflate 1.27, a gzip twice as quick as gzip, for whole files) |
-| `vttest-20251205` | `/opt/vttest/bin/vttest` (vttest 20251205, tests what a terminal program can do) |
+| `vttest-20251205` | `/opt/vttest/bin/vttest` (vttest 20261208 installed 2026-12-30; the published release is still 20251205. Tests what a terminal program can do) |
 | `cmark-0.31.2` | `/opt/cmark/bin/cmark` (cmark 0.31.2, the reference program for Markdown (CommonMark)) |
 | `byacc-20260126` | `/opt/byacc/bin/byacc` (byacc 20260126, Berkeley Yacc, a parser generator) |
 | `jo-1.9` | `/opt/jo/bin/jo` (jo 1.9, makes JSON from words on the command line) |
