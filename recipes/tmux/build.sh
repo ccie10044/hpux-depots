@@ -1,9 +1,9 @@
 #!/bin/sh
-# Build tmux 3.8a against /opt/ncurses, with libevent 2.1.13 linked in
+# Build tmux 3.8b against /opt/ncurses, with libevent 2.1.13 linked in
 # statically. Run as root on ama-hpux00.
 set -e
 trap 'echo BUILD_FAIL:$? > /var/tmp/tmux-build.status' EXIT
-VER=3.8a
+VER=3.8b
 LEVER=2.1.13-stable
 SRC=/build/src/tmux-${VER}
 LESRC=/build/src/libevent-${LEVER}

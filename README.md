@@ -184,7 +184,7 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | `tcsh-6.24.16` | `/opt/tcsh/bin/tcsh` (tcsh 6.24.16; needs `ncurses-6.6` for the terminal descriptions) |
 | `joe-4.8` | `/opt/joe/bin/joe`, `jmacs`, `jstar`, `jpico`, `rjoe` (JOE 4.8; needs `ncurses-6.6` for the terminal descriptions) |
 | `python3-3.8.20` | `/opt/python3/bin/python3` (Python 3.8.20; needs `/opt/openssl`, `/opt/zlib`, and prngd) |
-| `tmux-3.8a` | `/opt/tmux/bin/tmux` (tmux 3.8a; libevent 2.1.13 linked in; needs `/opt/ncurses`; adds a `tmux-256color` entry to the HP-UX terminfo database) |
+| `tmux-3.8a` | `/opt/tmux/bin/tmux` (tmux 3.8b installed 2026-12-30; the published release is still 3.8a. libevent 2.1.13 linked in; needs `/opt/ncurses`; adds a `tmux-256color` entry to the HP-UX terminfo database) |
 | `bzip2-1.0.8` | `/opt/bzip2/bin/bzip2`, `bunzip2`, `bzcat` (bzip2 1.0.8; HP-UX 11.11 ships none) |
 | `less-710` | `/opt/less/bin/less` (less 710) |
 | `rsync-3.5.2` | `/opt/rsync/bin/rsync` (rsync 3.5.3 installed 2026-12-30; the published release is still 3.5.2. Protocol 33; bundled zlib and popt; no openat() on 11.11, so its symlink-race protection is not in effect) |
