@@ -332,7 +332,7 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | `html2text-2.5.0` | `/opt/html2text/bin/html2text` (html2text 2.5.0, shows a web page as plain text) |
 | `rcs-5.10.1` | `/opt/rcs/bin/gci`, `gco`, `gident`, `gmerge`, `grcs`, `grcsclean`, `grcsdiff` and 2 more (GNU RCS 5.10.1, keeps the versions of single files) |
 | `samurai-1.3` | `/opt/samurai/bin/samu` (samurai 1.3, a small build program that reads the files of ninja) |
-| `remind-06.03.09` | `/opt/remind/bin/remind`, `rem2ps` (Remind 06.03.09, a calendar and an alarm that is written as a script) |
+| `remind-06.03.09` | `/opt/remind/bin/remind`, `rem2ps` (Remind 06.03.10 installed 2026-12-30; the published release is still 06.03.09. A calendar and an alarm that is written as a script) |
 | `discount-3.0.2.0` | `/opt/discount/bin/markdown`, `mkd2html`, `makepage` (Discount 3.0.2.0, Markdown to HTML, a program and a library in C) |
 | `ispell-3.4.06` | `/opt/ispell/bin/ispell` (ispell 3.4.06, the old interactive spelling checker, with an English dictionary) |
 | `minicom-2.11.1` | `/opt/minicom/bin/minicom`, `runscript`, `ascii-xfr` (minicom 2.11.1, a terminal program for serial lines with menus) |
