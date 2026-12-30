@@ -1,0 +1,23 @@
+prngd 0.9.29 for HP-UX 11.11
+
+The depot installs under /opt/prngd. It starts nothing at boot by itself.
+sshd and OpenSSL need the EGD socket /var/run/egd-pool. The binary wants
+the listen socket on the command line, and the recipe puts the gather
+file and the seed under /opt/prngd, not at the compiled-in /etc paths.
+
+Start by hand, as root:
+
+  /opt/prngd/sbin/prngd -c /opt/prngd/etc/prngd.conf -s /opt/prngd/var/prngd-seed /var/run/egd-pool
+
+An unused socket of that name is removed by prngd itself.
+
+Boot, on a host that already has the depot:
+
+  cp recipes/prngd/prngd.init /sbin/init.d/prngd
+  chmod 555 /sbin/init.d/prngd
+  cp recipes/prngd/prngd.config /etc/rc.config.d/prngd
+  ln -s /sbin/init.d/prngd /sbin/rc2.d/S940prngd
+  ln -s /sbin/init.d/prngd /sbin/rc1.d/K160prngd
+
+S940 starts prngd before OpenSSH at S950. K160 stops prngd after
+OpenSSH at K150. The depots do not write these files.

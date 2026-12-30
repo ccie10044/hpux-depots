@@ -1,0 +1,34 @@
+#!/sbin/sh
+# Start OpenSSH after prngd. Install as /sbin/init.d/openssh.
+# Link /sbin/rc2.d/S950openssh and /sbin/rc1.d/K150openssh.
+# The matching switch is /etc/rc.config.d/openssh.
+PATH=/usr/sbin:/usr/bin:/sbin
+export PATH
+case "$1" in
+start_msg) echo "Start OpenSSH" ;;
+stop_msg)  echo "Stop OpenSSH" ;;
+start)
+  if [ -f /etc/rc.config.d/openssh ]; then
+    . /etc/rc.config.d/openssh
+  fi
+  if [ "${OPENSSH:-1}" -eq 1 ]; then
+    if [ ! -S /var/run/egd-pool ] || ! ps -ef | grep '[/]opt/prngd/sbin/prngd' >/dev/null 2>&1; then
+      if [ -x /sbin/init.d/prngd ]; then
+        /sbin/init.d/prngd start
+      else
+        /opt/prngd/sbin/prngd -c /opt/prngd/etc/prngd.conf -s /opt/prngd/var/prngd-seed /var/run/egd-pool
+      fi
+    fi
+    if [ ! -f /var/run/sshd.pid ] || ! kill -0 `cat /var/run/sshd.pid` 2>/dev/null; then
+      /opt/openssh/sbin/sshd -f /opt/openssh/etc/sshd_config
+    fi
+  fi
+  ;;
+stop)
+  if [ -f /var/run/sshd.pid ]; then
+    kill `cat /var/run/sshd.pid`
+  fi
+  ;;
+*) echo "usage: $0 start|stop" ; exit 1 ;;
+esac
+exit 0

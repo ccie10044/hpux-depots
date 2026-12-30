@@ -1,0 +1,46 @@
+#!/sbin/sh
+# Start prngd before OpenSSH. HP-UX 11.11 has no /dev/random.
+# sshd takes its seed from /var/run/egd-pool.
+# Install as /sbin/init.d/prngd. Link /sbin/rc2.d/S940prngd and
+# /sbin/rc1.d/K160prngd. The matching switch is /etc/rc.config.d/prngd.
+PATH=/usr/sbin:/usr/bin:/sbin
+export PATH
+rval=0
+case "$1" in
+start_msg) echo "Start prngd" ;;
+stop_msg)  echo "Stop prngd" ;;
+start)
+  if [ -f /etc/rc.config.d/prngd ]; then
+    . /etc/rc.config.d/prngd
+  else
+    echo "ERROR: /etc/rc.config.d/prngd defaults file MISSING"
+    exit 1
+  fi
+  if [ "$PRNGD" -eq 1 -a -x /opt/prngd/sbin/prngd ]; then
+    if ps -ef | grep '[/]opt/prngd/sbin/prngd' >/dev/null 2>&1; then
+      echo "prngd already running"
+    else
+      /opt/prngd/sbin/prngd -c /opt/prngd/etc/prngd.conf -s /opt/prngd/var/prngd-seed /var/run/egd-pool
+      rval=$?
+      if [ $rval -eq 0 ]; then
+        echo "prngd started"
+      else
+        echo "ERROR: prngd start failed"
+        exit 1
+      fi
+    fi
+  else
+    rval=2
+  fi
+  ;;
+stop)
+  if [ -x /opt/prngd/sbin/prngd ]; then
+    /opt/prngd/sbin/prngd --kill /var/run/egd-pool || true
+  fi
+  ;;
+*)
+  echo "usage: $0 start|stop"
+  exit 1
+  ;;
+esac
+exit $rval

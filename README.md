@@ -55,6 +55,8 @@ The last public 11.11 builds (HP-UX Porting and Archive Centre, Merijn's ITRC bu
 
 `ama-hpux00`: HP 9000/785 C3700, HP-UX B.11.11. Build area `/build` (`src`, `pkg`, `stage`, `depots`).
 
+sshd at boot: prngd first, then OpenSSH. The working start is `/opt/prngd/sbin/prngd -c /opt/prngd/etc/prngd.conf -s /opt/prngd/var/prngd-seed /var/run/egd-pool`, then `/sbin/init.d/openssh start`. The init scripts and `/etc/rc.config.d` switches are `recipes/prngd/prngd.init`, `recipes/prngd/prngd.config`, `recipes/openssh/openssh.init` and `recipes/openssh/openssh.config`. On the build host they are installed as `/sbin/init.d/prngd`, `/etc/rc.config.d/prngd`, `/sbin/rc2.d/S940prngd`, `/sbin/rc1.d/K160prngd`, `/sbin/init.d/openssh`, `/etc/rc.config.d/openssh`, `/sbin/rc2.d/S950openssh` and `/sbin/rc1.d/K150openssh`. The depots themselves do not write those files.
+
 Depots are cut on the build host as each package is built. HP C and the Porting Centre gcc 4.6.1 stay off GitHub. A second C3700 is the install test when it arrives. This machine stays the build host.
 
 ## What a recipe has to know about 11.11
@@ -154,8 +156,8 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | `bash-5.3.20` | `/opt/bash/bin/bash` (bash 5.3.20) |
 | `perl-5.44.0` | `/opt/perl/bin/perl` (perl 5.44.0; peep.c `S_maybe_multideref` forced `-O0` for gcc 4.6.1) |
 | `openssl-3.5.10` | `/opt/openssl` (OpenSSL 3.5.10 LTS; `--with-rand-seed=egd,os`; shared libs under `lib/pa1.1`, set `SHLIB_PATH`; needs prngd) |
-| `prngd-0.9.29` | `/opt/prngd` (EGD socket `/var/run/egd-pool`; no `/dev/random` on 11.11) |
-| `openssh-10.6p2` | `/opt/openssh` (OpenSSH 10.6p2; needs openssl + zlib + prngd) |
+| `prngd-0.9.29` | `/opt/prngd` (EGD socket `/var/run/egd-pool`; no `/dev/random` on 11.11). Boot files are in `recipes/prngd`; the depot does not install them |
+| `openssh-10.6p2` | `/opt/openssh` (OpenSSH 10.6p2; needs openssl + zlib + prngd). Boot files are in `recipes/openssh`; the depot does not install them |
 | `curl-8.24.0` | `/opt/curl` (curl 8.24.0; libcurl, OpenSSL and zlib linked into the program; HTTPS needs prngd; `libcurl.sl` callers need openssl + zlib) |
 | `pgrep-1.0` | `/opt/pgrep/bin/pgrep` and `pkill` (HP-UX 11.11 has no stock pgrep) |
 | `sudo-1.9.17p2` | `/opt/sudo/bin/sudo` (sudo 1.9.17p2; static sudoers, zlib from `/opt/zlib`) |

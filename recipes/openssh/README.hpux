@@ -1,0 +1,22 @@
+OpenSSH 10.6p2 for HP-UX 11.11
+
+The depot installs under /opt/openssh and links the clients into
+/usr/local/bin. It starts nothing at boot by itself. sshd needs prngd
+on /var/run/egd-pool; without that socket it stops with
+Couldn't connect to PRNGD socket.
+
+Start by hand, as root, after prngd:
+
+  /opt/prngd/sbin/prngd -c /opt/prngd/etc/prngd.conf -s /opt/prngd/var/prngd-seed /var/run/egd-pool
+  /sbin/init.d/openssh start
+
+Boot, on a host that already has the depots:
+
+  cp recipes/openssh/openssh.init /sbin/init.d/openssh
+  chmod 555 /sbin/init.d/openssh
+  cp recipes/openssh/openssh.config /etc/rc.config.d/openssh
+  ln -s /sbin/init.d/openssh /sbin/rc2.d/S950openssh
+  ln -s /sbin/init.d/openssh /sbin/rc1.d/K150openssh
+
+The start path is prngd first, then sshd. recipes/prngd/README.hpux
+has the prngd links. The depots do not write these files.
