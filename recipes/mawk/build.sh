@@ -3,7 +3,7 @@
 # for HP-UX 11.11 (PA-RISC, 32-bit), GCC 9.5.0. Runs as root on ama-hpux00.
 # Number 1025 of docs/NEXT-100.md.
 #
-# Source: https://invisible-mirror.net/archives/mawk/mawk-1.3.4-20260302.tgz
+# Source: https://invisible-mirror.net/archives/mawk/mawk-1.3.4-20261228.tgz
 # The sha256 below is the one Homebrew's formula has.
 #
 # test/mawktest of the package deletes a directory recursively; a copy without
@@ -13,10 +13,10 @@ set -e
 # first failing command.
 trap 'rc=$?; echo BUILD_FAIL:$rc > /var/tmp/mawk-build.status' EXIT
 trap 'exit 143' HUP INT TERM
-VER=1.3.4-20260302
-TARSUM=e2c08a77d0a84a01f9be454d1ca3872d4f103f9ada683d075198b0c6e965633d
-TARBALL=/sd/xfer/src/mawk-1.3.4-20260302.tgz
-SRC=/build/src/mawk-1.3.4-20260302
+VER=1.3.4-20261228
+TARSUM=3108166074ea57b12e9534b51630cb69783d1c86980c0fe9dea95bf9c779365f
+TARBALL=/sd/xfer/src/mawk-1.3.4-20261228.tgz
+SRC=/build/src/mawk-1.3.4-20261228
 STAGE=/build/pkg/mawk-${VER}
 DEPOT=/build/depots/mawk-${VER}
 PSF=/build/src/mawk.psf
