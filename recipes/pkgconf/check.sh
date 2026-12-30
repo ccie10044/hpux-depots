@@ -1,5 +1,5 @@
 #!/usr/bin/sh
-# The test suite of pkgconf 3.0.11, in the tree its depot was built from:
+# The test suite of pkgconf 3.0.12, in the tree its depot was built from:
 # 16 programs that test the library, and the package's test runner over the
 # .test files under t/. "make check" has no automake summary, so the counts
 # are taken from the log here.
@@ -10,8 +10,8 @@
 # it with what is in it; the mkdtemp() it does that with is the one of the
 # recipe, which answers only for a directory it has just made.
 unset PKG_CONFIG_PATH PKG_CONFIG_LIBDIR PKG_CONFIG_SYSROOT_DIR PKG_CONFIG_TOP_BUILD_DIR || true
-S=/build/src/pkgconf-3.0.11
-M=/build/pkg/pkgconf-3.0.11/opt/pkgconf/bin/pkgconf
+S=/build/src/pkgconf-3.0.12
+M=/build/pkg/pkgconf-3.0.12/opt/pkgconf/bin/pkgconf
 cmp "$S/pkgconf" "$M" || { echo "CHECK_FAIL:the staged pkgconf is not the one in $S" > /var/tmp/pkgconf-check-build.status; exit 1; }
 sh /sd/xfer/tools/make-check.sh pkgconf "$S"
 log=/build/log/pkgconf-check.log
