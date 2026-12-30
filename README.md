@@ -341,7 +341,7 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | `global-7.0` | `/opt/global/bin/global`, `gtags`, `htags` (GNU GLOBAL 7.0, finds definitions and uses in source files) |
 | `cvs-1.12.13` | `/opt/cvs/bin/cvs` (CVS 1.12.13, the version control system of the older projects) |
 | `netcat-0.7.1` | `/opt/netcat/bin/netcat` (GNU netcat 0.7.1, reads and writes over TCP and UDP) |
-| `mtools-4.0.50` | `/opt/mtools/bin/mtools`, `mattrib`, `mcat`, `mcd`, `mcopy`, `mdel`, `mdeltree` and 13 more (mtools 4.0.50, reads and writes MS-DOS disks and their images) |
+| `mtools-4.0.50` | `/opt/mtools/bin/mtools`, `mattrib`, `mcat`, `mcd`, `mcopy`, `mdel`, `mdeltree` and 13 more (mtools 4.0.51 installed 2026-12-30; the published release is still 4.0.50. Reads and writes MS-DOS disks and their images) |
 | `moreutils-0.70` | `/opt/moreutils/bin/sponge`, `isutf8`, `ifne`, `pee`, `mispipe`, `lckdo`, `errno` and 5 more (moreutils 0.70, small tools that Unix might have had: sponge, ts, vidir, errno and others) |
 | `axel-2.17.14` | `/opt/axel/bin/axel` (Axel 2.17.14, downloads a file over several connections) |
 | `aspell-0.60.8.3` | `/opt/aspell/bin/aspell`, `word-list-compress` (GNU Aspell 0.60.8.3, a spelling checker that guesses well, with an English dictionary) |
