@@ -1,4 +1,4 @@
-OpenSSH 10.6p2 for HP-UX 11.11
+OpenSSH 10.7p2 for HP-UX 11.11
 
 The depot installs under /opt/openssh and links the clients into
 /usr/local/bin. It starts nothing at boot by itself. sshd needs prngd
