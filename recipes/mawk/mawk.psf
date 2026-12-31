@@ -1,6 +1,6 @@
 product
 tag mawk
-revision 1.3.4-20260302
+revision 1.3.4-20261228
 title mawk
 description mawk 1.3.4, the quickest of the awks, built with GCC 9.5.0
 architecture HP-UX_B.11.11_32
@@ -12,11 +12,11 @@ directory /opt/mawk
 is_locatable false
 fileset
 tag RUN
-revision 1.3.4-20260302
+revision 1.3.4-20261228
 title mawk runtime
 configure /build/src/mawk.configure
 unconfigure /build/src/mawk.unconfigure
-directory /build/pkg/mawk-1.3.4-20260302/opt/mawk = /opt/mawk
+directory /build/pkg/mawk-1.3.4-20261228/opt/mawk = /opt/mawk
 file_permissions -u 022 -o bin -g bin
 file *
 end

@@ -361,7 +361,7 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | `calcurse-4.9.1` | `/opt/calcurse/bin/calcurse` (calcurse 4.9.1, a calendar and a list of things to do for the terminal) |
 | `siege-4.2.2` | `/opt/siege/bin/siege`, `siege.config` (Siege 4.2.2, puts load on a web server and measures it) |
 | `vbindiff-3.0_beta5` | `/opt/vbindiff/bin/vbindiff` (VBinDiff 3.0 beta 5, shows two binary files side by side) |
-| `mawk-1.3.4-20260302` | `/opt/mawk/bin/mawk` (mawk 1.3.4, the quickest of the awks) |
+| `mawk-1.3.4-20260302` | `/opt/mawk/bin/mawk` (mawk 1.3.4-20261228 installed 2026-12-30; the published release is still 1.3.4-20260302. The quickest of the awks) |
 
 ## Run a build
 
