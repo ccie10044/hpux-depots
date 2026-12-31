@@ -1,24 +1,21 @@
 #!/bin/sh
-# Build flex 2.6.4. HP ships lex and no flex, and a package whose scanner is
+# Build flex 2.7.29. HP ships lex and no flex, and a package whose scanner is
 # not in its archive asks for flex by name (GNU bc did, recipes/gbc).
 # /usr/bin/lex stays HP's: the depot has no lex link.
-# 2.6.4 is the release other packages were written against. The 2.7 line has
-# had a new release every few days this December (2.7.26 on the 23rd).
+# 2.7.27 stopped flex from running m4 commands found in the C code of a
+# scanner file. 2.6.4 is affected by CVE-2019-6293.
 #
 # flex writes every scanner by running GNU m4 over its skeleton with -P, and
 # HP's m4 has no -P. The depot carries the m4 of recipes/gm4 as
-# /opt/flex/libexec/gm4, so it needs no other depot installed. flex 2.6.4
-# as released would not start it: it takes the base name of the m4 it was
-# configured with and runs the first program of that name on PATH, which for
-# "m4" is /usr/bin/m4 ("/usr/bin/m4: bad option: -P", and flex ends on a
-# broken pipe). m4-path.patch makes it start the configured m4 by its full
-# name. M4 in the environment still names another one.
+# /opt/flex/libexec/gm4, so it needs no other depot installed. flex 2.7.29
+# starts the m4 it was configured with, by that full name. M4 in the
+# environment still names another one.
 # Run as root on ama-hpux00. Does not install into /opt; the depot does that.
 set -e
 # The status is written first: under "set -e" HP sh ends an EXIT trap at its
 # first failing command.
 trap 'echo BUILD_FAIL:$? > /var/tmp/flex-build.status' EXIT
-VER=2.6.4
+VER=2.7.29
 SRC=/build/src/flex-${VER}
 STAGE=/build/pkg/flex-${VER}
 DEPOT=/build/depots/flex-${VER}
@@ -66,13 +63,13 @@ done
 "$GTAR" -C /build/src -xzf /sd/xfer/src/flex-${VER}.tar.gz
 cd "$SRC"
 
-/usr/bin/patch -p0 < /sd/xfer/recipes/flex-m4-path.patch
-[ ! -f src/main.c.rej ]
-grep 'looks for a program of that base name on PATH first' src/main.c > /dev/null
+# 2.7.29 already starts the configured m4 by its full name. 2.6.4 searched
+# PATH for a program of that base name, and m4-path.patch stopped that.
 if grep 'break up \$PATH' src/main.c; then
   echo "main.c still searches PATH for m4"
   exit 1
 fi
+grep 'm4 = M4' src/main.c > /dev/null
 
 sh /sd/xfer/tools/cc-unaligned.sh "$CC" -O2
 # bison, for the three tests of flex's suite that pair a scanner with a
@@ -103,7 +100,7 @@ fi
 # --disable-shared: libfl, the library with flex's default main() and
 # yywrap(), is an archive only.
 CC="$CC" CXX="$CXX" CFLAGS="-O2" CPPFLAGS="-include $C99/hpuxc99.h" \
-  LDFLAGS="-L$C99" LIBS="-lhpuxc99" M4="$GM4" \
+  LDFLAGS="-L$C99" LIBS="-L$C99 -lhpuxc99" M4="$GM4" \
   ./configure --prefix=/opt/flex --disable-nls --disable-shared
 # flex's parser comes with the archive. A bison on PATH must not have
 # written it again.
@@ -131,7 +128,9 @@ X="$P/bin/flex"
 mkdir -p "$T"
 cd "$T"
 eq "$("$X" --version)" "flex $VER" "--version"
-eq "$("$X" --help | head -1)" "Usage: flex [OPTIONS] [FILE]..." "the first line of --help"
+# 2.7.29 prints the name it was started with. The staged program is named
+# by its full path; the installed one is /opt/flex/bin/flex.
+eq "$("$X" --help | head -1)" "Usage: $X [OPTIONS] [FILE]..." "the first line of --help"
 eq "$(strings -a "$X" | grep -c '^/opt/flex/libexec/gm4$')" "1" "the compiled-in m4"
 eq "$(strings -a "$X" | grep -c '/build/pkg/')" "0" "the name of the m4 used for the build, left in the program"
 eq "$("$P/libexec/gm4" --version | head -1)" "m4 (GNU M4) 1.4.21" "the m4 in the depot"
@@ -314,8 +313,10 @@ EOF
 eq "$(echo 'a 12 b 345 c 6' | ./cxx)" "3 numbers" "a C++ scanner"
 # flex++ is flex -+: it writes a C++ scanner from a file that does not ask
 # for one, where flex writes C.
-"$P/bin/flex++" -t tag.l | grep 'yyFlexLexer' > /dev/null
-eq "$("$X" -t tag.l | grep -c 'yyFlexLexer')" "0" "lines of C++ in the scanner flex writes for the same file"
+"$P/bin/flex++" -t tag.l | grep 'yyFlexLexer::yylex' > /dev/null
+# 2.7.29 names yyFlexLexer in a comment of the C scanner. The C++ method
+# is written only by flex++.
+eq "$("$X" -t tag.l | grep -c 'int yyFlexLexer::yylex')" "0" "a C++ method in the scanner flex writes for the same file"
 
 # 6. What flex says about input it cannot use.
 printf '%%option bogus\n%%%%\n' > bad.l
@@ -324,7 +325,9 @@ out=$("$X" -o bad.c bad.l 2>&1) || rc=$?
 eq "$rc|$out" "1|bad.l:1: unrecognized %option: bogus" "an option flex does not have"
 rc=0
 out=$("$X" -o none.c "$T/no-such-file.l" 2>&1) || rc=$?
-eq "$rc|$out" "1|flex: can't open $T/no-such-file.l" "an input file that is not there"
+# 2.7.29 names the program by the path it was started with, and adds the
+# system's reason.
+eq "$rc|$out" "1|$X: can't open $T/no-such-file.l: No such file or directory" "an input file that is not there"
 [ ! -f bad.c ] || rm -f "${T:?}/bad.c"
 
 # The manual through the pipeline HP's man uses.
