@@ -1,9 +1,9 @@
 #!/usr/bin/sh
-# Remind 06.03.09, a calendar and an alarm that is written as a script,
+# Remind 06.03.10, a calendar and an alarm that is written as a script,
 # for HP-UX 11.11 (PA-RISC, 32-bit), GCC 9.5.0. Runs as root on ama-hpux00.
 # Number 1097 of docs/NEXT-100.md.
 #
-# Source: https://dianne.skoll.ca/projects/remind/download/remind-06.03.09.tar.gz
+# Source: https://dianne.skoll.ca/projects/remind/download/remind-06.03.10.tar.gz
 # The sha256 below is the one Homebrew's formula has.
 #
 # Without the graphical tkremind. tests/test-rem deletes a directory recursively;
@@ -13,10 +13,10 @@ set -e
 # first failing command.
 trap 'rc=$?; echo BUILD_FAIL:$rc > /var/tmp/remind-build.status' EXIT
 trap 'exit 143' HUP INT TERM
-VER=06.03.09
-TARSUM=a26c028458fefe6bd3927d95d9673389847eb44ff9bc810e3f35dcc82b442433
-TARBALL=/sd/xfer/src/remind-06.03.09.tar.gz
-SRC=/build/src/remind-06.03.09
+VER=06.03.10
+TARSUM=92378bb7cf6bf3fbcadb619ba34393ebb5b8f9bc71f804384db88a026a8ebc0d
+TARBALL=/sd/xfer/src/remind-06.03.10.tar.gz
+SRC=/build/src/remind-06.03.10
 STAGE=/build/pkg/remind-${VER}
 DEPOT=/build/depots/remind-${VER}
 PSF=/build/src/remind.psf
@@ -139,7 +139,7 @@ echo "ok: a calendar on the terminal (-c)"
 echo "ok: a calendar in PostScript"
 rm -f "${T:?}/r"
 cat > "$DOC/README.hpux" << 'EOF'
-Remind 06.03.09, a calendar and an alarm that is written as a script, for HP-UX 11.11, built with GCC 9.5.0
+Remind 06.03.10, a calendar and an alarm that is written as a script, for HP-UX 11.11, built with GCC 9.5.0
 by recipes/remind/build.sh of the hpux-depots repository.
 
   remind ~/.reminders           what is due today
