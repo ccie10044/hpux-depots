@@ -1,9 +1,9 @@
 #!/usr/bin/sh
-# Mtools 4.0.50, reads and writes MS-DOS disks and their images,
+# Mtools 4.0.51, reads and writes MS-DOS disks and their images,
 # for HP-UX 11.11 (PA-RISC, 32-bit), GCC 9.5.0. Runs as root on ama-hpux00.
 # Number 1093 of docs/NEXT-100.md.
 #
-# Source: https://ftpmirror.gnu.org/mtools/mtools-4.0.50.tar.gz
+# Source: https://ftpmirror.gnu.org/mtools/mtools-4.0.51.tar.gz
 # The sha256 below is the one Homebrew's formula has.
 #
 # For the floppy drive and for disk images. Built without floppyd (which wants
@@ -14,10 +14,10 @@ set -e
 # first failing command.
 trap 'rc=$?; echo BUILD_FAIL:$rc > /var/tmp/mtools-build.status' EXIT
 trap 'exit 143' HUP INT TERM
-VER=4.0.50
-TARSUM=7f078accae7551c6b3a316ccd8296357329f7bbbc09583dcd1a2bbaeb081a7a4
-TARBALL=/sd/xfer/src/mtools-4.0.50.tar.gz
-SRC=/build/src/mtools-4.0.50
+VER=4.0.51
+TARSUM=368d0b601724513f14feed232c4deba0cf24167fdab58dd5eb3f5938e42fb817
+TARBALL=/sd/xfer/src/mtools-4.0.51.tar.gz
+SRC=/build/src/mtools-4.0.51
 STAGE=/build/pkg/mtools-${VER}
 DEPOT=/build/depots/mtools-${VER}
 PSF=/build/src/mtools.psf
@@ -138,7 +138,7 @@ rm -f "${T:?}/a"
 rm -f "${T:?}/b"
 rm -f "${T:?}/img"
 cat > "$DOC/README.hpux" << 'EOF'
-mtools 4.0.50, reads and writes MS-DOS disks and their images, for HP-UX 11.11, built with GCC 9.5.0
+mtools 4.0.51, reads and writes MS-DOS disks and their images, for HP-UX 11.11, built with GCC 9.5.0
 by recipes/mtools/build.sh of the hpux-depots repository.
 
   mdir -i image.img ::          an image; :: is its top directory
