@@ -200,7 +200,7 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | `sqlite-3.55.0` | `/opt/sqlite/bin/sqlite3` (the SQLite 3.55.0 command-line program; GNU readline 8.3 linked in) |
 | `nano-9.4` | `/opt/nano/bin/nano` (GNU nano 9.4; ncurses linked in, reads its terminal database from `/opt/ncurses/share/terminfo`) |
 | `vim-9.2.1584` | `/opt/vim/bin/vim`, `vimdiff`, `vimtutor`, `xxd` (Vim 9.2.1584 for the console, huge features; ncurses linked in, reads its terminal database from `/opt/ncurses/share/terminfo`) |
-| `vim-9.2.1605` | the same programs, Vim 9.2.1605 |
+| `vim-9.2.1605` | the same programs, Vim 9.2.1605. 9.2.1638 was swinstalled 2026-12-30; the published release is still 9.2.1605 |
 | `ncdu-1.22` | `/opt/ncdu/bin/ncdu` (ncdu 1.22; ncurses linked in, reads its terminal database from `/opt/ncurses/share/terminfo`) |
 | `iperf3-3.22.2` | `/opt/iperf3/bin/iperf3` (iperf 3.22.2) |
 | `socat-1.8.1.3` | `/opt/socat/bin/socat`, `filan`, `procan` (socat 1.8.1.3; built without OpenSSL, IPv6, libwrap and readline) |

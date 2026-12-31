@@ -1,9 +1,9 @@
 #!/bin/sh
-# Build Vim 9.2.1605 for the console: huge features, ncurses linked in, no X, no interpreters. HP's vi stays vi.
+# Build Vim 9.2.1638 for the console: huge features, ncurses linked in, no X, no interpreters. HP's vi stays vi.
 # Run as root on ama-hpux00. Does not install into /opt; the depot does that.
 set -e
 trap 'echo BUILD_FAIL:$? > /var/tmp/vim-build.status' EXIT
-VER=9.2.1605
+VER=9.2.1638
 # The runtime directory carries the major and minor number only.
 RT=vim92
 SRC=/build/src/vim-${VER}
