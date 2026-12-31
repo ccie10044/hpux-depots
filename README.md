@@ -166,7 +166,7 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | `mtr-0.97` | `/opt/mtr/sbin/mtr` (mtr 0.97; needs `/opt/ncurses`; takes the place of `mtr-0.95`) |
 | `nginx-1.30.9` | `/opt/nginx/sbin/nginx` (nginx 1.30.9 with OpenSSL 3.5.10, PCRE2 and zlib linked in; starts nothing by itself; TLS needs prngd) |
 | `groff-1.25.0` | `/opt/groff/bin/groff` (GNU groff 1.25.0; programs HP has too are named `gnroff`, `gtbl`, `gneqn`, `gsoelim`) |
-| `parallel-20261122` | `/opt/parallel/bin/parallel`, `sem`, `niceload`, `parsort`, `sql`, `parset`, `env_parallel` (GNU Parallel 20261122; needs `/opt/perl`, and `parsort` needs `/opt/bash`) |
+| `parallel-20261122` | `/opt/parallel/bin/parallel`, `sem`, `niceload`, `parsort`, `sql`, `parset`, `env_parallel` (GNU Parallel 20261222 installed 2026-12-30; the published release is still 20261122. Needs `/opt/perl`, and `parsort` needs `/opt/bash`) |
 | `datamash-1.9` | `/opt/datamash/bin/datamash`, `decorate` (GNU datamash 1.9; uses GNU sort of the coreutils depot when it is there) |
 | `nmap-7.993` | `/opt/nmap/bin/nmap`, `ncat`, `nping` (Nmap 7.993 with OpenSSL 3.5.10 linked in; needs prngd; raw scans were never tried; the source archive is attached to the release) |
 | `screen-5.0.4` | `/opt/screen/bin/screen` (GNU Screen 5.0.4 without a setuid bit, so a session cannot be shared between accounts; reads the terminal descriptions of `/opt/ncurses`) |

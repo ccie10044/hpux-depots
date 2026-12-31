@@ -1,12 +1,12 @@
 #!/usr/bin/sh
-# GNU Parallel 20261122 for HP-UX 11.11: parallel, sem, niceload, parsort,
+# GNU Parallel 20261222 for HP-UX 11.11: parallel, sem, niceload, parsort,
 # sql, parset and env_parallel. Perl and shell scripts, nothing is compiled.
 #
 # Runs as root on ama-hpux00:
-#   sh /sd/xfer/recipes/build-parallel.sh > /build/log/parallel-20261122.log 2>&1
+#   sh /sd/xfer/recipes/build-parallel.sh > /build/log/parallel-20261222.log 2>&1
 #
-# Source: https://ftp.gnu.org/gnu/parallel/parallel-20261122.tar.bz2
-#   sha256 95d3f68a482561c68fbc1a136b7e10098b7068493451b53380b322388403aa6f
+# Source: https://ftp.gnu.org/gnu/parallel/parallel-20261222.tar.bz2
+#   sha256 12fff24f1e78d0d7c8ae68897905162226098723c0e5e58faacbec060ea84d7f
 #   The same sum is in FreeBSD's sysutils/parallel/distinfo and in Homebrew's
 #   Formula/p/parallel.rb. gpgv with https://ftp.gnu.org/gnu/gnu-keyring.gpg:
 #   good signature of Ole Tange <tange@gnu.org>, RSA key
@@ -104,9 +104,9 @@ stopall() {
 trap 'rc=$?; echo BUILD_FAIL:$rc > /var/tmp/parallel-build.status; stopall || true' EXIT
 trap 'exit 143' HUP INT TERM
 
-VER=20261122
+VER=20261222
 TARBALL=/sd/xfer/src/parallel-${VER}.tar.bz2
-TARSUM=95d3f68a482561c68fbc1a136b7e10098b7068493451b53380b322388403aa6f
+TARSUM=12fff24f1e78d0d7c8ae68897905162226098723c0e5e58faacbec060ea84d7f
 PREFIX=/opt/parallel
 SRC=/build/src/parallel-${VER}
 STAGE=/build/pkg/parallel-${VER}
@@ -385,7 +385,7 @@ gone() {
 # --- helpers end
 
 # Checksums. cksum is the system's own; sha256 through perl's Digest::SHA.
-eq "$(cksum < "$TARBALL" | awk '{ print $1, $2 }')" "3738937053 2784354" "cksum and size of $TARBALL"
+eq "$(cksum < "$TARBALL" | awk '{ print $1, $2 }')" "1148098362 2736844" "cksum and size of $TARBALL"
 sum=$("$PERL" -MDigest::SHA -e 'print Digest::SHA->new(256)->addfile($ARGV[0], "b")->hexdigest' "$TARBALL" 2> /dev/null) || sum=
 eq "$sum" "$TARSUM" "sha256 of $TARBALL"
 

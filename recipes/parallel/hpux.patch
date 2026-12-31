@@ -1,4 +1,4 @@
-recipes/parallel/hpux.patch: GNU Parallel 20261122 on HP-UX 11.11.
+recipes/parallel/hpux.patch: GNU Parallel 20261222 on HP-UX 11.11.
 A context diff for HP's patch: patch -p0 < hpux.patch in the source tree.
 
 src/parallel, src/niceload: the release starts "perl" by its bare name, in
@@ -214,7 +214,7 @@ src/env_parallel, src/parset: --install writes the lines for the three
 --- 138,151 ----
       ) || exit(255);
   $Global::progname = ($0 =~ m:(^|/)([^/]+)$:)[1];
-  $Global::version = 20261122;
+  $Global::version = 20261222;
 + # HP-UX: /usr/local/bin may not be in PATH (root's), and a bare name is then
 + # not found. parallel is the one beside this script, bash that of its depot.
 + use Cwd ();
