@@ -117,7 +117,7 @@ ldns|`ver ldns`|https://nlnetlabs.nl/downloads/ldns/|ldns-[0-9.]+\.tar\.gz|s/ldn
 autossh|`ver autossh`|https://www.harding.motd.ca/autossh/|autossh-[0-9.]+[a-z]*\.tgz|s/autossh-//;s/\.tgz//|
 whois|`ver whois`|$H/rfc1036/whois/tags|"name": *"v[0-9.]+"|s/.*"v//;s/"//|
 net-snmp|`ver net-snmp`|$H/net-snmp/net-snmp/tags|"name": *"v[0-9.]+"|s/.*"v//;s/"//|
-flex|`ver flex`|$H/westes/flex/releases/latest|"tag_name": *"v[0-9.]+"|s/.*"v//;s/"//|2.6.4 kept: the 2.7 line is days old
+flex|`ver flex`|$H/westes/flex/releases/latest|"tag_name": *"v[0-9.]+"|s/.*"v//;s/"//|
 pcre2|`ver pcre2`|$H/PCRE2Project/pcre2/releases/latest|"tag_name": *"pcre2-[0-9.]+"|s/.*"pcre2-//;s/"//|
 tcpdump|`ver tcpdump`|https://www.tcpdump.org/release/|tcpdump-[0-9.]+\.tar\.xz|s/tcpdump-//;s/\.tar\.xz//|
 libpcap|`sed -n 's/^PCAPVER=//p' "$R/tcpdump/build.sh"`|https://www.tcpdump.org/release/|libpcap-[0-9.]+\.tar\.xz|s/libpcap-//;s/\.tar\.xz//|inside the tcpdump depot

@@ -1,8 +1,8 @@
 product
 tag flex
-revision 2.6.4
+revision 2.7.29
 title flex
-description flex 2.6.4 built on HP-UX 11.11 with GCC 9.5.0, with the GNU m4 it runs. Installs under /opt/flex.
+description flex 2.7.29 built on HP-UX 11.11 with GCC 9.5.0, with the GNU m4 it runs. Installs under /opt/flex.
 architecture HP-UX_B.11.11_32
 machine_type *
 os_name HP-UX
@@ -12,11 +12,11 @@ directory /opt/flex
 is_locatable false
 fileset
 tag RUN
-revision 2.6.4
+revision 2.7.29
 title flex runtime
 configure /build/src/flex.configure
 unconfigure /build/src/flex.unconfigure
-directory /build/pkg/flex-2.6.4/opt/flex = /opt/flex
+directory /build/pkg/flex-2.7.29/opt/flex = /opt/flex
 file_permissions -u 022 -o bin -g bin
 file *
 end
