@@ -1,8 +1,8 @@
 product
 tag vttest
-revision 20251205
+revision 20261208
 title vttest
-description vttest 20251205, tests what a terminal program can do, built with GCC 9.5.0
+description vttest 20261208, tests what a terminal program can do, built with GCC 9.5.0
 architecture HP-UX_B.11.11_32
 machine_type *
 os_name HP-UX
@@ -12,11 +12,11 @@ directory /opt/vttest
 is_locatable false
 fileset
 tag RUN
-revision 20251205
+revision 20261208
 title vttest runtime
 configure /build/src/vttest.configure
 unconfigure /build/src/vttest.unconfigure
-directory /build/pkg/vttest-20251205/opt/vttest = /opt/vttest
+directory /build/pkg/vttest-20261208/opt/vttest = /opt/vttest
 file_permissions -u 022 -o bin -g bin
 file *
 end

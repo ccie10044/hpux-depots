@@ -1,9 +1,9 @@
 #!/usr/bin/sh
-# Vttest 20251205, tests what a terminal program can do,
+# Vttest 20261208, tests what a terminal program can do,
 # for HP-UX 11.11 (PA-RISC, 32-bit), GCC 9.5.0. Runs as root on ama-hpux00.
 # Number 1024 of docs/NEXT-100.md.
 #
-# Source: https://invisible-mirror.net/archives/vttest/vttest-20251205.tgz
+# Source: https://invisible-mirror.net/archives/vttest/vttest-20261208.tgz
 # The sha256 below is the one Homebrew's formula has.
 #
 # It is a program for a person who looks; the checks start it in a pane of tmux
@@ -13,10 +13,10 @@ set -e
 # first failing command.
 trap 'rc=$?; echo BUILD_FAIL:$rc > /var/tmp/vttest-build.status' EXIT
 trap 'exit 143' HUP INT TERM
-VER=20251205
-TARSUM=cd6886f9aefe6a3f6c566fa61271a55710901a71849c630bf5376aa984bf77cc
-TARBALL=/sd/xfer/src/vttest-20251205.tgz
-SRC=/build/src/vttest-20251205
+VER=20261208
+TARSUM=a982417a8e271abf989750fcc815bdb2578cf4453915aec25141bc6c5f1bfcde
+TARBALL=/sd/xfer/src/vttest-20261208.tgz
+SRC=/build/src/vttest-20261208
 STAGE=/build/pkg/vttest-${VER}
 DEPOT=/build/depots/vttest-${VER}
 PSF=/build/src/vttest.psf
@@ -112,7 +112,7 @@ echo "== smoke test: $(date)"
 "$X" -V
 sh $R/vttest-tty.sh "$X" "$TM" "$T"
 cat > "$DOC/README.hpux" << 'EOF'
-vttest 20251205, tests what a terminal program can do, for HP-UX 11.11, built with GCC 9.5.0
+vttest 20261208, tests what a terminal program can do, for HP-UX 11.11, built with GCC 9.5.0
 by recipes/vttest/build.sh of the hpux-depots repository.
 
   vttest                        a menu; 0 leaves it
