@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build pkgconf 3.0.11: pkgconf, which is also installed as pkg-config, and
+# Build pkgconf 3.0.12: pkgconf, which is also installed as pkg-config, and
 # bomtool, spdxtool and pccritic. 11.11 has no pkg-config of its own.
 # Run as root on ama-hpux00. Does not install into /opt; the depot does that.
 #
@@ -14,7 +14,7 @@ set -e
 # The status is written first: under "set -e" HP sh ends an EXIT trap at its
 # first failing command.
 trap 'echo BUILD_FAIL:$? > /var/tmp/pkgconf-build.status' EXIT
-VER=3.0.11
+VER=3.0.12
 SRC=/build/src/pkgconf-${VER}
 STAGE=/build/pkg/pkgconf-${VER}
 DEPOT=/build/depots/pkgconf-${VER}

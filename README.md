@@ -212,7 +212,7 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | `gfile-5.48` | `/opt/gfile/bin/file`, linked as `gfile` (file 5.48 with its magic database; `/usr/bin/file` stays HP's) |
 | `mandoc-1.14.6` | `/opt/mandoc/bin/mandoc`, `demandoc`, `mman`, `mapropos`, `mwhatis`, `msoelim`, `mandocdb` (mandoc 1.14.6, a formatter for mdoc and man manuals) |
 | `mksh-R59c` | `/opt/mksh/bin/mksh` (mksh R59c, the MirBSD Korn shell) |
-| `pkgconf-3.0.11` | `/opt/pkgconf/bin/pkgconf`, `pkg-config`, `bomtool`, `spdxtool`, `pccritic` (pkgconf 3.0.11; 11.11 has no pkg-config) |
+| `pkgconf-3.0.11` | `/opt/pkgconf/bin/pkgconf`, `pkg-config`, `bomtool`, `spdxtool`, `pccritic` (pkgconf 3.0.12 installed 2026-12-30; the published release is still 3.0.11. 11.11 has no pkg-config) |
 | `jq-1.8.2` | `/opt/jq/bin/jq` (jq 1.8.2 with its bundled Oniguruma) |
 | `readline-8.3` | `/opt/readline/lib/libreadline.a`, `libhistory.a` and the headers (GNU readline 8.3 with patches 1 to 6; no program) |
 | `rlwrap-0.48` | `/opt/rlwrap/bin/rlwrap` (rlwrap 0.48; GNU readline 8.3 linked in) |
