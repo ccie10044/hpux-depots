@@ -1,10 +1,11 @@
 #!/bin/sh
-# Build OpenSSH 10.6p2 against /opt/openssl and /opt/zlib.
+# Build OpenSSH 10.7p2 against /opt/openssl and /opt/zlib.
 # Run as root on ama-hpux00. Does not install into /opt; the depot does that.
 set -e
 trap 'echo BUILD_FAIL:$? > /var/tmp/openssh-build.status' EXIT
-VER=10.6p2
-SRC=/build/src/openssh-${VER}
+VER=10.7p2
+# The 10.7p2 tarball unpacks as openssh-10.7p1; ssh -V prints OpenSSH_10.7p2.
+SRC=/build/src/openssh-10.7p1
 STAGE=/build/pkg/openssh-${VER}
 DEPOT=/build/depots/openssh-${VER}
 PSF=/build/src/openssh.psf
