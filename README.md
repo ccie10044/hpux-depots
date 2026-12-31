@@ -187,7 +187,7 @@ Depots are cut on the build host as each package is built. HP C and the Porting 
 | `tmux-3.8a` | `/opt/tmux/bin/tmux` (tmux 3.8a; libevent 2.1.13 linked in; needs `/opt/ncurses`; adds a `tmux-256color` entry to the HP-UX terminfo database) |
 | `bzip2-1.0.8` | `/opt/bzip2/bin/bzip2`, `bunzip2`, `bzcat` (bzip2 1.0.8; HP-UX 11.11 ships none) |
 | `less-710` | `/opt/less/bin/less` (less 710) |
-| `rsync-3.5.2` | `/opt/rsync/bin/rsync` (rsync 3.5.2, protocol 33; bundled zlib and popt; no openat() on 11.11, so its symlink-race protection is not in effect) |
+| `rsync-3.5.2` | `/opt/rsync/bin/rsync` (rsync 3.5.3 installed 2026-12-30; the published release is still 3.5.2. Protocol 33; bundled zlib and popt; no openat() on 11.11, so its symlink-race protection is not in effect) |
 | `btop-1.4.8` | `/opt/btop/bin/btop` (btop 1.4.8 with an HP-UX collector written for this repo; built with GCC 15.3.0, libstdc++ linked in) |
 | `unzip-6.0` | `/opt/unzip/bin/unzip`, `zipinfo`, `funzip`, `unzipsfx`, `zipgrep` (Info-ZIP UnZip 6.0 with the security fixes of Debian 6.0-32) |
 | `zip-3.0` | `/opt/zip/bin/zip`, `zipnote`, `zipsplit`, `zipcloak` (Info-ZIP Zip 3.0 with the source fixes of Debian 3.0-16) |

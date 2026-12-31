@@ -1,9 +1,9 @@
 #!/bin/sh
-# Build rsync 3.5.2. HP-UX 11.11 has no rsync.
+# Build rsync 3.5.3. HP-UX 11.11 has no rsync.
 # Run as root on ama-hpux00. Does not install into /opt; the depot does that.
 set -e
 trap 'echo BUILD_FAIL:$? > /var/tmp/rsync-build.status' EXIT
-VER=3.5.2
+VER=3.5.3
 SRC=/build/src/rsync-${VER}
 STAGE=/build/pkg/rsync-${VER}
 DEPOT=/build/depots/rsync-${VER}
